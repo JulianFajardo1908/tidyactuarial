@@ -7,6 +7,12 @@
     if (is.na(j) || lt$lx[j] <= 0)
       stop("Issue ages must have positive `lx`.", call. = FALSE)
     counts <- lt$lx[seq.int(j, nrow(lt))]
+    # A terminal p = 0 (or q = 1) declares extinction within the final year,
+    # the same closure used by insurance_x(); a bare open lx column does not.
+    last <- nrow(lt)
+    closes <- (("px" %in% names(lt)) && isTRUE(lt$px[last] == 0)) ||
+      (("qx" %in% names(lt)) && isTRUE(lt$qx[last] == 1))
+    if (closes && counts[length(counts)] > 0) counts <- c(counts, 0)
     horizon <- length(counts) - 1L
     extinct <- which(counts == 0)
     extinct <- if (length(extinct)) extinct[1L] - 1L else Inf
