@@ -16,6 +16,12 @@
   `"aggregate_grid_exact_tail_moment"`. Retentions above the retained grid,
   FFT grids and models without a finite mean still refuse, as before.
 
+## Requirements
+
+* The minimum R version is now 4.2.0. `ggplot2`, a hard dependency, now
+  requires R >= 4.2.0 through `S7`, so R 4.1 could no longer install the
+  package; the CI minimum-version job is updated to match.
+
 ## Data
 
 * `mortality_colombia_tables`: the tables `Asegurados_1984_1988`,

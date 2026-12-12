@@ -13,7 +13,7 @@ Description: Provides tidyverse-aligned tools for actuarial mathematics
     actuarial education and applied actuarial analysis.
 License: MIT + file LICENSE
 Encoding: UTF-8
-Depends: R (>= 4.1.0)
+Depends: R (>= 4.2.0)
 Imports: dplyr, ggplot2, rlang, scales, stats, tibble, utils
 Suggests: knitr, MASS, purrr, rmarkdown, testthat (>= 3.0.0)
 LazyData: true
