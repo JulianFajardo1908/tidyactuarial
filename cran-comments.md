@@ -1,4 +1,21 @@
-# tidyactuarial 0.2.1 candidate
+# tidyactuarial 0.2.2 candidate
+
+Bug-fix and data release; see NEWS. Two-life whole-life valuation now
+honours an explicit terminal closure, TVaR and stop-loss use the exact
+omitted-tail moment on Panjer/convolution grids, three damaged Colombian
+tables were withdrawn, and `mortality_regions_mx` adds published UN WPP
+2024 central death rates (CC BY 3.0 IGO, attribution in inst/COPYRIGHTS).
+
+## Local check (Linux, R 4.3.3, no internet)
+
+- `R CMD check --as-cran --no-manual`: tests, examples and vignettes pass.
+- NOTE: installed size is 5.7Mb, of which data is 3.3Mb. The data are
+  xz-compressed mortality tables used throughout the examples and
+  vignettes. Remaining NOTEs and the locale WARNING came only from the
+  offline build environment (CRAN incoming, URL and time checks).
+- To be repeated on Windows with internet before submission.
+
+# Previous: tidyactuarial 0.2.1 candidate
 
 Adds an attributed selection of 2023 UN World Population Prospects 2024
 period life tables, three published dog/cat tables, and a short data-use

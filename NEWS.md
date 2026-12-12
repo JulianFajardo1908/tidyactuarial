@@ -1,3 +1,33 @@
+# tidyactuarial 0.2.2
+
+## Bug fixes
+
+* `insurance_xy()`, `premium_xy()` and `reserve_xy()` now value whole-life
+  contracts when a marginal table declares its own closure with a final
+  `px = 0` or `qx = 1`, as `soa08lt` and `lifetable(close = TRUE)` do.
+  This is the same closure already used by `insurance_x()`; previously the
+  joint and last-survivor whole-life calculations stopped with an
+  "extinction" error on the package's own illustrative table. Tables given
+  only as an open `lx` column are still refused, as before.
+* `tail_value_at_risk()` and `stop_loss_premium()` now work on Panjer and
+  convolution grids whose upper tail was cut at `tol`. The first moment of
+  the omitted tail is recovered exactly as E[S] - sum(s f(s)), with E[S]
+  from the model, and the result is labelled
+  `"aggregate_grid_exact_tail_moment"`. Retentions above the retained grid,
+  FFT grids and models without a finite mean still refuse, as before.
+
+## Data
+
+* `mortality_colombia_tables`: the tables `Asegurados_1984_1988`,
+  `Mortalidad_invalidos_1980_1989` and `Rentistas_RV89_ISS_1980_1989` were
+  damaged in 0.2.1 (missing ages, increasing `lx`, spurious zero `qx`) and
+  have been withdrawn. `RV08_Rentistas_2005_2008`, `Asegurados_1998_2003`
+  and `BEPS_2014` are unchanged and now covered by an integrity test.
+  Code that filtered the withdrawn tables will return zero rows.
+* New `mortality_regions_mx`: official UN WPP 2024 single-age central death
+  rates for the 95 areas of `mortality_regions`, by sex, for 2000, 2010 and
+  2019-2023. The 2023 rates equal `mortality_regions$mx` exactly.
+
 # tidyactuarial 0.2.1
 
 * Add `mortality_regions`: selected 2023 period life tables from UN WPP
