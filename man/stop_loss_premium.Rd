@@ -28,9 +28,11 @@ Closed forms are available for exponential, gamma, lognormal,
   Weibull, and Pareto II severity. Burr XII, log-logistic, and bounded
   custom distributions with a survival provider use explicitly identified
   numerical integration of the survival function. Finite discrete models and observations
-  are summed exactly over their mass distributions. A missing aggregate
-  tail forbids an exact stop-loss expectation; no renormalization or zero
-  assumption is made. The Pareto II premium is infinite when shape <= 1.
+  are summed exactly over their mass distributions. For Panjer and
+  convolution grids the omitted tail contributes exactly
+  E[S] - sum(s f(s)) - d * P(S > L) when d does not exceed the largest
+  retained loss L; otherwise a missing tail forbids an exact stop-loss
+  expectation and no renormalization or zero assumption is made. The Pareto II premium is infinite when shape <= 1.
   Per-loss exponential severities transformed by [apply_coverage()] use
   closed forms for ordinary and franchise deductibles, including unlimited
   coverage. This avoids numerical integration over very large limits.

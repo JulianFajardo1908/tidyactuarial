@@ -11,7 +11,10 @@
 #' @return A tibble with `level`, `tail_value_at_risk`, and `method`.
 #' @details An aggregate distribution with unresolved probability mass cannot
 #'   yield exact TVaR, even when its VaR is known: the missing loss
-#'   expectation is not assumed to be zero. For continuous severity families
+#'   expectation is not assumed to be zero. For Panjer and convolution grids
+#'   the omitted tail's first moment is recovered exactly as
+#'   E[S] - sum(s f(s)), with E[S] from the model, so TVaR is exact whenever
+#'   VaR lies on the retained grid. For continuous severity families
 #'   with implemented stop-loss formulas, TVaR = VaR + E[(X-VaR)+]/(1-p).
 #' @examples
 #' tail_value_at_risk(c(0, 100, 100, 300), level = c(0.5, 0.9))
@@ -29,9 +32,13 @@ tail_value_at_risk <- function(x, level = 0.95, value = NULL) {
     method <- stop_loss$method[1L]
   } else {
     masses <- .risk_masses(x, value)
+    tail_moment <- 0
     if (masses$tail > 0) {
-      stop("TVaR is unavailable: the aggregate distribution has an unresolved upper tail.",
-           call. = FALSE)
+      tail_moment <- .risk_tail_moment(x, masses)
+      if (is.na(tail_moment)) {
+        stop("TVaR is unavailable: the aggregate distribution has an unresolved upper tail.",
+             call. = FALSE)
+      }
     }
     v <- .risk_discrete_var(masses, level)
     tvar <- vapply(seq_along(level), function(k) {
@@ -39,11 +46,12 @@ tail_value_at_risk <- function(x, level = 0.95, value = NULL) {
       p <- level[k]
       above <- masses$loss > var
       first_moment_above <- sum(masses$loss[above] *
-                                  masses$probability[above])
+                                  masses$probability[above]) + tail_moment
       f_var <- sum(masses$probability[masses$loss <= var])
       (first_moment_above + var * max(0, f_var - p)) / (1 - p)
     }, numeric(1))
-    method <- masses$method
+    method <- if (masses$tail > 0) "aggregate_grid_exact_tail_moment" else
+      masses$method
   }
   tibble::tibble(level = level, tail_value_at_risk = tvar,
                  method = rep(method, length(level)))

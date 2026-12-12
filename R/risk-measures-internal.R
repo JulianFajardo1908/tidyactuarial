@@ -287,3 +287,28 @@
   inherits(x, "tidyact_payment_spec") &&
     identical(x$source$dist, "exponential")
 }
+
+# First moment carried by the omitted upper tail of a Panjer or convolution
+# grid: E[S 1(S > L)] = E[S] - sum(s f(s)), with E[S] from the model itself.
+# The tail lies above the largest retained loss L, so the result must be at
+# least tail * L. Returns NA when the moment cannot be certified.
+.risk_tail_moment <- function(x, masses) {
+  if (!inherits(x, "tidyact_aggregate_distribution") || masses$tail <= 0 ||
+      !isTRUE(x$method %in% c("panjer", "convolution")) || is.null(x$model)) {
+    return(NA_real_)
+  }
+  m1 <- tryCatch(aggregate_moments(x$model, order = 1L),
+                 error = function(e) NULL)
+  if (is.null(m1) || !identical(m1$status[1L], "finite") ||
+      !is.finite(m1$value[1L])) {
+    return(NA_real_)
+  }
+  retained <- sum(masses$loss * masses$probability)
+  missing <- m1$value[1L] - retained
+  floor_moment <- masses$tail * max(masses$loss)
+  scale <- max(1, abs(m1$value[1L]))
+  if (!is.finite(missing) || missing < floor_moment - 1e-9 * scale) {
+    return(NA_real_)
+  }
+  max(missing, floor_moment)
+}
