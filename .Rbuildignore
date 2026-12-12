@@ -10,3 +10,4 @@
 ^data-raw$
 ^DATASETS_021_(INCLUIDOS|PENDIENTES)[.]md$
 ^cran-comments[.]md$
+^vignettes/articles$

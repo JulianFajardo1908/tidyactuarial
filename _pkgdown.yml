@@ -3,6 +3,13 @@ title: tidyactuarial
 template:
   bootstrap: 5
   math-rendering: katex
+navbar:
+  structure:
+    left: [reference, articles, book, news]
+  components:
+    book:
+      text: Book (ES)
+      href: https://julianfajardo1908.github.io/libro-tidyactuarial/
 reference:
 - title: Financial Mathematics and Interest Rates
   desc: |
@@ -177,4 +184,7 @@ articles:
   contents:
   - life-contingencies
   - working-with-datasets
-
+- title: Companion Book
+  navbar: ~
+  contents:
+  - articles/companion-book
