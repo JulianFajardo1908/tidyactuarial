@@ -25,8 +25,9 @@
   and `BEPS_2014` are unchanged and now covered by an integrity test.
   Code that filtered the withdrawn tables will return zero rows.
 * New `mortality_regions_mx`: official UN WPP 2024 single-age central death
-  rates for the 95 areas of `mortality_regions`, by sex, for 2000, 2010 and
-  2019-2023. The 2023 rates equal `mortality_regions$mx` exactly.
+  rates for the 95 areas of `mortality_regions`, by sex, for 2019 and 2021.
+  With the 2023 rates already in `mortality_regions`, they compare
+  mortality before, during and after COVID-19.
 
 # tidyactuarial 0.2.1
 

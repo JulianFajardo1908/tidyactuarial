@@ -9,10 +9,9 @@ tables were withdrawn, and `mortality_regions_mx` adds published UN WPP
 ## Local check (Linux, R 4.3.3, no internet)
 
 - `R CMD check --as-cran --no-manual`: tests, examples and vignettes pass.
-- NOTE: installed size is 5.7Mb, of which data is 3.3Mb. The data are
-  xz-compressed mortality tables used throughout the examples and
-  vignettes. Remaining NOTEs and the locale WARNING came only from the
-  offline build environment (CRAN incoming, URL and time checks).
+- No installed-size NOTE (source tarball 3.4 MB). The remaining NOTEs and
+  the locale WARNING came only from the offline build environment
+  (CRAN incoming, URL and time checks).
 - To be repeated on Windows with internet before submission.
 
 # Previous: tidyactuarial 0.2.1 candidate

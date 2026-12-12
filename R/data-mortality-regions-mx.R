@@ -1,12 +1,12 @@
-#' Central death rates for world regions, 2000-2023
+#' Central death rates for world regions, 2019 and 2021
 #'
 #' Official single-age central death rates \eqn{m_x} from the United Nations
 #' World Population Prospects 2024 for the same 95 countries and aggregates
-#' as \code{\link{mortality_regions}}, for the years 2000, 2010, 2019, 2020,
-#' 2021, 2022 and 2023. The pandemic years make the dataset suitable for
+#' as \code{\link{mortality_regions}}, for the years 2019 and 2021.
+#' Together with the 2023 rates in \code{mortality_regions}, they allow
 #' comparing period life tables before, during and after COVID-19.
 #'
-#' @format A tibble with 201,495 rows and 11 columns:
+#' @format A tibble with 57,570 rows and 11 columns:
 #' \describe{
 #'   \item{location_code, location, iso3, level, region, subregion}{Area
 #'     identifiers and geographic labels, identical to those of
@@ -23,8 +23,8 @@
 #' \eqn{e_x} is reconstructed. Converting \eqn{m_x} into \eqn{q_x} requires
 #' an assumption about \eqn{a_x}; \code{\link{lifetable}} uses
 #' \code{ax = 0.5} by default, so its \eqn{e_x} can differ slightly from the
-#' official values in \code{mortality_regions}. The 2023 rates coincide
-#' exactly with \code{mortality_regions$mx}. Drop the open interval
+#' official values in \code{mortality_regions}. The same source reproduces
+#' \code{mortality_regions$mx} exactly for 2023. Drop the open interval
 #' (\code{x < 100}) or close it explicitly before whole-life valuation.
 #'
 #' @source United Nations, Department of Economic and Social Affairs,
@@ -37,11 +37,11 @@
 #' @examples
 #' colombia <- subset(mortality_regions_mx,
 #'                    location == "Colombia" & sex == "both" & x < 100)
-#' e0 <- sapply(c(2019, 2021, 2023), function(y) {
+#' e0 <- sapply(c(2019, 2021), function(y) {
 #'   d <- colombia[colombia$year == y, ]
 #'   e_x(lifetable(x = d$x, mx = d$mx, radix = 1e5), x = 0)
 #' })
-#' setNames(round(e0, 2), c(2019, 2021, 2023))
+#' setNames(round(e0, 2), c(2019, 2021))
 #'
 #' @docType data
 #' @keywords datasets
