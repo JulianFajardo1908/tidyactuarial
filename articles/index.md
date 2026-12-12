@@ -15,3 +15,8 @@
   tidyactuarial](https://julianfajardo1908.github.io/tidyactuarial/articles/life-contingencies.md):
 - [Working with mortality and competing-risks
   data](https://julianfajardo1908.github.io/tidyactuarial/articles/working-with-datasets.md):
+
+### Companion Book
+
+- [Companion book: Matemática actuarial con R y
+  tidyactuarial](https://julianfajardo1908.github.io/tidyactuarial/articles/companion-book.md):

@@ -3,11 +3,12 @@ pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
   bonds-duration-convexity-immunization: bonds-duration-convexity-immunization.html
+  articles/companion-book: companion-book.html
   financial-mathematics: financial-mathematics.html
   life-contingencies: life-contingencies.html
   loans-amortization-general-schedules: loans-amortization-general-schedules.html
   working-with-datasets: working-with-datasets.html
-last_built: 2026-11-07T18:20Z
+last_built: 2026-12-12T01:04Z
 urls:
   reference: https://julianfajardo1908.github.io/tidyactuarial/reference
   article: https://julianfajardo1908.github.io/tidyactuarial/articles
