@@ -1,0 +1,32 @@
+{
+  "title": "tidyactuarial: Tidy Tools for Actuarial Mathematics and Life Contingencies",
+  "upload_type": "software",
+  "description": "<p>Provides tidyverse-aligned tools for actuarial mathematics and life contingencies, including life tables, survival probabilities, actuarial present values of cash flows, life annuities, life insurance, premiums, reserves, multiple-life calculations, Monte Carlo simulation, collective risk models, insurance coverage, tail risk measures, and deterministic cash-flow diagrams. The package emphasizes clear actuarial notation, reproducible workflows, and pipe-friendly tools for actuarial education and applied actuarial analysis.</p>",
+  "creators": [
+    {
+      "name": "Fajardo, Julian"
+    }
+  ],
+  "access_right": "open",
+  "license": "mit",
+  "language": "eng",
+  "keywords": [
+    "R",
+    "actuarial science",
+    "life contingencies",
+    "financial mathematics",
+    "tidyverse"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://CRAN.R-project.org/package=tidyactuarial",
+      "relation": "isIdenticalTo",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://julianfajardo1908.github.io/libro-tidyactuarial/",
+      "relation": "isDocumentedBy",
+      "resource_type": "publication-book"
+    }
+  ]
+}
