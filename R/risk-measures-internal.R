@@ -291,24 +291,47 @@
 # First moment carried by the omitted upper tail of a Panjer or convolution
 # grid: E[S 1(S > L)] = E[S] - sum(s f(s)), with E[S] from the model itself.
 # The tail lies above the largest retained loss L, so the result must be at
-# least tail * L. Returns NA when the moment cannot be certified.
+# least tail * L. Returns NULL when the moment cannot be certified.
+#
+# The subtraction cancels: its absolute rounding error does not shrink with
+# the tail. `error` bounds it, and that of the tail probability (itself a
+# complement of the retained mass), by sqrt(n) * eps on their scales.
 .risk_tail_moment <- function(x, masses) {
   if (!inherits(x, "tidyact_aggregate_distribution") || masses$tail <= 0 ||
       !isTRUE(x$method %in% c("panjer", "convolution")) || is.null(x$model)) {
-    return(NA_real_)
+    return(NULL)
   }
   m1 <- tryCatch(aggregate_moments(x$model, order = 1L),
                  error = function(e) NULL)
   if (is.null(m1) || !identical(m1$status[1L], "finite") ||
       !is.finite(m1$value[1L])) {
-    return(NA_real_)
+    return(NULL)
   }
   retained <- sum(masses$loss * masses$probability)
   missing <- m1$value[1L] - retained
   floor_moment <- masses$tail * max(masses$loss)
-  scale <- max(1, abs(m1$value[1L]))
-  if (!is.finite(missing) || missing < floor_moment - 1e-9 * scale) {
-    return(NA_real_)
+  rounding <- sqrt(length(masses$loss)) * .Machine$double.eps
+  error <- rounding * (abs(m1$value[1L]) + retained)
+  if (!is.finite(missing) || missing < floor_moment - error) {
+    return(NULL)
   }
-  max(missing, floor_moment)
+  list(value = max(missing, floor_moment), error = error,
+       tail_error = rounding)
+}
+
+# Relative rounding error accepted for a result built on the omitted-tail
+# moment; beyond it the value is refused rather than reported as exact.
+.risk_tail_rel_tol <- 1e-6
+
+# E[(S - d)+] over the retained masses plus the omitted tail (d <= L), with
+# a rounding-error bound. No F(d) - p style cancellation is introduced.
+.risk_excess <- function(masses, tail_moment, d) {
+  above <- masses$loss > d
+  value <- sum((masses$loss[above] - d) * masses$probability[above])
+  error <- 0
+  if (!is.null(tail_moment)) {
+    value <- value + tail_moment$value - d * masses$tail
+    error <- tail_moment$error + d * tail_moment$tail_error
+  }
+  list(value = value, error = error)
 }
