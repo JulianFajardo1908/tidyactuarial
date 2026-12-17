@@ -32,7 +32,10 @@ Closed forms are available for exponential, gamma, lognormal,
   convolution grids the omitted tail contributes exactly
   E[S] - sum(s f(s)) - d * P(S > L) when d does not exceed the largest
   retained loss L; otherwise a missing tail forbids an exact stop-loss
-  expectation and no renormalization or zero assumption is made. The Pareto II premium is infinite when shape <= 1.
+  expectation and no renormalization or zero assumption is made. The
+  subtraction carries a rounding error of order sqrt(n) * eps * (E[S] + d)
+  on an n-point grid; a premium it would perturb by more than a relative
+  1e-6, typically for d at or near L, is refused. The Pareto II premium is infinite when shape <= 1.
   Per-loss exponential severities transformed by [apply_coverage()] use
   closed forms for ordinary and franchise deductibles, including unlimited
   coverage. This avoids numerical integration over very large limits.

@@ -9,12 +9,28 @@
   joint and last-survivor whole-life calculations stopped with an
   "extinction" error on the package's own illustrative table. Tables given
   only as an open `lx` column are still refused, as before.
+* `annuity_xy()` with `n = Inf` now includes the final year of such a
+  declared closure, as an explicit `lx = 0` row would. It previously stopped
+  one year early: an annuity-due at the terminal age was 0 for two living
+  lives, `A = 1 - d * a-due` failed on closed tables with a material terminal
+  `lx`, `premium_xy()` was overstated and `reserve_xy()` fell to 0 one year
+  before a certain death benefit. Results for `soa08lt` change only beyond
+  the tenth significant digit; tables built with `lifetable(close = TRUE)`
+  at moderate ages change materially.
 * `tail_value_at_risk()` and `stop_loss_premium()` now work on Panjer and
   convolution grids whose upper tail was cut at `tol`. The first moment of
-  the omitted tail is recovered exactly as E[S] - sum(s f(s)), with E[S]
-  from the model, and the result is labelled
-  `"aggregate_grid_exact_tail_moment"`. Retentions above the retained grid,
-  FFT grids and models without a finite mean still refuse, as before.
+  the omitted tail is recovered as E[S] - sum(s f(s)), with E[S] from the
+  model, and the result is labelled `"aggregate_grid_exact_tail_moment"`.
+  That subtraction carries a rounding error of order sqrt(n) * eps * E[S]
+  that does not shrink with the tail, so a result it would perturb by more
+  than a relative 1e-6 (a retention at or near the grid limit, or a level
+  extremely close to one) is refused instead of being returned inexact.
+  Retentions above the retained grid, FFT grids and models without a
+  finite mean still refuse, as before.
+* `tail_value_at_risk()` on finite masses (samples, discrete severities and
+  aggregate grids) now uses the equivalent form v + E[(X - v)+] / (1 - p).
+  The previous form lost accuracy through cancellation in F(v) - p at
+  extreme levels (relative error 3e-5 at p = 1 - 1e-12 on a two-point law).
 
 ## Requirements
 

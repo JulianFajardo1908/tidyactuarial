@@ -1,17 +1,25 @@
 # tidyactuarial 0.2.2 candidate
 
 Bug-fix and data release; see NEWS. Two-life whole-life valuation now
-honours an explicit terminal closure, TVaR and stop-loss use the exact
-omitted-tail moment on Panjer/convolution grids, three damaged Colombian
-tables were withdrawn, and `mortality_regions_mx` adds published UN WPP
-2024 central death rates (CC BY 3.0 IGO, attribution in inst/COPYRIGHTS).
+honours an explicit terminal closure in insurance, annuities, premiums and
+reserves; TVaR and stop-loss use the omitted-tail moment on Panjer and
+convolution grids and refuse results that rounding cannot certify; three
+damaged Colombian tables were withdrawn; and `mortality_regions_mx` adds
+published UN WPP 2024 central death rates (CC BY 3.0 IGO, attribution in
+inst/COPYRIGHTS, which now also covers the two UN world samples).
 
-## Local check (Linux, R 4.3.3, no internet)
+## Local check (Ubuntu 24.04, R 4.3.3, restricted network)
 
-- `R CMD check --as-cran --no-manual`: tests, examples and vignettes pass.
-- No installed-size NOTE (source tarball 3.4 MB). The remaining NOTEs and
-  the locale WARNING came only from the offline build environment
-  (CRAN incoming, URL and time checks).
+- Rd regenerated with roxygen2 8.1.0 (the version in DESCRIPTION).
+- testthat: 7925 expectations passed; no failures, warnings or skips.
+- `R CMD check --as-cran` on the built tarball (3,436,763 bytes), with
+  `_R_CHECK_CRAN_INCOMING_REMOTE_=false`: 0 errors, 0 warnings, 1 NOTE
+  ("unable to verify current time", from the blocked network). Examples,
+  tests, vignettes and the PDF manual pass.
+- Installed size: 5116 KB locally, just under the 5 MB threshold; data
+  account for 2.6 MB of xz-compressed published values. R >= 4.5 reports
+  this check as INFO. GitHub Actions report 6.0 MB because the workflow sets
+  `R_KEEP_PKG_SOURCE=yes`, which only the R 4.2.0 job shows as a NOTE.
 - To be repeated on Windows with internet before submission.
 
 # Previous: tidyactuarial 0.2.1 candidate
