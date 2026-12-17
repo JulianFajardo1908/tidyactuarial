@@ -30,7 +30,7 @@ Montoya et al. (2023), \emph{Life expectancy tables for dogs
   \url{https://pmc.ncbi.nlm.nih.gov/articles/PMC9989186/}.
   Teng et al. (2022), \emph{Life tables of annual life expectancy and
   mortality for companion dogs in the United Kingdom}, table 2,
-  \url{https://doi.org/10.1038/s41598-022-10341-6}.
+  \doi{10.1038/s41598-022-10341-6}.
   Both articles are licensed under CC BY 4.0
   (\url{https://creativecommons.org/licenses/by/4.0/}).
   This package selects and renames columns and normalizes interval
