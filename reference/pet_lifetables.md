@@ -53,10 +53,11 @@ from clinical data*, tables 3 and 4,
 <https://pmc.ncbi.nlm.nih.gov/articles/PMC9989186/>. Teng et al. (2022),
 *Life tables of annual life expectancy and mortality for companion dogs
 in the United Kingdom*, table 2,
-<https://doi.org/10.1038/s41598-022-10341-6>. Both articles are licensed
-under CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). This
-package selects and renames columns and normalizes interval punctuation;
-it does not change the numeric values.
+[doi:10.1038/s41598-022-10341-6](https://doi.org/10.1038/s41598-022-10341-6)
+. Both articles are licensed under CC BY 4.0
+(<https://creativecommons.org/licenses/by/4.0/>). This package selects
+and renames columns and normalizes interval punctuation; it does not
+change the numeric values.
 
 ## Details
 

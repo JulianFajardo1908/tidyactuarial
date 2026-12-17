@@ -74,9 +74,11 @@ annuity_xy(
 - n:
 
   Term in years. Use `Inf` for the maximum horizon allowed by the life
-  tables. For exact k-thly valuation (`woolhouse = "none"`), fractional
-  terms are allowed when `n * k` is an integer. Woolhouse approximations
-  require an integer number of years.
+  tables. A table whose final row declares `px = 0` or `qx = 1` closes
+  one year after its last age, as in `insurance_xy`. For exact k-thly
+  valuation (`woolhouse = "none"`), fractional terms are allowed when
+  `n * k` is an integer. Woolhouse approximations require an integer
+  number of years.
 
 - h:
 

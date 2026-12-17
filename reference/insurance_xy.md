@@ -157,13 +157,16 @@ d\ddot{a}\_{:\overline{n}\|}.\$\$
 
 Whole-life valuation requires observed mortality through extinction of
 the selected status: at least one marginal must reach zero within the
-joint horizon, and both must reach zero for last-survivor insurance. An
-open table cannot imply a terminal death or maturity benefit. Use an
-explicit term or endowment for the observed horizon, or extend the
-table. No missing annual interval of an open marginal table is
-extrapolated. A zero-term endowment pays benefit at h if the status
-survives; a zero-term term insurance has no death coverage and pays
-zero. Annual tables must satisfy the consistency requirements of
+joint horizon, and both must reach zero for last-survivor insurance. A
+marginal whose final row declares `px = 0` or `qx = 1` (as `soa08lt` and
+`lifetable(close = TRUE)` do) reaches zero one year after its last age,
+the same closure used by `insurance_x`. An open table cannot imply a
+terminal death or maturity benefit. Use an explicit term or endowment
+for the observed horizon, or extend the table. No missing annual
+interval of an open marginal table is extrapolated. A zero-term
+endowment pays benefit at h if the status survives; a zero-term term
+insurance has no death coverage and pays zero. Annual tables must
+satisfy the consistency requirements of
 [`t_pxy`](https://julianfajardo1908.github.io/tidyactuarial/reference/t_pxy.md),
 and issue ages must have positive lx. One call values one contract, not
 scenarios.

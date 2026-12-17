@@ -11,7 +11,7 @@ used in Colombian actuarial applications."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">tidyactuarial</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -60,7 +60,7 @@ used in Colombian actuarial applications.</p>
 
     <div class="section level2">
     <h2 id="format">Format<a class="anchor" aria-label="anchor" href="#format"></a></h2>
-    <p>A tibble with 12 variables:</p><dl><dt>table_id</dt>
+    <p>A tibble with 546 rows and 12 variables:</p><dl><dt>table_id</dt>
 <dd><p>Mortality table identifier.</p></dd>
 
   <dt>sex</dt>
@@ -110,7 +110,16 @@ identifiers are provided in the <code>source</code> column.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The dataset is intended for actuarial examples involving Colombian mortality
+    <p>Since version 0.2.2 the dataset contains three tables, each by sex:
+<code>RV08_Rentistas_2005_2008</code> (SFC Resolution 1555 of 2010),
+<code>Asegurados_1998_2003</code> (SFC Resolution 1112 of 2007) and
+<code>BEPS_2014</code> (SFC Resolution 0110 of 2014). Version 0.2.1 also
+shipped <code>Asegurados_1984_1988</code>, <code>Mortalidad_invalidos_1980_1989</code>
+and <code>Rentistas_RV89_ISS_1980_1989</code>; those rows were damaged during
+extraction (missing ages, increasing <code>lx</code>, spurious zero <code>qx</code>)
+and were withdrawn. They will return only after verification against the
+original resolutions.</p>
+<p>The dataset is intended for actuarial examples involving Colombian mortality
 tables, survival probabilities, life annuities, life insurance present values,
 and validation of life-table calculations.</p>
 <p>The variable names follow the compact actuarial notation used throughout
@@ -132,32 +141,27 @@ before passing the data to life-contingency functions.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">mortality_colombia_tables</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 12</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   table_id        sex       x    lx    dx    qx    px  mu_x    ex source qx_calc</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Asegurados_198… Unis…    20   345     0     0     1    <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span> r0996…       0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Asegurados_198… Unis…    21   345     0     0     1    <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span> r0996…       0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> Asegurados_198… Unis…    22   346     0     0     1    <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span> r0996…       0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> Asegurados_198… Unis…    23   347     0     0     1    <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span> r0996…       0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> Asegurados_198… Unis…    24   348     0     0     1    <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span> r0996…       0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> Asegurados_198… Unis…    25   348     0     0     1    <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span> r0996…       0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   table_id     sex       x     lx    dx      qx    px  mu_x    ex source qx_calc</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Asegurados_… fema…    20 <span style="text-decoration: underline;">100</span>000   130 0.001<span style="text-decoration: underline;">3</span>  0.999    <span style="color: #BB0000;">NA</span>  57.4 r1112… 0.001<span style="text-decoration: underline;">3</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Asegurados_… fema…    21  <span style="text-decoration: underline;">99</span>870   134 0.001<span style="text-decoration: underline;">34</span> 0.999    <span style="color: #BB0000;">NA</span>  56.5 r1112… 0.001<span style="text-decoration: underline;">34</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> Asegurados_… fema…    22  <span style="text-decoration: underline;">99</span>736   138 0.001<span style="text-decoration: underline;">38</span> 0.999    <span style="color: #BB0000;">NA</span>  55.5 r1112… 0.001<span style="text-decoration: underline;">38</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> Asegurados_… fema…    23  <span style="text-decoration: underline;">99</span>598   141 0.001<span style="text-decoration: underline;">42</span> 0.999    <span style="color: #BB0000;">NA</span>  54.6 r1112… 0.001<span style="text-decoration: underline;">42</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> Asegurados_… fema…    24  <span style="text-decoration: underline;">99</span>457   145 0.001<span style="text-decoration: underline;">46</span> 0.999    <span style="color: #BB0000;">NA</span>  53.7 r1112… 0.001<span style="text-decoration: underline;">46</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> Asegurados_… fema…    25  <span style="text-decoration: underline;">99</span>312   148 0.001<span style="text-decoration: underline;">49</span> 0.999    <span style="color: #BB0000;">NA</span>  52.8 r1112… 0.001<span style="text-decoration: underline;">49</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 1 more variable: qx_diff &lt;dbl&gt;</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">mortality_colombia_tables</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">table_id</span>, <span class="va">sex</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 11 × 3</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    table_id                       sex        n</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> Asegurados_1984_1988           Unisex    46</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> Asegurados_1998_2003           female    81</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> Asegurados_1998_2003           male      81</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> BEPS_2014                      female    96</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> BEPS_2014                      male      96</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> Mortalidad_invalidos_1980_1989 female    12</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> Mortalidad_invalidos_1980_1989 male       4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> RV08_Rentistas_2005_2008       female    96</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> RV08_Rentistas_2005_2008       male      96</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> Rentistas_RV89_ISS_1980_1989   female    61</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">11</span> Rentistas_RV89_ISS_1980_1989   male      54</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 3</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   table_id                 sex        n</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Asegurados_1998_2003     female    81</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Asegurados_1998_2003     male      81</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> BEPS_2014                female    96</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> BEPS_2014                male      96</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> RV08_Rentistas_2005_2008 female    96</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> RV08_Rentistas_2005_2008 male      96</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">rv08_male</span> <span class="op">&lt;-</span> <span class="va">mortality_colombia_tables</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">table_id</span> <span class="op">==</span> <span class="st">"RV08_Rentistas_2005_2008"</span>, <span class="va">sex</span> <span class="op">==</span> <span class="st">"male"</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>

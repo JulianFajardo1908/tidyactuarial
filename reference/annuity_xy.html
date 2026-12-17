@@ -9,7 +9,7 @@ independent lives, using compact actuarial notation."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">tidyactuarial</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -120,7 +120,9 @@ an expected payment is then a benefit weight, not necessarily a probability.</p>
 
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
 <dd><p>Term in years. Use <code>Inf</code> for the maximum horizon allowed by
-the life tables. For exact k-thly valuation
+the life tables. A table whose final row declares <code>px = 0</code> or
+<code>qx = 1</code> closes one year after its last age, as in
+<code>insurance_xy</code>. For exact k-thly valuation
 (<code>woolhouse = "none"</code>), fractional terms are allowed when
 <code>n * k</code> is an integer. Woolhouse approximations require an integer
 number of years.</p></dd>

@@ -12,7 +12,7 @@ mortality_colombia_tables
 
 ## Format
 
-A tibble with 12 variables:
+A tibble with 546 rows and 12 variables:
 
 - table_id:
 
@@ -70,6 +70,16 @@ identifiers are provided in the `source` column.
 
 ## Details
 
+Since version 0.2.2 the dataset contains three tables, each by sex:
+`RV08_Rentistas_2005_2008` (SFC Resolution 1555 of 2010),
+`Asegurados_1998_2003` (SFC Resolution 1112 of 2007) and `BEPS_2014`
+(SFC Resolution 0110 of 2014). Version 0.2.1 also shipped
+`Asegurados_1984_1988`, `Mortalidad_invalidos_1980_1989` and
+`Rentistas_RV89_ISS_1980_1989`; those rows were damaged during
+extraction (missing ages, increasing `lx`, spurious zero `qx`) and were
+withdrawn. They will return only after verification against the original
+resolutions.
+
 The dataset is intended for actuarial examples involving Colombian
 mortality tables, survival probabilities, life annuities, life insurance
 present values, and validation of life-table calculations.
@@ -95,32 +105,27 @@ data(mortality_colombia_tables)
 
 head(mortality_colombia_tables)
 #> # A tibble: 6 × 12
-#>   table_id        sex       x    lx    dx    qx    px  mu_x    ex source qx_calc
-#>   <chr>           <chr> <int> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <chr>    <dbl>
-#> 1 Asegurados_198… Unis…    20   345     0     0     1    NA    NA r0996…       0
-#> 2 Asegurados_198… Unis…    21   345     0     0     1    NA    NA r0996…       0
-#> 3 Asegurados_198… Unis…    22   346     0     0     1    NA    NA r0996…       0
-#> 4 Asegurados_198… Unis…    23   347     0     0     1    NA    NA r0996…       0
-#> 5 Asegurados_198… Unis…    24   348     0     0     1    NA    NA r0996…       0
-#> 6 Asegurados_198… Unis…    25   348     0     0     1    NA    NA r0996…       0
+#>   table_id     sex       x     lx    dx      qx    px  mu_x    ex source qx_calc
+#>   <chr>        <chr> <int>  <dbl> <dbl>   <dbl> <dbl> <dbl> <dbl> <chr>    <dbl>
+#> 1 Asegurados_… fema…    20 100000   130 0.0013  0.999    NA  57.4 r1112… 0.0013 
+#> 2 Asegurados_… fema…    21  99870   134 0.00134 0.999    NA  56.5 r1112… 0.00134
+#> 3 Asegurados_… fema…    22  99736   138 0.00138 0.999    NA  55.5 r1112… 0.00138
+#> 4 Asegurados_… fema…    23  99598   141 0.00142 0.999    NA  54.6 r1112… 0.00142
+#> 5 Asegurados_… fema…    24  99457   145 0.00146 0.999    NA  53.7 r1112… 0.00146
+#> 6 Asegurados_… fema…    25  99312   148 0.00149 0.999    NA  52.8 r1112… 0.00149
 #> # ℹ 1 more variable: qx_diff <dbl>
 
 mortality_colombia_tables |>
   dplyr::count(table_id, sex)
-#> # A tibble: 11 × 3
-#>    table_id                       sex        n
-#>    <chr>                          <chr>  <int>
-#>  1 Asegurados_1984_1988           Unisex    46
-#>  2 Asegurados_1998_2003           female    81
-#>  3 Asegurados_1998_2003           male      81
-#>  4 BEPS_2014                      female    96
-#>  5 BEPS_2014                      male      96
-#>  6 Mortalidad_invalidos_1980_1989 female    12
-#>  7 Mortalidad_invalidos_1980_1989 male       4
-#>  8 RV08_Rentistas_2005_2008       female    96
-#>  9 RV08_Rentistas_2005_2008       male      96
-#> 10 Rentistas_RV89_ISS_1980_1989   female    61
-#> 11 Rentistas_RV89_ISS_1980_1989   male      54
+#> # A tibble: 6 × 3
+#>   table_id                 sex        n
+#>   <chr>                    <chr>  <int>
+#> 1 Asegurados_1998_2003     female    81
+#> 2 Asegurados_1998_2003     male      81
+#> 3 BEPS_2014                female    96
+#> 4 BEPS_2014                male      96
+#> 5 RV08_Rentistas_2005_2008 female    96
+#> 6 RV08_Rentistas_2005_2008 male      96
 
 rv08_male <- mortality_colombia_tables |>
   dplyr::filter(table_id == "RV08_Rentistas_2005_2008", sex == "male") |>

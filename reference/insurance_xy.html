@@ -11,7 +11,7 @@ independent future lifetimes and using compact actuarial notation."></head><body
 
     <a class="navbar-brand me-2" href="../index.html">tidyactuarial</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -193,7 +193,10 @@ $$A_{:\overline{n}|} =
 1 - d\ddot{a}_{:\overline{n}|}.$$</p>
 <p>Whole-life valuation requires observed mortality through extinction of the
 selected status: at least one marginal must reach zero within the joint
-horizon, and both must reach zero for last-survivor insurance. An open
+horizon, and both must reach zero for last-survivor insurance. A marginal
+whose final row declares <code>px = 0</code> or <code>qx = 1</code> (as
+<code>soa08lt</code> and <code>lifetable(close = TRUE)</code> do) reaches zero one
+year after its last age, the same closure used by <code>insurance_x</code>. An open
 table cannot imply a terminal death or maturity benefit. Use an explicit
 term or endowment for the observed horizon, or extend the table.
 No missing annual interval of an open marginal table is extrapolated.

@@ -291,6 +291,8 @@ Reproducible datasets for financial and actuarial examples.
   : Colombian mortality tables
 - [`mortality_regions`](https://julianfajardo1908.github.io/tidyactuarial/reference/mortality_regions.md)
   : UN World Population Prospects 2024 period life tables for 2023
+- [`mortality_regions_mx`](https://julianfajardo1908.github.io/tidyactuarial/reference/mortality_regions_mx.md)
+  : Central death rates for world regions, 2019 and 2021
 - [`mortality_world_sample_2015_2023`](https://julianfajardo1908.github.io/tidyactuarial/reference/mortality_world_sample_2015_2023.md)
   : World mortality sample panel, 2015–2023
 - [`mortality_world_sample_2023`](https://julianfajardo1908.github.io/tidyactuarial/reference/mortality_world_sample_2023.md)
