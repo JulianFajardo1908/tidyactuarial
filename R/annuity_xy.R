@@ -413,6 +413,9 @@ annuity_xy <- function(
   }
   .two_life_table(lt_x)
   if (!identical(lt_x,lt_y)) .two_life_table(lt_y)
+  # Whole-life horizons include the final year of a declared closure.
+  lt_x <- .two_life_close_table(lt_x)
+  lt_y <- .two_life_close_table(lt_y)
 
   # -------------------------------------------------------------------------
   # Fractional-age assumption
