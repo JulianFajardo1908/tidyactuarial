@@ -4,8 +4,9 @@
 
 `tidyactuarial` provides tools for financial mathematics, life contingencies, and collective risk in R. The package is designed so that the actuarial model remains visible: formulas, timing conventions, mortality assumptions, and valuation dates come first; computation is then used to reproduce, audit, and scale the calculation.
 
-This is **tidyactuarial 0.2.2**. This repository and its reference website
-document the released features,
+The current stable release on CRAN is **tidyactuarial 0.2.2**; this branch
+is the development version **0.2.2.9000**. The reference website documents
+the released features,
 including collective risk, insurance coverage, aggregate loss distributions,
 tail risk measures, and multiple-life valuation.
 
