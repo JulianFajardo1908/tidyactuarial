@@ -2,8 +2,8 @@
 
 ## Identidad y estado
 - Paquete R de matemática financiera, contingencias de vida y teoría actuarial del riesgo, orientado a docencia y aplicación profesional.
-- Referencia estable: CRAN 0.2.0 (publicada el 25 de octubre de 2026). Tras sincronizar las ramas, `master` representa la versión 0.2.0 y `develop` continuará como 0.2.0.9000; verificar siempre el `DESCRIPTION` real.
-- Objetivo inmediato: mantener coherentes CRAN, GitHub, la documentación y pkgdown para 0.2.0. Las auditorías previas se consideran registros históricos; cualquier hallazgo nuevo debe reproducirse antes de corregirlo.
+- Referencia estable: CRAN 0.2.1 (publicada el 9 de noviembre de 2026; 0.2.0 el 25 de octubre de 2026). El candidato 0.2.2 se prepara en `fix/0.2.2`; verificar siempre el `DESCRIPTION` real.
+- Objetivo inmediato: mantener coherentes CRAN, GitHub, la documentación y pkgdown para la versión publicada y el candidato en curso. Las auditorías previas se consideran registros históricos; cualquier hallazgo nuevo debe reproducirse antes de corregirlo.
 - El núcleo del paquete usa herramientas tidyverse, resultados claros y convenciones actuariales expresas. No es un wrapper genérico de `actuar`.
 
 ## Diseño de API

@@ -3,6 +3,13 @@ title: tidyactuarial
 template:
   bootstrap: 5
   math-rendering: katex
+navbar:
+  structure:
+    left: [reference, articles, book, news]
+  components:
+    book:
+      text: Book (ES)
+      href: https://julianfajardo1908.github.io/libro-tidyactuarial/
 reference:
 - title: Financial Mathematics and Interest Rates
   desc: |
@@ -159,9 +166,12 @@ reference:
   - cash_flows_sample
   - loans_sample
   - mortality_colombia_tables
+  - mortality_regions
+  - mortality_regions_mx
   - mortality_world_sample_2015_2023
   - mortality_world_sample_2023
   - multiple_decrement_sample
+  - pet_lifetables
   - soa08lt
 articles:
 - title: Financial Mathematics
@@ -172,5 +182,10 @@ articles:
   - bonds-duration-convexity-immunization
 - title: Life Contingencies
   navbar: ~
-  contents: life-contingencies
-
+  contents:
+  - life-contingencies
+  - working-with-datasets
+- title: Companion Book
+  navbar: ~
+  contents:
+  - articles/companion-book

@@ -1,0 +1,40 @@
+---
+title: "Companion book: Matemática actuarial con R y tidyactuarial"
+---
+
+*Matemática actuarial con R y tidyactuarial* is a Spanish-language
+textbook written alongside this package. Each chapter develops the
+actuarial notation and the derivations first, and then reproduces every
+example in R with pipes and `tidyactuarial` functions, so the formula on
+the page and the code that computes it can be read side by side.
+
+## Volume 1: Teoría del interés
+
+Volume 1 is available online at
+<https://julianfajardo1908.github.io/libro-tidyactuarial/>.
+
+| Chapter | Topic | Main functions |
+|---|---|---|
+| 1 | Interest rates | `accumulation_factor()`, `discount_factor()`, `interest_equivalents()` |
+| 2 | Equations of value | `present_value()`, `future_value()`, `solve_value()` |
+| 3 | Annuities certain | `a_angle()`, `s_angle()` |
+| 4 | Varying and continuous annuities | `annuity_arith()`, `annuity_geom()` |
+| 5 | Loan amortization | `amort_schedule()`, `sinking_fund_schedule()` |
+| 6 | Bonds | `bond_price()`, `bond_ytm()`, `bond_book_value()` |
+| 7 | Duration, convexity, and immunization | `bond_duration()`, `bond_convexity()`, `immunize_duration()` |
+| 8 | Spot and forward curves | `bootstrap_spot_curve()`, `forward_curve()`, `par_rate()` |
+
+Later volumes will cover life contingencies (survival models, life
+insurance, annuities, premiums, and reserves) and multiple-life
+contingencies.
+
+## License
+
+The book text is licensed under CC BY-NC-ND 4.0; the code in the book is
+licensed under MIT.
+
+## En español
+
+El libro *Matemática actuarial con R y tidyactuarial* acompaña a este
+paquete. El tomo 1, *Teoría del interés* (capítulos 1 a 8), se puede leer
+en línea en <https://julianfajardo1908.github.io/libro-tidyactuarial/>.
