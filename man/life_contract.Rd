@@ -84,6 +84,12 @@ Table validation here checks structure and numeric \code{x}/\code{lx} columns.
 Valuation functions additionally check mortality consistency, supported ages,
 horizons and payment grids for their particular models. Integer-valued
 specifications outside R's integer range are stored as doubles, never \code{NA}.
+
+The object also records \code{ages}, the ages of the lives of one policy (not
+scenarios of a portfolio), the \code{status} that keeps it in force and a
+\code{schema} number for the structure of the object. Benefits and premiums are
+added with \code{\link[=add_insurance]{add_insurance()}}, \code{\link[=add_annuity]{add_annuity()}} and \code{\link[=add_premium_schedule]{add_premium_schedule()}},
+and \code{\link[=contract_cash_flows]{contract_cash_flows()}} lists the resulting payments.
 }
 \examples{
 lt <- data.frame(
@@ -110,11 +116,13 @@ life_contract(
 }
 \seealso{
 Other life-contingencies:
+\code{\link[=add_annuity]{add_annuity()}},
 \code{\link[=add_insurance]{add_insurance()}},
 \code{\link[=add_premium_schedule]{add_premium_schedule()}},
 \code{\link[=annuity_multi]{annuity_multi()}},
 \code{\link[=annuity_x]{annuity_x()}},
 \code{\link[=annuity_xy]{annuity_xy()}},
+\code{\link[=contract_cash_flows]{contract_cash_flows()}},
 \code{\link[=insurance_variable_k]{insurance_variable_k()}},
 \code{\link[=insurance_x]{insurance_x()}},
 \code{\link[=insurance_xy]{insurance_xy()}},

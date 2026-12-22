@@ -51,6 +51,8 @@
 #'   otherwise \code{"UDD"} is used.
 #' @param tidy Logical. If \code{FALSE}, returns a numeric APV. If \code{TRUE},
 #'   returns one tibble row per scenario with intermediate quantities.
+#' @param component Name of the annuity benefit to value when a contract holds
+#'   several.
 #'
 #' @return
 #' If \code{tidy = FALSE}, a numeric vector of actuarial present values,
@@ -203,10 +205,13 @@ annuity_x <- function(
     timing = c("immediate", "due"),
     woolhouse = c("none", "first", "second"),
     frac = NULL,
-    tidy = FALSE
+    tidy = FALSE,
+    component = NULL
 ) {
-  if (missing(timing)) timing <- "immediate"
-  if (missing(woolhouse)) woolhouse <- "none"
+  timing_missing <- missing(timing)
+  woolhouse_missing <- missing(woolhouse)
+  if (timing_missing) timing <- "immediate"
+  if (woolhouse_missing) woolhouse <- "none"
 
   # -------------------------------------------------------------------------
   # Pipe support: allow a tidyact_life_contract as first argument
@@ -238,6 +243,16 @@ annuity_x <- function(
 
     if (missing(m) || is.null(m)) {
       m <- contract$m
+    }
+
+    spec <- .contract_component(contract, "annuity", component)
+    if (!is.null(spec)) {
+      if (missing(n)) n <- spec$n
+      if (missing(h)) h <- spec$h
+      if (missing(k)) k <- spec$k
+      if (timing_missing) timing <- spec$timing
+      if (woolhouse_missing) woolhouse <- spec$woolhouse
+      if (missing(frac)) frac <- spec$frac
     }
   }
 

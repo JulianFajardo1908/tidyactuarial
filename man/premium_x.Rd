@@ -23,7 +23,8 @@ premium_x(
   output = c("value", "summary", "audit"),
   tidy = NULL,
   check = TRUE,
-  ...
+  ...,
+  component = NULL
 )
 }
 \arguments{
@@ -89,6 +90,9 @@ calculation in long format.}
 \code{insurance_type}, \code{term_years}, \code{deferral_years},
 \code{payments_per_year}, \code{premium_timing}, and
 \code{premium_term_years}.}
+
+\item{component}{Name of the insurance benefit to value when a contract holds
+several.}
 }
 \value{
 For \code{output = "value"}, a numeric scalar containing the annualized
@@ -222,11 +226,13 @@ life_contract(
   closed life tables.
 
 Other life-contingencies:
+\code{\link[=add_annuity]{add_annuity()}},
 \code{\link[=add_insurance]{add_insurance()}},
 \code{\link[=add_premium_schedule]{add_premium_schedule()}},
 \code{\link[=annuity_multi]{annuity_multi()}},
 \code{\link[=annuity_x]{annuity_x()}},
 \code{\link[=annuity_xy]{annuity_xy()}},
+\code{\link[=contract_cash_flows]{contract_cash_flows()}},
 \code{\link[=insurance_variable_k]{insurance_variable_k()}},
 \code{\link[=insurance_x]{insurance_x()}},
 \code{\link[=insurance_xy]{insurance_xy()}},

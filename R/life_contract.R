@@ -57,6 +57,12 @@
 #' horizons and payment grids for their particular models. Integer-valued
 #' specifications outside R's integer range are stored as doubles, never `NA`.
 #'
+#' The object also records `ages`, the ages of the lives of one policy (not
+#' scenarios of a portfolio), the `status` that keeps it in force and a
+#' `schema` number for the structure of the object. Benefits and premiums are
+#' added with [add_insurance()], [add_annuity()] and [add_premium_schedule()],
+#' and [contract_cash_flows()] lists the resulting payments.
+#'
 #' @return An object of class `"tidyact_life_contract"`.
 #'
 #' @family life-contingencies
@@ -284,7 +290,12 @@ life_contract <- function(
     age_x = if (!identical(lives, "single")) x else NULL,
     age_y = if (!identical(lives, "single")) y else NULL,
     rate = i,
-    rate_type = i_type
+    rate_type = i_type,
+
+    # Lives of the policy and the status that keeps it in force.
+    schema = 2L,
+    ages = if (identical(lives, "single")) c(x = x) else c(x = x, y = y),
+    status = switch(lives, single = "single", joint = "joint", last_survivor = "last")
   )
 
   class(out) <- c("tidyact_life_contract", "list")
@@ -313,6 +324,14 @@ print.tidyact_life_contract <- function(x, ...) {
     cat("  tables: ", length(x$lt), "\n", sep = "")
   } else {
     cat("  tables: 1\n", sep = "")
+  }
+
+  parts <- .contract_parts(x)
+  for (id in names(parts)) {
+    part <- parts[[id]]
+    detail <- part$spec$type
+    if (is.null(detail)) detail <- paste0("k = ", part$spec$k, ", ", part$spec$timing)
+    cat("  ", id, ": ", if (id != part$kind) paste0(part$kind, ", "), detail, "\n", sep = "")
   }
 
   invisible(x)

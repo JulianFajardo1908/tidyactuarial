@@ -14,7 +14,9 @@
 #' @param lt A life table object (data frame or tibble) with column \code{x}
 #'   and at least one of \code{lx}, \code{px}, or \code{qx}. For different
 #'   mortality assumptions by life, pass a list of life tables of the same
-#'   length as \code{ages}, for example \code{list(lt_male, lt_female)}.
+#'   length as \code{ages}, for example \code{list(lt_male, lt_female)}. A
+#'   \code{\link{life_contract}} supplies tables, ages, rate, status and the
+#'   terms of its annuity.
 #' @param ages Integer vector of actuarial ages for the lives at issue. Must
 #'   have length 1, 2, or 3.
 #' @param i Numeric scalar. Annual interest-rate input.
@@ -48,6 +50,8 @@
 #'   If neither selector is supplied, uses joint-life. Supply only one of
 #'   \code{status} and \code{cohort}. Omit \code{status} for reversionary
 #'   payments, which are determined by \code{alpha}.
+#' @param component Name of the annuity benefit to value when a contract holds
+#'   several.
 #'
 #' @details
 #' This function follows the compact actuarial notation used throughout
@@ -141,8 +145,13 @@ annuity_multi <- function(
     timing = c("immediate", "due"),
     woolhouse = c("none", "first", "second"),
     frac = c("UDD", "CF", "CML", "Balducci"),
-    status = c("joint", "last")
+    status = c("joint", "last"),
+    component = NULL
 ) {
+  if (inherits(lt, "tidyact_life_contract")) {
+    written <- mget(setdiff(names(match.call())[-1L], c("lt", "component")))
+    return(do.call(annuity_multi, .annuity_multi_terms(lt, written, component)))
+  }
   annuity <- match.arg(annuity)
   if (missing(status)) {
     cohort <- match.arg(cohort)
@@ -285,4 +294,22 @@ annuity_multi <- function(
   if (is.na(result)) stop("Woolhouse approximation undefined; use `none`.",call.=FALSE)
   if (result < 0) warning("Woolhouse approximation is negative; use `none`.",call.=FALSE)
   result
+}
+
+# Terms of a contract completed with the arguments written in the call.
+.annuity_multi_terms <- function(contract, written, component) {
+  spec <- .contract_component(contract, "annuity", component)
+  if (is.list(spec$benefit)) {
+    stop("`annuity_multi()` does not value amounts by state of the lives; use `annuity_xy()`.",
+         call. = FALSE)
+  }
+  stored <- list(ages = contract$ages %||% c(contract$x, contract$y),
+                 i = contract$i, i_type = contract$i_type, m = contract$m)
+  if (contract$lives == "last_survivor" && !identical(written$annuity, "reversionary") &&
+      is.null(written$cohort)) stored$status <- "last"
+  terms <- spec[c("n", "h", "k", "timing", "woolhouse", "frac")]
+  terms <- terms[!vapply(terms, is.null, NA)]
+  if (identical(terms$n, Inf)) terms$n <- NULL
+  stored <- c(stored, terms)
+  c(list(lt = contract$lt), written, stored[setdiff(names(stored), names(written))])
 }

@@ -19,14 +19,17 @@ annuity_multi(
   timing = c("immediate", "due"),
   woolhouse = c("none", "first", "second"),
   frac = c("UDD", "CF", "CML", "Balducci"),
-  status = c("joint", "last")
+  status = c("joint", "last"),
+  component = NULL
 )
 }
 \arguments{
 \item{lt}{A life table object (data frame or tibble) with column \code{x}
 and at least one of \code{lx}, \code{px}, or \code{qx}. For different
 mortality assumptions by life, pass a list of life tables of the same
-length as \code{ages}, for example \code{list(lt_male, lt_female)}.}
+length as \code{ages}, for example \code{list(lt_male, lt_female)}. A
+\code{\link{life_contract}} supplies tables, ages, rate, status and the
+terms of its annuity.}
 
 \item{ages}{Integer vector of actuarial ages for the lives at issue. Must
 have length 1, 2, or 3.}
@@ -74,6 +77,9 @@ matches joint-life; \code{alpha = 1} matches last-survivor.}
 If neither selector is supplied, uses joint-life. Supply only one of
 \code{status} and \code{cohort}. Omit \code{status} for reversionary
 payments, which are determined by \code{alpha}.}
+
+\item{component}{Name of the annuity benefit to value when a contract holds
+several.}
 }
 \value{
 A single numeric value representing the APV.
@@ -173,10 +179,12 @@ annuity_multi(
 closed life tables.
 
 Other life-contingencies:
+\code{\link[=add_annuity]{add_annuity()}},
 \code{\link[=add_insurance]{add_insurance()}},
 \code{\link[=add_premium_schedule]{add_premium_schedule()}},
 \code{\link[=annuity_x]{annuity_x()}},
 \code{\link[=annuity_xy]{annuity_xy()}},
+\code{\link[=contract_cash_flows]{contract_cash_flows()}},
 \code{\link[=insurance_variable_k]{insurance_variable_k()}},
 \code{\link[=insurance_x]{insurance_x()}},
 \code{\link[=insurance_xy]{insurance_xy()}},

@@ -200,11 +200,13 @@ insurance_variable_k(
 closed life tables.
 
 Other life-contingencies:
+\code{\link[=add_annuity]{add_annuity()}},
 \code{\link[=add_insurance]{add_insurance()}},
 \code{\link[=add_premium_schedule]{add_premium_schedule()}},
 \code{\link[=annuity_multi]{annuity_multi()}},
 \code{\link[=annuity_x]{annuity_x()}},
 \code{\link[=annuity_xy]{annuity_xy()}},
+\code{\link[=contract_cash_flows]{contract_cash_flows()}},
 \code{\link[=insurance_x]{insurance_x()}},
 \code{\link[=insurance_xy]{insurance_xy()}},
 \code{\link[=life_contract]{life_contract()}},

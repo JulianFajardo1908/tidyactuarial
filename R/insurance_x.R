@@ -37,6 +37,8 @@
 #'   \code{mortality_table}, \code{age}, \code{rate}, \code{rate_type},
 #'   \code{term_years}, \code{deferral_years}, \code{insurance_type}, and
 #'   \code{output}.
+#' @param component Name of the insurance benefit to value when a contract holds
+#'   several.
 #'
 #' @return
 #' If \code{tidy = FALSE}, a numeric vector of actuarial present values,
@@ -164,9 +166,15 @@ insurance_x <- function(
     type = c("whole", "term", "endowment"),
     benefit = 1,
     tidy = FALSE,
-    ...
+    ...,
+    component = NULL
 ) {
   dots <- list(...)
+  # Terms written in the call, under their current or previous names.
+  n_missing <- missing(n) && is.null(dots$term_years)
+  h_missing <- missing(h) && is.null(dots$deferral_years)
+  type_missing <- missing(type) && is.null(dots$insurance_type)
+  benefit_missing <- missing(benefit)
 
   # -------------------------------------------------------------------------
   # Transitional compatibility with the previous public API
@@ -291,6 +299,18 @@ insurance_x <- function(
 
     if (missing(m) || is.null(m)) {
       m <- contract$m %||% m
+    }
+
+    spec <- .contract_component(contract, "insurance", component)
+    if (!is.null(spec)) {
+      if (spec$type == "variable_k" && type_missing) {
+        stop("The contract has variable benefits; value them with `insurance_variable_k()`, ",
+             "`premium_x()` or `contract_cash_flows()`.", call. = FALSE)
+      }
+      if (type_missing) type <- spec$type
+      if (n_missing) n <- spec$n
+      if (h_missing) h <- spec$h
+      if (benefit_missing && spec$type != "variable_k") benefit <- spec$benefit
     }
   }
 

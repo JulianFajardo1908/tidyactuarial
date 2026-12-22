@@ -16,7 +16,8 @@ annuity_x(
   timing = c("immediate", "due"),
   woolhouse = c("none", "first", "second"),
   frac = NULL,
-  tidy = FALSE
+  tidy = FALSE,
+  component = NULL
 )
 }
 \arguments{
@@ -69,6 +70,9 @@ otherwise \code{"UDD"} is used.}
 
 \item{tidy}{Logical. If \code{FALSE}, returns a numeric APV. If \code{TRUE},
 returns one tibble row per scenario with intermediate quantities.}
+
+\item{component}{Name of the annuity benefit to value when a contract holds
+several.}
 }
 \value{
 If \code{tidy = FALSE}, a numeric vector of actuarial present values,
@@ -225,10 +229,12 @@ annuity_x(lt, x = c(60, 61), i = 0.04, n = c(2, 3), tidy = TRUE)
   closed life tables.
 
 Other life-contingencies:
+\code{\link[=add_annuity]{add_annuity()}},
 \code{\link[=add_insurance]{add_insurance()}},
 \code{\link[=add_premium_schedule]{add_premium_schedule()}},
 \code{\link[=annuity_multi]{annuity_multi()}},
 \code{\link[=annuity_xy]{annuity_xy()}},
+\code{\link[=contract_cash_flows]{contract_cash_flows()}},
 \code{\link[=insurance_variable_k]{insurance_variable_k()}},
 \code{\link[=insurance_x]{insurance_x()}},
 \code{\link[=insurance_xy]{insurance_xy()}},

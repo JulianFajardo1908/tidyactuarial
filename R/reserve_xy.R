@@ -33,6 +33,8 @@
 #' @param check Logical input-check switch.
 #' @param tol Numeric tolerance.
 #' @param ... Deprecated argument aliases.
+#' @param component Name of the insurance benefit to value when a contract holds
+#'   several.
 #'
 #' @details
 #' The prospective reserve is
@@ -90,7 +92,8 @@ reserve_xy <- function(
     tidy = NULL,
     check = TRUE,
     tol = 1e-10,
-    ...
+    ...,
+    component = NULL
 ) {
   lt_missing <- missing(lt)
   x_missing <- missing(x)
@@ -232,7 +235,7 @@ reserve_xy <- function(
     }
 
     lt <- contract_input$lt
-    insurance_spec <- contract_input$insurance
+    insurance_spec <- .contract_component(contract_input, "insurance", component)
     premium_spec <- contract_input$premium_schedule
 
     if (x_missing || is.null(x)) {

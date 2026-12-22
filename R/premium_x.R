@@ -56,6 +56,8 @@
 #'   \code{insurance_type}, \code{term_years}, \code{deferral_years},
 #'   \code{payments_per_year}, \code{premium_timing}, and
 #'   \code{premium_term_years}.
+#' @param component Name of the insurance benefit to value when a contract holds
+#'   several.
 #'
 #' @return
 #' For \code{output = "value"}, a numeric scalar containing the annualized
@@ -193,7 +195,8 @@ premium_x <- function(
     output = c("value", "summary", "audit"),
     tidy = NULL,
     check = TRUE,
-    ...
+    ...,
+    component = NULL
 ) {
   lt_missing <- missing(lt)
   x_missing <- missing(x)
@@ -384,7 +387,7 @@ premium_x <- function(
     }
 
     lt <- contract$lt
-    insurance_spec <- contract$insurance
+    insurance_spec <- .contract_component(contract, "insurance", component)
     premium_spec <- contract$premium_schedule
 
     if (x_missing || is.null(x)) {

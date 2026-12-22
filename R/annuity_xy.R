@@ -47,6 +47,8 @@
 #'   \code{mortality_table}, \code{age_x}, \code{age_y}, \code{rate},
 #'   \code{rate_type}, \code{cohort}, \code{term_years},
 #'   \code{deferment_years}, \code{payments_per_year}, and \code{output}.
+#' @param component Name of the annuity benefit to value when a contract holds
+#'   several.
 #'
 #' @details
 #' This function follows the compact actuarial notation used throughout
@@ -189,13 +191,20 @@ annuity_xy <- function(
     woolhouse = c("none", "first", "second"),
     frac,
     tidy = FALSE,
-    ...
+    ...,
+    component = NULL
 ) {
   i_type_missing <- missing(i_type)
   m_missing <- missing(m)
   status_missing <- missing(status)
 
   dots <- list(...)
+  # Terms written in the call, under their current or previous names.
+  n_missing <- missing(n) && is.null(dots$term_years)
+  h_missing <- missing(h) && is.null(dots$deferment_years)
+  k_missing <- missing(k) && is.null(dots$payments_per_year)
+  timing_missing <- missing(timing)
+  woolhouse_missing <- missing(woolhouse)
 
   # -------------------------------------------------------------------------
   # Transitional compatibility with the previous public API
@@ -350,6 +359,18 @@ annuity_xy <- function(
     if (status_missing) {
       status <- if (contract$lives == "last_survivor") "last" else "joint"
       status_missing <- FALSE
+    }
+
+    spec <- .contract_component(contract, "annuity", component)
+    if (!is.null(spec)) {
+      # One amount scales the unit factor; amounts by state are its weights.
+      if (missing(benefit) && is.list(spec$benefit)) benefit <- spec$benefit
+      if (n_missing) n <- spec$n
+      if (h_missing) h <- spec$h
+      if (k_missing) k <- spec$k
+      if (timing_missing) timing <- spec$timing
+      if (woolhouse_missing) woolhouse <- spec$woolhouse
+      if (missing(frac) && !is.null(spec$frac)) frac <- spec$frac
     }
   }
 

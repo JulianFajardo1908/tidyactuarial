@@ -47,6 +47,8 @@
 #'   \code{mortality_table}, \code{age_x}, \code{age_y}, \code{rate},
 #'   \code{rate_type}, \code{insurance_type}, \code{cohort},
 #'   \code{term_years}, \code{deferment_years}, and \code{output}.
+#' @param component Name of the insurance benefit to value when a contract holds
+#'   several.
 #'
 #' @details
 #' This function follows the compact actuarial notation used throughout
@@ -170,11 +172,17 @@ insurance_xy <- function(
     benefit = 1,
     frac,
     tidy = FALSE,
-    ...
+    ...,
+    component = NULL
 ) {
   i_type_missing <- missing(i_type)
   m_missing <- missing(m)
   dots <- list(...)
+  # Terms written in the call, under their current or previous names.
+  n_missing <- missing(n) && is.null(dots$term_years)
+  h_missing <- missing(h) && is.null(dots$deferment_years)
+  type_missing <- missing(type) && is.null(dots$insurance_type)
+  benefit_missing <- missing(benefit)
   status_missing <- missing(status)
 
   # -------------------------------------------------------------------------
@@ -330,6 +338,19 @@ insurance_xy <- function(
 
     if (contract$lives == "last_survivor" && status_missing) {
       status <- "last"
+    }
+
+    spec <- .contract_component(contract, "insurance", component)
+    if (!is.null(spec)) {
+      if (spec$type == "pure_endowment" && type_missing) {
+        stop("`insurance_xy()` does not value a pure endowment; use `premium_xy()` or ",
+             "`contract_cash_flows()`.", call. = FALSE)
+      }
+      if (type_missing) type <- spec$type
+      if (n_missing) n <- spec$n
+      if (h_missing) h <- spec$h
+      if (benefit_missing) benefit <- spec$benefit
+      if (missing(frac)) frac <- spec$frac
     }
   }
 

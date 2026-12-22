@@ -11,7 +11,9 @@ add_insurance(
   n = Inf,
   h = 0L,
   k = 1L,
-  frac = c("UDD", "CF", "CML", "Balducci")
+  frac = c("UDD", "CF", "CML", "Balducci"),
+  id = NULL,
+  replace = FALSE
 )
 }
 \arguments{
@@ -34,9 +36,16 @@ a function of time may be supplied.}
 
 \item{frac}{Fractional-age assumption: \code{"UDD"}, \code{"CF"}, \code{"CML"}, or
 \code{"Balducci"}.}
+
+\item{id}{Optional name for this benefit. Without it, the contract keeps one
+insurance and a second call replaces it, as always. With names, the
+contract holds several benefits.}
+
+\item{replace}{Logical. Allow a new benefit to take an \code{id} already in use.}
 }
 \value{
-The original contract with an \code{insurance} component.
+The original contract with an \code{insurance} component, or with the
+named benefit in \code{components}.
 }
 \description{
 Adds the benefit side of a single-life or two-life insurance contract to an
@@ -56,10 +65,12 @@ the consumer. Variable-benefit functions are stored without being evaluated.
 }
 \seealso{
 Other life-contingencies:
+\code{\link[=add_annuity]{add_annuity()}},
 \code{\link[=add_premium_schedule]{add_premium_schedule()}},
 \code{\link[=annuity_multi]{annuity_multi()}},
 \code{\link[=annuity_x]{annuity_x()}},
 \code{\link[=annuity_xy]{annuity_xy()}},
+\code{\link[=contract_cash_flows]{contract_cash_flows()}},
 \code{\link[=insurance_variable_k]{insurance_variable_k()}},
 \code{\link[=insurance_x]{insurance_x()}},
 \code{\link[=insurance_xy]{insurance_xy()}},

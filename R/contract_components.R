@@ -28,7 +28,13 @@
 #' @param frac Fractional-age assumption: `"UDD"`, `"CF"`, `"CML"`, or
 #'   `"Balducci"`.
 #'
-#' @return The original contract with an `insurance` component.
+#' @param id Optional name for this benefit. Without it, the contract keeps one
+#'   insurance and a second call replaces it, as always. With names, the
+#'   contract holds several benefits.
+#' @param replace Logical. Allow a new benefit to take an `id` already in use.
+#'
+#' @return The original contract with an `insurance` component, or with the
+#'   named benefit in `components`.
 #'
 #' @family life-contingencies
 #'
@@ -47,7 +53,9 @@ add_insurance <- function(
     n = Inf,
     h = 0L,
     k = 1L,
-    frac = c("UDD", "CF", "CML", "Balducci")
+    frac = c("UDD", "CF", "CML", "Balducci"),
+    id = NULL,
+    replace = FALSE
 ) {
   if (!inherits(contract, "tidyact_life_contract")) {
     stop(
@@ -172,7 +180,7 @@ add_insurance <- function(
     "last"
   }
 
-  contract$insurance <- list(
+  spec <- list(
     type = type,
     benefit = benefit,
     n = if (!is.infinite(n) && type != "variable_k") {
@@ -186,7 +194,169 @@ add_insurance <- function(
     status = status
   )
 
+  .store_component(contract, "insurance", spec, id, replace)
+}
+
+
+#' Add a life-annuity benefit to a life contract
+#'
+#' Stores a life annuity paid while the status of an existing
+#' [life_contract()] is in force. It computes no value: [annuity_x()],
+#' [annuity_xy()] and [annuity_multi()] read the terms, and
+#' [contract_cash_flows()] lists the payments.
+#'
+#' @param contract A `tidyact_life_contract` object.
+#' @param benefit Annual amount: each of the `k` yearly payments is
+#'   `benefit / k`. For two lives it may also be a list with the annual amounts
+#'   `both`, `x_only` and `y_only`, paid according to who is alive.
+#' @param n Term in years; `Inf` for a whole-life annuity. `n * k` must be an
+#'   integer.
+#' @param h Nonnegative integer deferment in years.
+#' @param k Positive integer. Payments per year.
+#' @param timing `"immediate"` or `"due"`.
+#' @param woolhouse Approximation requested from [annuity_x()] or
+#'   [annuity_xy()]. [contract_cash_flows()] always lists exact payments.
+#' @param frac Fractional-age assumption, or `NULL` for the one recorded in the
+#'   life table (`"UDD"` if there is none).
+#' @param id,replace As in [add_insurance()].
+#'
+#' @details
+#' [annuity_x()], [annuity_multi()] and, with one `benefit` amount,
+#' [annuity_xy()] keep returning the value of one unit per year. The monetary
+#' value is `benefit` times that factor, or the total of
+#' [contract_cash_flows()]. See [payment_units].
+#'
+#' @return The original contract with an `annuity` component, or with the named
+#'   benefit in `components`.
+#'
+#' @family life-contingencies
+#'
+#' @examples
+#' lt <- data.frame(x = 60:64, lx = c(1000, 800, 600, 300, 0))
+#' pension <- life_contract(lt, x = 60, i = 0.04) |>
+#'   add_annuity(benefit = 1200, n = 3)
+#'
+#' 1200 * annuity_x(pension)
+#' contract_cash_flows(pension)
+#'
+#' @md
+#' @export
+add_annuity <- function(
+    contract,
+    benefit = 1,
+    n = Inf,
+    h = 0L,
+    k = 1L,
+    timing = c("immediate", "due"),
+    woolhouse = c("none", "first", "second"),
+    frac = NULL,
+    id = NULL,
+    replace = FALSE
+) {
+  if (!inherits(contract, "tidyact_life_contract")) {
+    stop("`contract` must be a `tidyact_life_contract` object.", call. = FALSE)
+  }
+  timing <- match.arg(timing)
+  woolhouse <- match.arg(woolhouse)
+  scalar <- function(x) is.numeric(x) && length(x) == 1L && is.finite(x)
+  states <- c("both", "x_only", "y_only")
+
+  if (is.list(benefit)) {
+    if (identical(contract$lives, "single")) {
+      stop("A `benefit` by state of the lives requires a two-life contract.", call. = FALSE)
+    }
+    if (!setequal(names(benefit), states) || length(benefit) != 3L ||
+        !all(vapply(benefit, scalar, NA))) {
+      stop("A `benefit` list must contain the finite amounts `both`, `x_only` and `y_only`.",
+           call. = FALSE)
+    }
+    if (woolhouse != "none") {
+      stop("Woolhouse approximations need one `benefit` amount.", call. = FALSE)
+    }
+    benefit <- benefit[states]
+  } else if (!scalar(benefit) || benefit < 0) {
+    stop("`benefit` must be one finite nonnegative annual amount.", call. = FALSE)
+  }
+  if (!scalar(h) || h < 0 || h != round(h)) {
+    stop("`h` must be a single nonnegative integer.", call. = FALSE)
+  }
+  if (!scalar(k) || k < 1 || k != round(k)) {
+    stop("`k` must be a single positive integer.", call. = FALSE)
+  }
+  if (is.null(n)) n <- Inf
+  if (!is.numeric(n) || length(n) != 1L || is.na(n) || n <= 0 ||
+      (is.finite(n) && (round(n * k) < 1 || abs(n * k - round(n * k)) > 1e-10))) {
+    stop("`n` must be `Inf` or a positive term containing a whole number of payments.",
+         call. = FALSE)
+  }
+  if (!is.null(frac)) {
+    frac <- match.arg(frac, c("UDD", "CF", "CML", "Balducci"))
+    if (frac == "CML") frac <- "CF"
+  }
+
+  .store_component(contract, "annuity", list(
+    benefit = benefit,
+    n = if (is.finite(n)) round(n * k) / k else n,
+    h = h,
+    k = k,
+    timing = timing,
+    woolhouse = woolhouse,
+    frac = frac
+  ), id, replace)
+}
+
+# Without `id`, the historical slot of that kind is replaced.
+.store_component <- function(contract, kind, spec, id, replace) {
+  if (!is.logical(replace) || length(replace) != 1L || is.na(replace)) {
+    stop("`replace` must be TRUE or FALSE.", call. = FALSE)
+  }
+  if (is.null(id)) {
+    contract[[kind]] <- spec
+    return(contract)
+  }
+  if (!is.character(id) || length(id) != 1L || is.na(id) || !nzchar(id) ||
+      id %in% c("insurance", "annuity", "premium_schedule")) {
+    stop("`id` must be one nonempty name other than 'insurance', 'annuity' and ",
+         "'premium_schedule'.", call. = FALSE)
+  }
+  if (id %in% names(contract$components) && !replace) {
+    stop("The contract already has a benefit named '", id,
+         "'. Use another `id`, or `replace = TRUE`.", call. = FALSE)
+  }
+  if (is.null(contract$components)) contract$components <- list()
+  contract$components[[id]] <- list(kind = kind, spec = spec)
   contract
+}
+
+# Every component as list(kind, spec), named by its identifier.
+.contract_parts <- function(contract) {
+  slots <- c("insurance", "annuity", "premium_schedule")
+  slots <- slots[!vapply(contract[slots], is.null, NA)]
+  c(stats::setNames(lapply(slots, function(kind) {
+    list(kind = kind, spec = contract[[kind]])
+  }), slots), contract$components)
+}
+
+# Specification that a one-benefit function must value, or NULL if none.
+.contract_component <- function(contract, kind, component = NULL) {
+  parts <- .contract_parts(contract)
+  parts <- parts[vapply(parts, function(part) part$kind == kind, NA)]
+  if (!is.null(component)) {
+    if (!is.character(component) || length(component) != 1L ||
+        !component %in% names(parts)) {
+      stop("`component` must name one ", kind, " of the contract: ",
+           if (length(parts)) paste0("'", names(parts), "'", collapse = ", ") else "it has none",
+           ".", call. = FALSE)
+    }
+    return(parts[[component]]$spec)
+  }
+  if (length(parts) > 1L) {
+    stop("The contract has several ", kind, " benefits (",
+         paste0("'", names(parts), "'", collapse = ", "),
+         "). Choose one with `component`, or list them all with `contract_cash_flows()`.",
+         call. = FALSE)
+  }
+  if (length(parts)) parts[[1L]]$spec
 }
 
 
@@ -280,11 +450,14 @@ add_premium_schedule <- function(
   }
 
   if (is.null(frac)) {
-    frac <- if (!is.null(contract$insurance$frac)) {
-      contract$insurance$frac
-    } else {
-      "UDD"
+    assumed <- unique(unlist(lapply(.contract_parts(contract), function(part) {
+      if (part$kind == "insurance") part$spec$frac
+    })))
+    if (length(assumed) > 1L) {
+      stop("The insurance benefits use different `frac` assumptions. Supply `frac` ",
+           "for the premiums.", call. = FALSE)
     }
+    frac <- if (length(assumed)) assumed else "UDD"
   }
 
   if (!is.character(frac) ||

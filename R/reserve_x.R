@@ -51,6 +51,8 @@
 #'   \code{mortality_table}, \code{age}, \code{rate}, \code{rate_type},
 #'   \code{insurance_type}, \code{term_years}, \code{premium},
 #'   \code{premium_term_years}, and \code{durations}.
+#' @param component Name of the insurance benefit to value when a contract holds
+#'   several.
 #'
 #' @return
 #' For \code{output = "summary"}, a tibble with at most six columns:
@@ -181,7 +183,8 @@ reserve_x <- function(
     output = c("summary", "value", "audit", "table"),
     tidy = NULL,
     check = TRUE,
-    ...
+    ...,
+    component = NULL
 ) {
   lt_missing <- missing(lt)
   x_missing <- missing(x)
@@ -357,7 +360,7 @@ reserve_x <- function(
     }
 
     lt <- contract$lt
-    insurance_spec <- contract$insurance
+    insurance_spec <- .contract_component(contract, "insurance", component)
     premium_spec <- contract$premium_schedule
 
     if (x_missing || is.null(x)) {
