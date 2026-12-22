@@ -151,6 +151,7 @@
 #'   tol = 1e-10, residual_tol = 0.01, output = "audit"
 #' )
 #'
+#' @md
 #' @export
 solve_value <- function(
     fn,

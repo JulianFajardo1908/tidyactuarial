@@ -147,6 +147,7 @@ collective_risk_spec <- function(
 #'
 #' @return `x`, invisibly.
 #'
+#' @md
 #' @export
 print.tidyact_collective_risk_spec <- function(x, ...) {
   cat("<tidyact_collective_risk_spec>\n")

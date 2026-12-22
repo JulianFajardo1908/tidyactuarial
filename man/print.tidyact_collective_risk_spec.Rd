@@ -7,12 +7,12 @@
 \method{print}{tidyact_collective_risk_spec}(x, ...)
 }
 \arguments{
-\item{x}{A `tidyact_collective_risk_spec` object.}
+\item{x}{A \code{tidyact_collective_risk_spec} object.}
 
 \item{...}{Additional arguments. Currently ignored.}
 }
 \value{
-`x`, invisibly.
+\code{x}, invisibly.
 }
 \description{
 Print a collective risk model specification

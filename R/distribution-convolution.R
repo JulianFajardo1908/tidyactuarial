@@ -232,6 +232,7 @@ distribution_convolution <- function(
 #'
 #' @return The input object, invisibly.
 #'
+#' @md
 #' @export
 print.tidyact_convolution_spec <- function(x, ...) {
   cat("<tidyact_convolution_spec>\n")

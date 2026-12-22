@@ -165,6 +165,7 @@ severity_spec <- function(dist, ..., custom = NULL, label = NULL) {
 #' @param ... Unused.
 #'
 #' @return `x`, invisibly.
+#' @md
 #' @export
 print.tidyact_severity_spec <- function(x, ...) {
   names_pretty <- c(

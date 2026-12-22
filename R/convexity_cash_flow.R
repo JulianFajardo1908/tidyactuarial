@@ -105,6 +105,7 @@
 #'
 #' @seealso [duration_cash_flow()]
 #'
+#' @md
 #' @export
 convexity_cash_flow <- function(
   cf,

@@ -7,7 +7,7 @@
 \method{print}{tidyact_convolution_spec}(x, ...)
 }
 \arguments{
-\item{x}{A `tidyact_convolution_spec` object.}
+\item{x}{A \code{tidyact_convolution_spec} object.}
 
 \item{...}{Additional arguments. Currently ignored.}
 }

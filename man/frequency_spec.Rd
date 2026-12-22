@@ -8,20 +8,20 @@ frequency_spec(dist, ..., custom = NULL, label = NULL)
 }
 \arguments{
 \item{dist}{Character scalar identifying the frequency distribution.
-Currently supported values are `"poisson"`, `"binomial"`,
-`"negative_binomial"`, `"geometric"`, and `"custom"`.}
+Currently supported values are \code{"poisson"}, \code{"binomial"},
+\code{"negative_binomial"}, \code{"geometric"}, and \code{"custom"}.}
 
 \item{...}{Named parameters defining the selected distribution.}
 
 \item{custom}{Optional named list defining a custom count distribution.
-Used only when `dist = "custom"`. At minimum, the list must contain
-`pmf`, a probability mass function.}
+Used only when \code{dist = "custom"}. At minimum, the list must contain
+\code{pmf}, a probability mass function.}
 
 \item{label}{Optional character scalar used to identify the specification.}
 }
 \value{
-An object with classes `"tidyact_frequency_spec"` and
-  `"tidyact_distribution_spec"`.
+An object with classes \code{"tidyact_frequency_spec"} and
+\code{"tidyact_distribution_spec"}.
 }
 \description{
 Creates a lightweight specification of a claim count distribution for use in
@@ -32,9 +32,9 @@ A frequency specification represents a nonnegative integer-valued random
 variable. The constructor stores the probabilistic model only; it does not
 simulate observations, estimate parameters, or calculate aggregate losses.
 
-Built-in parameterizations follow `stats`: Poisson uses `lambda`, binomial
-uses `size` and `prob`, negative binomial uses `size` and `prob`, and
-geometric uses `prob` with support beginning at zero.
+Built-in parameterizations follow \code{stats}: Poisson uses \code{lambda}, binomial
+uses \code{size} and \code{prob}, negative binomial uses \code{size} and \code{prob}, and
+geometric uses \code{prob} with support beginning at zero.
 }
 \examples{
 frequency_spec("poisson", lambda = 4)

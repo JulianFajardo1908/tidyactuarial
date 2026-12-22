@@ -7,8 +7,8 @@
 simulate_aggregate(x, n_sim = 1000L, seed = NULL, max_claims = 1000000L)
 }
 \arguments{
-\item{x}{A [collective_risk_spec()] object. Zero-payment specifications
-produced by [to_payment_basis()] are also accepted.}
+\item{x}{A \code{\link[=collective_risk_spec]{collective_risk_spec()}} object. Zero-payment specifications
+produced by \code{\link[=to_payment_basis]{to_payment_basis()}} are also accepted.}
 
 \item{n_sim}{Positive integer number of independent realizations.}
 
@@ -19,20 +19,20 @@ invocation. Exceeding this protective allocation limit is an error, not
 a truncation of the frequency distribution.}
 }
 \value{
-A tibble with `simulation`, `claim_count`, and `aggregate_loss`.
+A tibble with \code{simulation}, \code{claim_count}, and \code{aggregate_loss}.
 }
 \description{
-Samples independent realizations of S = X[1] + ... + X[N], drawing
+Samples independent realizations of S = X\link{1} + ... + X\link{N}, drawing
 frequencies first and then independent severities conditional on those
 counts. A zero-frequency realization has aggregate loss zero.
 The model assumes iid severities independent of frequency. Whenever
-the moments exist, E[S] = E[N] E[X], and
-Var(S) = E[N] Var(X) + Var(N) E[X]^2.
+the moments exist, E\link{S} = E\link{N} E\link{X}, and
+Var(S) = E\link{N} Var(X) + Var(N) E\link{X}^2.
 }
 \details{
 The resulting aggregate distribution follows the frequency and
-  severity specifications on their explicitly declared count basis.
-  All individual severities are iid and independent of frequency.
+severity specifications on their explicitly declared count basis.
+All individual severities are iid and independent of frequency.
 }
 \examples{
 model <- collective_risk_spec(frequency_spec("poisson", lambda = 2),

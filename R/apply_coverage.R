@@ -168,6 +168,7 @@ apply_coverage <- function(x, coverage, label = NULL) {
 #' @param x A `tidyact_payment_spec` object.
 #' @param ... Unused.
 #' @return `x`, invisibly.
+#' @md
 #' @export
 print.tidyact_payment_spec <- function(x, ...) {
   cat("<tidyact_payment_spec>\n")

@@ -7,12 +7,12 @@
 \method{print}{tidyact_severity_spec}(x, ...)
 }
 \arguments{
-\item{x}{A `tidyact_severity_spec` object.}
+\item{x}{A \code{tidyact_severity_spec} object.}
 
 \item{...}{Unused.}
 }
 \value{
-`x`, invisibly.
+\code{x}, invisibly.
 }
 \description{
 Print a severity distribution specification

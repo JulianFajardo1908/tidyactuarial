@@ -22,6 +22,7 @@
 #' model <- collective_risk_spec(frequency_spec("poisson", lambda = 2),
 #'                               severity_spec("degenerate", value = 100))
 #' simulate_aggregate(model, n_sim = 5, seed = 30)
+#' @md
 #' @export
 simulate_aggregate <- function(x, n_sim = 1000L, seed = NULL,
                                max_claims = 1000000L) {

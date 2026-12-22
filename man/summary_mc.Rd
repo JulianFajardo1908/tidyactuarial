@@ -50,7 +50,6 @@ This function is intentionally generic. It can summarise simulated present
 values from annuities, insurances, premiums, reserves, losses, or any other
 numeric actuarial indicator stored in a tidy simulation table.
 
-
 This function follows the compact column-naming convention used throughout
 the Monte Carlo layer of \code{tidyactuarial}: column arguments are prefixed
 with \code{col_}. Thus, \code{col_value} identifies the simulated actuarial
@@ -62,16 +61,16 @@ selected quantiles, empirical VaR, and empirical TVaR.
 
 Empirical VaR uses the lower quantile (the inverse empirical CDF; type 1),
 without interpolation between observed loss amounts. In contrast, the
-descriptive `q...` columns retain the default interpolated quantiles from
-[stats::quantile()].
+descriptive \code{q...} columns retain the default interpolated quantiles from
+\code{\link[stats:quantile]{stats::quantile()}}.
 
-TVaR uses the mean of the upper `1 - p` fraction of the empirical loss
+TVaR uses the mean of the upper \code{1 - p} fraction of the empirical loss
 distribution, with the appropriate fraction of any probability mass at VaR.
-Equivalently, for `0 <= p < 1` and `v = VaR_p(X)`,
-`TVaR_p(X) = v + E[(X - v)_+] / (1 - p)`.
-For `p = 1`, the finite empirical upper-endpoint limit (`max(x)`) is
-reported. At `p = 0`, TVaR is the empirical mean. Negative simulated
-values are permitted because `summary_mc()` is a generic numeric summary.
+Equivalently, for \verb{0 <= p < 1} and \code{v = VaR_p(X)},
+\verb{TVaR_p(X) = v + E[(X - v)_+] / (1 - p)}.
+For \code{p = 1}, the finite empirical upper-endpoint limit (\code{max(x)}) is
+reported. At \code{p = 0}, TVaR is the empirical mean. Negative simulated
+values are permitted because \code{summary_mc()} is a generic numeric summary.
 TVaR is evaluated from ordered empirical probability masses, avoiding
 subtraction of extreme losses. A fractional boundary atom is retained.
 Variance, standard deviation and error are evaluated independently in

@@ -7,7 +7,7 @@
 simulate_frequency(x, n_sim = 1000L, seed = NULL)
 }
 \arguments{
-\item{x}{A [frequency_spec()] or [empirical_frequency()] specification.}
+\item{x}{A \code{\link[=frequency_spec]{frequency_spec()}} or \code{\link[=empirical_frequency]{empirical_frequency()}} specification.}
 
 \item{n_sim}{Positive integer number of simulations.}
 
@@ -15,7 +15,7 @@ simulate_frequency(x, n_sim = 1000L, seed = NULL)
 random-number state is restored after the call.}
 }
 \value{
-A tibble with `simulation` and `claim_count` columns.
+A tibble with \code{simulation} and \code{claim_count} columns.
 }
 \description{
 Draws independent realizations of the claim frequency random variable N
@@ -25,8 +25,8 @@ total unless the model itself is specified at portfolio level.
 }
 \details{
 A missing RNG provider is an error, not a reason to silently
-  approximate the model. For an empirical frequency, the draws follow the
-  observed mass function exactly.
+approximate the model. For an empirical frequency, the draws follow the
+observed mass function exactly.
 }
 \examples{
 simulate_frequency(frequency_spec("poisson", lambda = 3), n_sim = 5, seed = 10)

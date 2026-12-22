@@ -289,6 +289,7 @@ aggregate_distribution <- function(
 #'
 #' @return `x`, invisibly.
 #'
+#' @md
 #' @export
 print.tidyact_aggregate_distribution <- function(x, ...) {
   cat("<tidyact_aggregate_distribution>\n")
