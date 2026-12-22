@@ -23,6 +23,39 @@
   sets are documented once instead of twice; literal Markdown was removed from
   30 help topics; a condition that ran off the page in `accrued_interest()`
   was reworded.
+* `solve_value()` no longer fails when `args` contains no numeric value.
+
+## Behavior change
+
+* `insurance_x()` and `insurance_xy()` now read the insurance stored in a
+  `life_contract()` by `add_insurance()`. They used to ignore it and return
+  the value of a whole-life insurance of 1, so
+  `contract |> add_insurance("term", n = 2, benefit = 100) |> insurance_x()`
+  now gives another, correct number. Contracts without an insurance and calls
+  without a contract do not change, and arguments written in the call still
+  win. A variable benefit or a pure endowment, which these functions cannot
+  value, stops with the function to use.
+
+## New features
+
+* `financial_contract()` states an interest law, constant or with one rate per
+  interval of years, and optionally the term, frequency, deferment and timing
+  shared by several calculations. Present and future values, annuities, loans,
+  bond prices and equivalent rates accept it through the pipe or as their rate
+  argument. All existing calls and defaults are unchanged.
+* `add_annuity()` stores a life annuity in a `life_contract()`; `annuity_x()`,
+  `annuity_xy()` and `annuity_multi()` read it. `add_insurance()` and
+  `add_annuity()` take an optional `id`, so that a contract can hold several
+  benefits; functions that value one benefit select it with `component`.
+* `contract_cash_flows()` lists every payment of a contract with its event,
+  probability, discount and contribution to the present value, and marks the
+  probabilities that an open life table does not determine.
+* `plot_contingent_cash_flow()` accepts a contract or its payments and can
+  separate components with `by_component = TRUE`. `plot_cash_flow()`
+  recognizes bond and loan tables without naming their columns.
+* `risk_premium()` applies the net, expected value, variance and standard
+  deviation principles to a collective risk model.
+* New topic `?payment_units` on amounts per payment and per year.
 
 # tidyactuarial 0.2.2
 

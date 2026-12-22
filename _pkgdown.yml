@@ -15,6 +15,7 @@ reference:
   desc: |
     Accumulation, discounting, equivalent rates, equations of value, cash-flow valuation, and internal rates of return.
   contents:
+  - financial_contract
   - accumulation_factor
   - discount_factor
   - standardize_interest
@@ -31,6 +32,7 @@ reference:
   desc: |
     Level and varying annuities, amortization schedules, and loan repayment.
   contents:
+  - payment_units
   - a_angle
   - s_angle
   - annuity_arith
@@ -80,13 +82,16 @@ reference:
   - t_Ex
   - e_x
   - commutation_table
+  - mortality_horizon
 - title: Single-Life Contingencies
   desc: |
     Life annuities, life insurance, premiums, reserves, and contract workflows for a single life.
   contents:
   - life_contract
   - add_insurance
+  - add_annuity
   - add_premium_schedule
+  - contract_cash_flows
   - annuity_x
   - insurance_x
   - insurance_variable_k
@@ -152,6 +157,7 @@ reference:
   - value_at_risk
   - tail_value_at_risk
   - stop_loss_premium
+  - risk_premium
   - print.tidyact_aggregate_distribution
   - print.tidyact_collective_risk_spec
   - print.tidyact_convolution_spec

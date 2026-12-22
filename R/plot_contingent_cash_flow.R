@@ -240,6 +240,8 @@ plot_contingent_cash_flow <- function(
   # Unitless weights have their own color; monetary signs retain family colors.
   colors <- c(inflow = col_inflow, outflow = col_outflow, probability = "#355C7D")
   weight_panel <- levels(data$measure)[grepl("probability|weight|fraction", levels(data$measure))]
+  # Balanced contracts leave only rounding; do not print it as a value.
+  if (abs(total) < 1e-12 * sum(abs(pv))) total <- 0
   if (is.null(subtitle)) subtitle <- paste0("Total APV = ",
     .cash_flow_label(total, label_digits, label_format, currency))
   if (is.null(title)) title <- "Life-contingent cash flows"
@@ -257,7 +259,8 @@ plot_contingent_cash_flow <- function(
       weighted = "Weighted benefit"), name = "Payment event") +
     (if (by_component) {
       ggplot2::facet_grid(ggplot2::vars(.data[["measure"]]),
-        ggplot2::vars(.data[["component"]]), scales = "free_y")
+        ggplot2::vars(.data[["component"]]), scales = "free_y",
+        labeller = ggplot2::label_wrap_gen(16))
     } else {
       ggplot2::facet_wrap(ggplot2::vars(.data[["measure"]]), scales = "free_y",
         ncol = if (view == "all") 2L else 1L)
@@ -273,6 +276,8 @@ plot_contingent_cash_flow <- function(
       plot.title = ggplot2::element_text(face = "bold"),
       plot.subtitle = ggplot2::element_text(color = "grey30"),
       panel.spacing = grid::unit(1.3, "lines"))
+  if (by_component) p <- p + ggplot2::theme(
+    strip.text.y = ggplot2::element_text(angle = 0, face = "bold", hjust = 0))
   if (show_labels) p <- p + ggplot2::geom_text(ggplot2::aes(label = .data[["label"]],
     vjust = ifelse(.data[["plot_value"]] < 0, 1.6, -.7)),
     size = label_size, check_overlap = TRUE, color = "#263746")
