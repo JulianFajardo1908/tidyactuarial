@@ -17,7 +17,8 @@ pv_flow(
 \arguments{
 \item{cf}{Numeric vector of cash flows.}
 
-\item{i}{Numeric scalar or numeric vector of interest-rate values.}
+\item{i}{Numeric scalar or numeric vector of interest-rate values.
+A \code{\link{financial_contract}} is also accepted.}
 
 \item{i_type}{Character vector indicating the interest-rate type:
 \code{"effective"}, \code{"nominal_interest"},

@@ -25,6 +25,7 @@
 #'   positive and finite.
 #' @param k Positive integer vector giving the number of payments per year.
 #' @param i Numeric vector of interest-rate values.
+#'   A \code{\link{financial_contract}} is also accepted.
 #' @param i_type Character vector indicating the interest-rate type. Allowed
 #'   values are \code{"effective"}, \code{"nominal_interest"},
 #'   \code{"nominal_discount"}, and \code{"force"}.
@@ -135,6 +136,12 @@ annuity_arith <- function(
     valuation = c("present", "accumulated"),
     tidy = FALSE
 ) {
+  routed <- .financial_call()
+  if (!is.null(routed)) {
+    if (!is.null(routed$law)) return(.annuity_by_interval(annuity_arith, routed))
+    return(do.call(annuity_arith, routed$args))
+  }
+
   valuation <- match.arg(valuation)
 
   if (!is.logical(tidy) || length(tidy) != 1L || is.na(tidy)) {

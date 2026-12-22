@@ -10,6 +10,7 @@
 #'   Must be one of \code{"effective"}, \code{"nominal_interest"},
 #'   \code{"nominal_discount"}, or \code{"force"}.
 #' @param i Numeric scalar giving the interest-rate value.
+#'   A \code{\link{financial_contract}} is also accepted.
 #' @param m Positive integer scalar giving the conversion frequency for nominal
 #'   rates.
 #'
@@ -23,6 +24,10 @@
 #'   \item{description}{Human-readable description.}
 #'   \item{value}{Equivalent rate value.}
 #' }
+#' For a \code{\link{financial_contract}} with rates by interval, there is one
+#' block for each interval and one for the constant law equivalent over all of
+#' them, identified by the first columns \code{scope}, \code{start} and
+#' \code{end}.
 #'
 #' @details
 #' This function follows the compact actuarial notation used throughout
@@ -72,6 +77,24 @@ interest_equivalents <- function(
     i,
     m = 1L
 ) {
+  routed <- .financial_call()
+  if (!is.null(routed)) {
+    law <- routed$law
+    if (is.null(law)) return(do.call(interest_equivalents, routed$args))
+    size <- length(law$i)
+    limits <- law$breaks
+    # One block for each interval, then the constant law equivalent overall.
+    start <- c(limits[-(size + 1L)], limits[1L])
+    end <- c(limits[-1L], limits[size + 1L])
+    blocks <- lapply(seq_len(size + 1L), function(j) {
+      m_j <- if (j <= size) law$m[j] else if (length(unique(law$m)) == 1L) law$m[1L] else 1
+      block <- interest_equivalents("force", .law_mean_force(law, start[j], end[j]), m = m_j)
+      scope <- if (j <= size) "interval" else "whole term"
+      cbind(tibble::tibble(scope = scope, start = rep(start[j], nrow(block)), end = end[j]), block)
+    })
+    return(tibble::as_tibble(do.call(rbind, blocks)))
+  }
+
   i_type <- match.arg(i_type)
 
   if (missing(i)) {

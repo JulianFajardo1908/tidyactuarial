@@ -28,7 +28,8 @@ each value must be positive and finite.}
 
 \item{k}{Positive integer vector giving the number of payments per year.}
 
-\item{i}{Numeric vector of interest-rate values.}
+\item{i}{Numeric vector of interest-rate values.
+A \code{\link{financial_contract}} is also accepted.}
 
 \item{i_type}{Character vector indicating the interest-rate type. Allowed
 values are \code{"effective"}, \code{"nominal_interest"},
@@ -188,6 +189,7 @@ annuity_geom(
 Other annuities:
 \code{\link[=a_angle]{a_angle()}},
 \code{\link[=annuity_arith]{annuity_arith()}},
+\code{\link{payment_units}},
 \code{\link[=s_angle]{s_angle()}}
 }
 \concept{annuities}

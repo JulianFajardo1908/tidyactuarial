@@ -19,6 +19,7 @@
 #' @param s Numeric vector of starting times. Defaults to 0.
 #' @param t Numeric vector of ending times.
 #' @param i Optional numeric vector of conventional interest-rate values.
+#'   A \code{\link{financial_contract}} is also accepted.
 #' @param i_type Character vector indicating the conventional interest-rate
 #'   type. Allowed values are \code{"effective"},
 #'   \code{"nominal_interest"}, \code{"nominal_discount"}, and
@@ -133,6 +134,9 @@ accumulation_factor <- function(
     rel.tol = 1e-8,
     tidy = FALSE
 ) {
+  routed <- .financial_call()
+  if (!is.null(routed)) return(do.call(accumulation_factor, .equivalent_force_args(routed, from = "s")))
+
   .interval_factor(s = s, t = t, i = i, i_type = i_type, m = m,
     a = a, delta = delta, subdivisions = subdivisions,
     rel.tol = rel.tol, tidy = tidy, discount = FALSE)

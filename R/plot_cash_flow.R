@@ -3,11 +3,15 @@
 #' Creates a professional cash-flow diagram with arrows representing inflows
 #' and outflows over time, using compact actuarial notation.
 #'
-#' @param .data Optional data.frame or tibble containing cash-flow columns.
+#' @param .data Optional data.frame or tibble containing cash-flow columns. When `C` and the times are omitted,
+#'   the outputs of [bond_cash_flows()], [amort_schedule()] and [amort_schedule_general()] and tables
+#'   with columns `C` and `t` are recognized. A [financial_contract()] is also accepted, so that it can
+#'   be piped in with `C` and `t` as vectors.
 #' @param C Numeric vector of cash flows, or a column name when `.data` is supplied.
 #' @param t Optional numeric vector of times in years, or a column name when `.data` is supplied.
 #' @param date Optional date vector, or a column name when `.data` is supplied.
 #' @param i Optional annual interest-rate input used to compute present value if `PV` is `NULL`.
+#'   A [financial_contract()] is also accepted.
 #' @param i_type Character string indicating the interest-rate type.
 #' @param m Positive integer. Conversion frequency for nominal rates.
 #' @param PV Optional numeric present value to display.
@@ -92,6 +96,10 @@
 #' dated_flows |>
 #'   plot_cash_flow(C = C, date = date, i = 0.08)
 #'
+#' # Tables of the package need no column names
+#' bond_cash_flows(face = 1000, c = 0.06, n = 3, k = 2) |>
+#'   plot_cash_flow(i = 0.05)
+#'
 #' plot_cash_flow(
 #'   payment = c(-1000, 300, 400, 500),
 #'   time = c(0, 1, 2, 3),
@@ -175,6 +183,38 @@ plot_cash_flow <- function(
 
   if (missing(t) && !is.null(time)) {
     t <- time
+  }
+
+  contract <- NULL
+  if (inherits(.data, "tidyact_financial_contract")) {
+    if (!is.null(i)) {
+      stop("Provide the rate in `i` or in the financial contract, not both.", call. = FALSE)
+    }
+    i <- .data
+    .data <- NULL
+  }
+  if (inherits(i, "tidyact_financial_contract")) {
+    contract <- i
+    if (!missing(i_type) || !missing(m)) {
+      stop("`i_type` and `m` belong to the financial contract; do not write them in the call.",
+           call. = FALSE)
+    }
+    i <- NULL
+    if (is.null(contract$breaks)) {
+      i <- contract$i
+      i_type <- contract$i_type
+      m <- contract$m
+    }
+  }
+
+  # Outputs of the package identify their own amounts and times.
+  if (is.data.frame(.data) && missing(C) && missing(t) && missing(date)) {
+    flows <- .recognized_cash_flows(.data)
+    if (!is.null(flows)) {
+      C <- flows$C
+      t <- flows$t
+      .data <- NULL
+    }
   }
 
   C_expr <- if (missing(C)) quote(expr = ) else substitute(C)
@@ -355,6 +395,14 @@ plot_cash_flow <- function(
     if (is.null(x_label)) x_label <- "Date"
   }
 
+  if (is.null(PV) && !is.null(contract$breaks)) {
+    PV <- .cash_flow_sum(C_vec, -.law_growth(contract, 0, time_for_pv))
+    if (!is.finite(PV)) {
+      stop("Computed present value must be finite; supply a representable cash-flow model.",
+           call. = FALSE)
+    }
+  }
+
   if (is.null(PV) && !is.null(i_effective)) {
     PV <- .cash_flow_sum(C_vec, -basis$growth * time_for_pv)
     if (!is.finite(PV)) {
@@ -471,6 +519,10 @@ plot_cash_flow <- function(
     subtitle_parts <- c(subtitle_parts, rate_label)
   }
 
+  if (!is.null(contract$breaks)) {
+    subtitle_parts <- c(subtitle_parts, paste(length(contract$i), "rates by interval"))
+  }
+
   if (!is.null(PV)) subtitle_parts <- c(subtitle_parts, paste0("PV = ", format_amount(PV)))
   if (is.null(subtitle) && length(subtitle_parts) > 0L) subtitle <- paste(subtitle_parts, collapse = "   |   ")
   if (is.null(title)) title <- "Cash-flow diagram"
@@ -552,4 +604,17 @@ plot_cash_flow <- function(
   }
 
   p
+}
+
+# Column names of cash-flow tables produced by this package. Loans count
+# periods, so their times come from `k` and `timing`.
+.recognized_cash_flows <- function(data) {
+  has <- function(...) all(c(...) %in% names(data))
+  if (has("cashflow", "period", "k", "timing")) {
+    list(C = data$cashflow, t = (data$period - (data$timing == "due")) / data$k)
+  } else if (has("cf", "t")) {
+    list(C = data$cf, t = data$t)
+  } else if (has("C", "t")) {
+    list(C = data$C, t = data$t)
+  }
 }

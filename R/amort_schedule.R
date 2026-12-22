@@ -21,6 +21,7 @@
 #' @param principal Numeric scalar. Initial outstanding balance.
 #' @param n Positive integer. Number of contractual periods.
 #' @param i Numeric scalar. Annual interest-rate input.
+#'   A \code{\link{financial_contract}} is also accepted.
 #' @param i_type Character string indicating the annual interest-rate type:
 #'   \code{"effective"}, \code{"nominal_interest"}, \code{"nominal_discount"},
 #'   or \code{"force"}.
@@ -151,6 +152,15 @@ amort_schedule <- function(
     adjust = c("none", "term", "payment"),
     tol = 1e-8
 ) {
+  routed <- .financial_call()
+  if (!is.null(routed)) {
+    routed <- .loan_periods(routed, "n" %in% names(match.call()) &&
+                              !inherits(n, "tidyact_financial_contract"))
+    return(do.call(amort_schedule, .constant_law_only(
+      routed, " Use `amort_schedule_general()`."
+    )))
+  }
+
   timing <- match.arg(timing)
   adjust <- match.arg(adjust)
 

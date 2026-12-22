@@ -22,7 +22,8 @@ discount_factor(
 
 \item{t}{Numeric vector of payment or accumulation times.}
 
-\item{i}{Optional numeric vector of conventional interest-rate values.}
+\item{i}{Optional numeric vector of conventional interest-rate values.
+A \code{\link{financial_contract}} is also accepted.}
 
 \item{i_type}{Character vector indicating the conventional interest-rate
 type. Allowed values are \code{"effective"},

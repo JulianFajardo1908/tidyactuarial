@@ -23,7 +23,8 @@ amort_schedule(
 
 \item{n}{Positive integer. Number of contractual periods.}
 
-\item{i}{Numeric scalar. Annual interest-rate input.}
+\item{i}{Numeric scalar. Annual interest-rate input.
+A \code{\link{financial_contract}} is also accepted.}
 
 \item{i_type}{Character string indicating the annual interest-rate type:
 \code{"effective"}, \code{"nominal_interest"}, \code{"nominal_discount"},

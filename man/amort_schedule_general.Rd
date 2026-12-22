@@ -24,7 +24,8 @@ amort_schedule_general(
 \item{n}{Positive integer scalar. Maximum number of amortization periods.}
 
 \item{i}{Numeric vector of interest-rate inputs. It must have length 1 or
-\code{n}. A scalar is recycled over all periods.}
+\code{n}. A scalar is recycled over all periods.
+A \code{\link{financial_contract}} is also accepted.}
 
 \item{i_type}{Character vector indicating the interest-rate type. Allowed
 values are \code{"effective"}, \code{"nominal_interest"},

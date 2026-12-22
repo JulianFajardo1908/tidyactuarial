@@ -18,6 +18,7 @@
 #' @param n Positive integer scalar. Maximum number of amortization periods.
 #' @param i Numeric vector of interest-rate inputs. It must have length 1 or
 #'   \code{n}. A scalar is recycled over all periods.
+#'   A \code{\link{financial_contract}} is also accepted.
 #' @param i_type Character vector indicating the interest-rate type. Allowed
 #'   values are \code{"effective"}, \code{"nominal_interest"},
 #'   \code{"nominal_discount"}, and \code{"force"}. It must have length 1 or
@@ -163,6 +164,21 @@ amort_schedule_general <- function(
     output = c("schedule", "summary"),
     tol = 1e-8
 ) {
+  routed <- .financial_call()
+  if (!is.null(routed)) {
+    routed <- .loan_periods(routed, "n" %in% names(match.call()) &&
+                              !inherits(n, "tidyact_financial_contract"))
+    args <- routed$args
+    if (!is.null(routed$law)) {
+      frequency <- args$k %||% 1
+      if (is.null(args$n)) stop("`n` must be a single positive integer.", call. = FALSE)
+      end <- seq_len(args$n) / frequency
+      args$i <- .law_growth(routed$law, end - 1 / frequency, end) * frequency
+      args$i_type <- "force"
+    }
+    return(do.call(amort_schedule_general, args))
+  }
+
   timing <- match.arg(timing)
   output <- match.arg(output)
 

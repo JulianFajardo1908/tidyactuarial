@@ -276,7 +276,7 @@ solve_value <- function(
       }),
       use.names = FALSE
     )
-    max(c(1, abs(target), abs(values)), na.rm = TRUE)
+    max(1, abs(target), abs(as.numeric(values)), na.rm = TRUE)
   }
 
   .default_interval <- function(name, args, target) {

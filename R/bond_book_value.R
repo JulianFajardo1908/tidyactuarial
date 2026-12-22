@@ -44,6 +44,7 @@
 #' @param y_effective_per_period Optional numeric scalar. Effective yield per
 #'   coupon period. If supplied, it is used directly.
 #' @param y Optional numeric scalar. Annual yield rate value.
+#'   A \code{\link{financial_contract}} is also accepted.
 #' @param y_type Character string indicating the annual yield type:
 #'   \code{"effective"}, \code{"nominal_interest"}, \code{"nominal_discount"},
 #'   or \code{"force"}.
@@ -148,6 +149,13 @@ bond_book_value <- function(
     check = TRUE,
     tidy = FALSE
 ) {
+  routed <- .financial_call("y", "y_type", "y_m", "y_effective_per_period")
+  if (!is.null(routed)) {
+    if (is.null(routed$law)) return(do.call(bond_book_value, routed$args))
+    out <- .bond_value_by_interval(routed)
+    return(if (isTRUE(routed$args$tidy)) out else out$book_value)
+  }
+
   if (!is.logical(tidy) || length(tidy) != 1L || is.na(tidy)) {
     stop("`tidy` must be a logical scalar.", call. = FALSE)
   }

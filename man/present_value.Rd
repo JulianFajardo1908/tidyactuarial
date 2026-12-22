@@ -9,7 +9,8 @@ present_value(C, i, i_type = "effective", m = 1, t, tidy = FALSE)
 \arguments{
 \item{C}{Numeric vector of future payment amounts or capitals.}
 
-\item{i}{Numeric vector of interest-rate values.}
+\item{i}{Numeric vector of interest-rate values.
+A \code{\link{financial_contract}} is also accepted.}
 
 \item{i_type}{Character vector indicating the interest-rate type.
 Allowed values are \code{"effective"}, \code{"nominal_interest"},
