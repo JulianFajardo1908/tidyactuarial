@@ -98,3 +98,15 @@ test_that("approved whole-life support never implies a terminal payment", {
   expect_error(insurance_xy(list(short,closed),60,60,0,status="last",type="term",n=2),
                "open marginal")
 })
+
+test_that("explicit insurance_xy rate arguments override the contract", {
+  lt <- data.frame(x = 60:65, lx = c(1000, 800, 600, 300, 100, 0))
+  force <- life_contract(lt, "joint", x = 60, y = 60, i = .05, i_type = "force")
+  nominal <- life_contract(lt, "joint", x = 60, y = 60, i = .05,
+                           i_type = "nominal_interest", m = 12)
+  expect_equal(insurance_xy(force, i_type = "effective"),
+               insurance_xy(lt, 60, 60, .05))
+  expect_equal(insurance_xy(nominal, m = 1),
+               insurance_xy(lt, 60, 60, .05, i_type = "nominal_interest", m = 1))
+  expect_equal(insurance_xy(force), insurance_xy(lt, 60, 60, .05, i_type = "force"))
+})

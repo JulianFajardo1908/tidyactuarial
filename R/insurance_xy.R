@@ -172,6 +172,8 @@ insurance_xy <- function(
     tidy = FALSE,
     ...
 ) {
+  i_type_missing <- missing(i_type)
+  m_missing <- missing(m)
   dots <- list(...)
   status_missing <- missing(status)
 
@@ -241,6 +243,7 @@ insurance_xy <- function(
     }
 
     i_type <- dots$rate_type
+    i_type_missing <- FALSE
   }
 
   if (!is.null(dots$insurance_type)) {
@@ -317,11 +320,11 @@ insurance_xy <- function(
       i <- contract$i %||% contract$rate
     }
 
-    if (identical(i_type, "effective")) {
+    if (i_type_missing || is.null(i_type)) {
       i_type <- contract$i_type %||% contract$rate_type %||% i_type
     }
 
-    if (identical(m, 1L) || identical(m, 1)) {
+    if (m_missing || is.null(m)) {
       m <- contract$m %||% m
     }
 
