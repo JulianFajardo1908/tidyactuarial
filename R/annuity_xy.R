@@ -170,6 +170,8 @@
 #'   timing = "due"
 #' )
 #'
+#' @seealso \code{\link{mortality_horizon}} for the treatment of open and
+#'   closed life tables.
 #' @export
 annuity_xy <- function(
     lt,
@@ -418,6 +420,11 @@ annuity_xy <- function(
   # Whole-life horizons include the final year of a declared closure.
   lt_x <- .two_life_close_table(lt_x)
   lt_y <- .two_life_close_table(lt_y)
+  strict <- .mortality_strict()
+  if (strict) {
+    lt_x <- .mortality_horizon(lt_x)$table
+    lt_y <- .mortality_horizon(lt_y)$table
+  }
 
   # -------------------------------------------------------------------------
   # Fractional-age assumption
@@ -658,6 +665,16 @@ annuity_xy <- function(
 
   available_term <- max(0, horizon - h)
 
+  if (strict && is.infinite(n)) {
+    closed <- c(lt_x$lx[nrow(lt_x)] == 0, lt_y$lx[nrow(lt_y)] == 0)
+    joint_only <- if (is.null(benefit)) status == "joint" else
+      benefit$x_only == 0 && benefit$y_only == 0
+    if (!.two_life_horizon_known(c(horizon_x, horizon_y), closed,
+                                 if (joint_only) "joint" else "last")) {
+      .stop_open_table("A whole-life annuity on this status")
+    }
+  }
+
   term_used <- if (is.infinite(n)) {
     available_term
   } else {
@@ -728,12 +745,17 @@ annuity_xy <- function(
     if (any(!is.finite(times)) || anyDuplicated(times))
       stop("Payment dates cannot be represented on the requested grid.",call.=FALSE)
     logs<-vapply(times,function(tt) {
-      states<-state_basis$states(tt)
+      states<-state_basis$states(tt,strict)
+      # States that pay nothing do not require known mortality.
+      if (strict) states[weights == 0]<- -Inf
       values<-states-basis$growth*tt-log(kk)
       values[states == -Inf]<- -Inf
       values
     },c(both=0,x_only=0,y_only=0))
-    if (anyNA(logs)) return(NA_real_)
+    if (anyNA(logs)) {
+      if (strict) .stop_open_table("This annuity")
+      return(NA_real_)
+    }
     .cash_flow_sum(rep(weights,N),as.vector(logs))
   }
 

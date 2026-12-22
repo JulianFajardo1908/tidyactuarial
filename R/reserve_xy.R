@@ -63,6 +63,7 @@
 #'
 #' @seealso [premium_xy()], [annuity_xy()], [insurance_xy()], [reserve_x()]
 #' @family life-contingencies
+#' @md
 #' @export
 reserve_xy <- function(
     lt,

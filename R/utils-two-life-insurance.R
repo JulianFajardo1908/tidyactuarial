@@ -97,14 +97,5 @@
   closes <- (("px" %in% names(lt)) && isTRUE(lt$px[last] == 0)) ||
     (("qx" %in% names(lt)) && isTRUE(lt$qx[last] == 1))
   if (!closes || !isTRUE(lt$lx[last] > 0)) return(lt)
-  kept <- attributes(lt)
-  kept <- kept[setdiff(names(kept), c("names", "row.names", "class"))]
-  extra <- lt[last, , drop = FALSE]
-  for (column in names(extra)) extra[[column]] <- extra[[column]][NA_integer_]
-  extra$x <- lt$x[last] + 1
-  extra$lx <- 0
-  out <- rbind(lt, extra)
-  rownames(out) <- NULL
-  for (a in names(kept)) attr(out, a) <- kept[[a]]
-  out
+  .append_terminal_age(lt, 0)
 }

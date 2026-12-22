@@ -83,6 +83,7 @@
 #'   i = 0.05
 #' )
 #'
+#' @md
 #' @export
 life_contract <- function(
     lt,

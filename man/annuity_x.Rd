@@ -221,6 +221,9 @@ annuity_x(lt, x = c(60, 61), i = 0.04, n = c(2, 3), tidy = TRUE)
 \code{\link{insurance_x}}, \code{\link{premium_x}},
   \code{\link{reserve_x}}, \code{\link{t_px}}, \code{\link{t_Ex}}
 
+\code{\link{mortality_horizon}} for the treatment of open and
+  closed life tables.
+
 Other life-contingencies:
 \code{\link[=add_insurance]{add_insurance()}},
 \code{\link[=add_premium_schedule]{add_premium_schedule()}},
@@ -230,6 +233,7 @@ Other life-contingencies:
 \code{\link[=insurance_x]{insurance_x()}},
 \code{\link[=insurance_xy]{insurance_xy()}},
 \code{\link[=life_contract]{life_contract()}},
+\code{\link{mortality_horizon}},
 \code{\link[=premium_gross]{premium_gross()}},
 \code{\link[=premium_x]{premium_x()}},
 \code{\link[=premium_xy]{premium_xy()}},

@@ -120,6 +120,7 @@
 #' plot_km(out$km, time_col = "time", surv_col = "S",
 #'         lower_col = "ci_low", upper_col = "ci_high")
 #'
+#' @md
 #' @export
 km_lifetable <- function(
     time,

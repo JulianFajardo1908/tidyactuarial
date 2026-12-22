@@ -130,6 +130,9 @@
 #'   timing = "due"
 #' )
 #'
+#' @md
+#' @seealso \code{\link{mortality_horizon}} for the treatment of open and
+#'   closed life tables.
 #' @export
 annuity_multi <- function(
     lt, ages, i, i_type = "effective", m = 1L, n = NULL, h = 0L,
@@ -190,7 +193,26 @@ annuity_multi <- function(
     .life_payment_basis(tables[[j]],ages[j]))
   basis <- .interest_basis(i_type,i,m)
   # Use elapsed years from issue, not a common cutoff in attained age.
-  horizon <- min(vapply(mortality, function(z) z$omega, 0) - ages)
+  horizons <- vapply(mortality, function(z) z$omega, 0) - ages
+  horizon <- min(horizons)
+  strict <- .mortality_strict()
+  if (strict) {
+    # Follow the status itself, not the shortest table: one closed table does
+    # not end a last-survivor or reversionary benefit.
+    ends <- lapply(tables, .mortality_horizon)
+    closed <- vapply(ends, function(z) z$closed, NA)
+    mortality <- lapply(seq_along(ages), function(j)
+      .life_payment_basis(ends[[j]]$table, ages[j]))
+    horizons <- vapply(mortality, function(z) z$omega, 0) - ages
+    follow <- if (annuity == "cohort" && status == "joint") "joint" else "last"
+    horizon <- if (follow == "joint") min(horizons) else max(horizons)
+    if (is.null(n) && !.two_life_horizon_known(horizons, closed, follow))
+      .stop_open_table("A whole-life annuity on this status")
+  }
+  survival_logs <- function(t) vapply(seq_along(mortality), function(j) {
+    if (strict && t > horizons[j]) return(if (closed[j]) -Inf else NA_real_)
+    mortality[[j]]$log_survival(t, frac)
+  }, 0)
   if (is.null(n)) n <- max(0, horizon - h)
   if (!integer_scalar(n,0))
     stop("`n` must be a nonnegative integer or NULL.", call. = FALSE)
@@ -203,7 +225,9 @@ annuity_multi <- function(
 
   # Return sign and log absolute expected benefit, retaining rare survivors.
   weight <- function(t) {
-    logs <- vapply(mortality,function(z) z$log_survival(t,frac),0)
+    logs <- survival_logs(t)
+    if (strict && annuity == "cohort" && status == "joint" &&
+        any(logs == -Inf, na.rm = TRUE)) return(c(sign=1,log=-Inf))
     if (anyNA(logs)) stop("Life table does not support required ages.",call.=FALSE)
     all <- sum(logs)
     hi <- max(logs)

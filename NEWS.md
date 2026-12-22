@@ -1,3 +1,29 @@
+# tidyactuarial (development version)
+
+## Corrections
+
+* `insurance_xy()` no longer replaces an explicit `i_type = "effective"` or
+  `m = 1` by the values stored in a `life_contract()`. Explicit arguments now
+  take precedence, as in `insurance_x()` and `annuity_xy()`.
+* `apv_life_flow()` states whether it valued the whole flow. New attributes
+  `apv_total` (`NA` when a contribution is unknown), `apv_known`,
+  `is_complete` and `n_missing`; a warning is given for incomplete flows. The
+  historical attribute `apv` keeps its meaning (sum of known contributions).
+  Contributions that are zero whatever the unknown mortality is (a zero
+  payment, or a joint status with a known extinction) are now 0 instead of
+  `NA`.
+* `insurance_variable_k()` accepts terms that include the last year of a table
+  that records its closure (`px = 0` or `qx = 1`), which it used to refuse.
+* New opt-in rule for open life tables,
+  `options(tidyactuarial.mortality_horizon = "strict")`. Under it mortality
+  after the last age is never inferred, and recorded terminal probabilities
+  are used by every function. The default results do not change. See
+  `?mortality_horizon`.
+* Documentation: `bonds_sample`, `cash_flows_sample` and the other sample data
+  sets are documented once instead of twice; literal Markdown was removed from
+  30 help topics; a condition that ran off the page in `accrued_interest()`
+  was reworded.
+
 # tidyactuarial 0.2.2
 
 ## Bug fixes

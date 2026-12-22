@@ -1,0 +1,136 @@
+# Single internal reading of where the mortality information of a table ends.
+#
+# Three situations must not be confused:
+#   * extinction that is known: a zero `lx`, or a terminal `px = 0` / `qx = 1`;
+#   * survivors known one year past the last age: a terminal 0 < px <= 1;
+#   * an open table: positive survivors and nothing said about what follows.
+# Columns are the evidence. The `closed` attribute alone is not used, because
+# subsetting rows of a closed table keeps the attribute but not the closure.
+
+#' Open life tables and the mortality horizon
+#'
+#' @description
+#' A life table is *closed* when its columns record extinction: a zero `lx`,
+#' or a terminal `px = 0` or `qx = 1`. It is *open* when it ends with
+#' positive survivors and no terminal probability. Mortality after the last
+#' age of an open table is unknown; it is neither zero survival nor certain
+#' death.
+#'
+#' @details
+#' By default the package keeps its documented historical conventions, which
+#' differ between functions:
+#'
+#' * [annuity_x()], [insurance_x()], [premium_x()], [reserve_x()] and
+#'   [commutation_table()] close an open table one year after its last age;
+#' * [t_px()], [t_qx()], [t_pxy()], [e_x()], [e_xy()], [annuity_xy()] and
+#'   [annuity_multi()] truncate at the last age, so their whole-life results
+#'   are restricted to the observed ages;
+#' * [insurance_xy()], [premium_xy()], [reserve_xy()] and
+#'   [insurance_variable_k()] refuse to go beyond the observed ages;
+#' * [apv_life_flow()] returns missing contributions for unknown intervals.
+#'
+#' Setting `options(tidyactuarial.mortality_horizon = "strict")` replaces them
+#' by one rule for all these functions:
+#'
+#' * extinction is used only when the table records it, and a recorded
+#'   terminal probability is always used, including within the last year;
+#' * a result that would need unknown mortality is `NA` for probabilities and
+#'   expectancies, and an error for valuations;
+#' * known extinction settles a joint status even if the other life's table
+#'   has ended, and a last-survivor status requires both.
+#'
+#' To close an open table on purpose use `lifetable(..., close = TRUE)`. To
+#' value only the observed ages supply a finite `n`. Results on tables with a
+#' final `lx = 0` are the same under both settings, with one exception:
+#' [annuity_multi()] on a status that outlives the shortest table is refused or
+#' cut at that table by default and is valued in full under `"strict"`.
+#'
+#' The default value is `"compatible"`.
+#'
+#' @examples
+#' open <- data.frame(
+#'   x = 60:65,
+#'   lx = c(100000, 99000, 97500, 95500, 93000, 90000)
+#' )
+#'
+#' # Historical convention: everyone alive at 65 is assumed to die that year
+#' insurance_x(open, x = 60, i = 0.05)
+#'
+#' old <- options(tidyactuarial.mortality_horizon = "strict")
+#'
+#' # The five observed years can be valued; the whole life cannot
+#' insurance_x(open, x = 60, i = 0.05, n = 5, type = "term")
+#' try(insurance_x(open, x = 60, i = 0.05))
+#' t_px(open, x = 60, t = c(5, 6))
+#'
+#' # The same table closed explicitly
+#' closed <- lifetable(x = open$x, lx = open$lx, close = TRUE)
+#' insurance_x(closed, x = 60, i = 0.05)
+#'
+#' options(old)
+#'
+#' @family life-contingencies
+#' @name mortality_horizon
+#' @md
+NULL
+
+.mortality_strict <- function() {
+  policy <- getOption("tidyactuarial.mortality_horizon", "compatible")
+  if (!is.character(policy) || length(policy) != 1L ||
+      !policy %in% c("compatible", "strict")) {
+    stop("Option `tidyactuarial.mortality_horizon` must be 'compatible' or ",
+         "'strict'.", call. = FALSE)
+  }
+  identical(policy, "strict")
+}
+
+# Terminal one-year survival probability recorded in the last row, or NA.
+.terminal_survival <- function(lt) {
+  last <- which.max(lt$x)
+  if ("px" %in% names(lt) && !is.na(lt$px[last])) return(lt$px[last])
+  if ("qx" %in% names(lt) && !is.na(lt$qx[last])) return(1 - lt$qx[last])
+  NA_real_
+}
+
+# Append the age following the last one; every other column is missing there.
+.append_terminal_age <- function(lt, survival) {
+  last <- nrow(lt)
+  kept <- attributes(lt)
+  kept <- kept[setdiff(names(kept), c("names", "row.names", "class"))]
+  extra <- lt[last, , drop = FALSE]
+  for (column in names(extra)) extra[[column]] <- extra[[column]][NA_integer_]
+  extra$x <- lt$x[last] + 1
+  if ("lx" %in% names(lt)) extra$lx <- lt$lx[last] * survival
+  out <- rbind(lt, extra)
+  rownames(out) <- NULL
+  for (a in names(kept)) attr(out, a) <- kept[[a]]
+  out
+}
+
+# `table` ends at the last age whose survivors are known; `closed` says that
+# they are zero there (or, without `lx`, that a zero survival was recorded).
+.mortality_horizon <- function(lt) {
+  lt <- lt[order(lt$x), , drop = FALSE]
+  last <- nrow(lt)
+  has_lx <- "lx" %in% names(lt)
+  if (has_lx && isTRUE(lt$lx[last] == 0)) return(list(table = lt, closed = TRUE))
+  p <- .terminal_survival(lt)
+  if (is.na(p)) return(list(table = lt, closed = FALSE))
+  list(table = .append_terminal_age(lt, p), closed = p == 0)
+}
+
+.stop_open_table <- function(what) {
+  stop(what, " needs mortality beyond the last age of an open life table. ",
+       "Close the table explicitly with `lifetable(..., close = TRUE)`, extend ",
+       "it, or request a finite term inside the observed ages. ",
+       "See `?mortality_horizon`.", call. = FALSE)
+}
+
+# Can occupation of a two-life status be followed up to time `t` (NA = for
+# life)? `horizon` and `closed` describe each marginal table.
+.two_life_horizon_known <- function(horizon, closed, status, t = NA_real_) {
+  if (is.na(t)) t <- Inf
+  if (status == "last") return(all(closed | horizon >= t))
+  ended <- if (any(closed)) min(horizon[closed]) else Inf
+  all(closed | horizon >= min(t, ended))
+}

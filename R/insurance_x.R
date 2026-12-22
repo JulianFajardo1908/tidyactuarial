@@ -150,6 +150,8 @@
 #' insurance_x(lt, x = c(60, 61), i = 0.04, n = c(2, 3),
 #'             type = "term", benefit = c(10000, 20000), tidy = TRUE)
 #'
+#' @seealso \code{\link{mortality_horizon}} for the treatment of open and
+#'   closed life tables.
 #' @export
 insurance_x <- function(
     lt,
@@ -447,6 +449,17 @@ insurance_x <- function(
     stop("Column `lx` must contain finite nonnegative values.", call. = FALSE)
   }
 
+  # Historical convention: survivors are zero one year after the last age.
+  # The strict policy accepts that only when the table records it.
+  after_last <- 0
+  if (.mortality_strict()) {
+    horizon <- .mortality_horizon(lt)
+    if (!horizon$closed) {
+      if (type == "whole") .stop_open_table("Whole-life insurance")
+      lt <- horizon$table
+      after_last <- NA_real_
+    }
+  }
   ages <- as.integer(round(lt$x))
   lx <- as.numeric(lt$lx)
   if (any(diff(lx) > 0)) {
@@ -465,7 +478,7 @@ insurance_x <- function(
     }
 
     if (current_age == as.double(omega) + 1) {
-      return(0)
+      return(after_last)
     }
 
     NA_real_

@@ -188,6 +188,8 @@
 #'   apv = annuity_x(lt, x = age, i = rate, n = 2, k = 12, timing = "due"))
 #' annuity_x(lt, x = c(60, 61), i = 0.04, n = c(2, 3), tidy = TRUE)
 #'
+#' @seealso \code{\link{mortality_horizon}} for the treatment of open and
+#'   closed life tables.
 #' @export
 annuity_x <- function(
     lt,
@@ -428,6 +430,17 @@ annuity_x <- function(
     stop("Column `lx` in `lt` must contain finite nonnegative values.", call. = FALSE)
   }
 
+  # Historical convention: survivors are zero one year after the last age.
+  # The strict policy accepts that only when the table records it.
+  after_last <- 0
+  if (.mortality_strict()) {
+    horizon <- .mortality_horizon(lt)
+    if (!horizon$closed) {
+      if (is.null(n) || is.infinite(n)) .stop_open_table("A whole-life annuity")
+      lt <- horizon$table
+      after_last <- NA_real_
+    }
+  }
   ages <- as.integer(round(lt$x))
   lx <- as.numeric(lt$lx)
   if (any(diff(lx) > 0)) {
@@ -446,7 +459,7 @@ annuity_x <- function(
     }
 
     if (current_age == as.double(omega) + 1) {
-      return(0)
+      return(after_last)
     }
 
     NA_real_
@@ -594,7 +607,9 @@ annuity_x <- function(
     log_endowment_survival - basis$growth * n_used
   pure_endowment_factor <- exp(log_endowment)
 
-  if (is.na(pure_endowment_factor)) {
+  if (is.na(pure_endowment_factor) && is.na(after_last)) {
+    if (k > 1L && woolhouse != "none") .stop_open_table("The Woolhouse endpoint")
+  } else if (is.na(pure_endowment_factor)) {
     pure_endowment_factor <- 0
   }
 

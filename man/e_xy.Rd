@@ -56,9 +56,9 @@ selector is supplied. Appended to preserve existing positional calls.}
 }
 \value{
 Numeric vector, or tibble if \code{tidy = TRUE}. The tibble
-  retains its existing columns, including \code{cohort}: \code{"first"}
-  for joint-life and \code{"last"} for last survivor, also when the
-  selection is made using \code{status}.
+retains its existing columns, including \code{cohort}: \code{"first"}
+for joint-life and \code{"last"} for last survivor, also when the
+selection is made using \code{status}.
 }
 \description{
 Computes the expected future lifetime for two independent lives aged
@@ -95,7 +95,7 @@ be probabilities consistent with annual \code{lx} ratios within
 \code{1e-10}; unknown probabilities may be \code{NA}. The age tolerance
 \code{tol} does not relax this mortality consistency threshold.
 
-**Key identity** (Finan, Example 57.4):
+\strong{Key identity} (Finan, Example 57.4):
 \deqn{\mathring{e}_{\overline{xy}} = \mathring{e}_x + \mathring{e}_y
   - \mathring{e}_{xy}.}
 
@@ -139,6 +139,9 @@ e_xy(list(lt_x, lt_y), 60, 60, status = "last")  # 0.9
 }
 \seealso{
 \code{\link{e_x}} for single-life expectancy,
-  \code{\link{t_pxy}} for two-life survival probabilities,
-  \code{\link{annuity_xy}} for two-life annuity APVs.
+\code{\link{t_pxy}} for two-life survival probabilities,
+\code{\link{annuity_xy}} for two-life annuity APVs.
+
+\code{\link{mortality_horizon}} for the treatment of open and
+closed life tables.
 }

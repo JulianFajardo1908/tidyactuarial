@@ -32,6 +32,7 @@
 #'
 #' @family life-contingencies
 #'
+#' @md
 #' @export
 add_insurance <- function(
     contract,
@@ -217,6 +218,7 @@ add_insurance <- function(
 #'
 #' @family life-contingencies
 #'
+#' @md
 #' @export
 add_premium_schedule <- function(
     contract,

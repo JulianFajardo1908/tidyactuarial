@@ -100,4 +100,7 @@ if (requireNamespace("dplyr", quietly = TRUE)) {
   \code{\link{t_Ex}} for the pure endowment (discounted survival),
   \code{\link{e_x}} for life expectancy,
   \code{\link{lifetable}} for building the life table input.
+
+\code{\link{mortality_horizon}} for the treatment of open and
+  closed life tables.
 }

@@ -156,6 +156,8 @@
 #'     output = "summary"
 #'   )
 #'
+#' @seealso \code{\link{mortality_horizon}} for the treatment of open and
+#'   closed life tables.
 #' @export
 reserve_x <- function(
     lt,

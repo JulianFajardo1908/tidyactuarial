@@ -83,3 +83,7 @@ Under UDD, the complete expectancy satisfies the well-known approximation
 (Finan, Example 20.24):
 \deqn{\breve{e}_x \approx e_x + \frac{1}{2}.}
 }
+\seealso{
+\code{\link{mortality_horizon}} for the treatment of open and
+  closed life tables.
+}

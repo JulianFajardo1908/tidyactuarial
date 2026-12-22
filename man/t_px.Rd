@@ -66,3 +66,7 @@ This is truncation, not inference about survival beyond observed ages;
 extend the table before evaluating a longer horizon. Interval tables with
 nonannual widths from \code{km_lifetable} require annual conversion first.
 }
+\seealso{
+\code{\link{mortality_horizon}} for the treatment of open and
+  closed life tables.
+}

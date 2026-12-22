@@ -90,7 +90,6 @@ that pays \code{benefit} at the end of the year of decrement by a specified
 cause \code{j}, using a multiple decrement table produced by
 \code{\link{md_table}}.
 
-
 Let \eqn{q_{x+k}^{(j)}} be the one-year decrement probability for cause
 \eqn{j} at age \eqn{x+k}, and let \eqn{p_{x+r}^{(\tau)}} be the one-year
 total survival probability against all decrements at age \eqn{x+r}.
@@ -117,14 +116,14 @@ Survival to each year's start uses all decrements. The payment is at year
 end, not the moment of exit; the cause-specific probability is not multiplied
 by survival to year end. Values are conditional on active status at issue.
 
-The selected probabilities must be finite, in [0,1], with cause probability
+The selected probabilities must be finite, in \link{0,1}, with cause probability
 no greater than total decrement. Ages must be consecutive annual ages.
-Optional `q_total` is checked against `p_total`; redundant cohort counts
-are not the valuation basis. `q_total` itself can be selected to value all
+Optional \code{q_total} is checked against \code{p_total}; redundant cohort counts
+are not the valuation basis. \code{q_total} itself can be selected to value all
 exits. Original log accumulation and cumulative log survival retain
 representable values despite overflowing annual equivalent rates or
 underflowing intermediate survival. Scalar inputs recycle to a common
-positive scenario length; `cause` and `type` select one model per call.
+positive scenario length; \code{cause} and \code{type} select one model per call.
 
 This function follows the compact actuarial notation used throughout
 \code{tidyactuarial}: \code{md} is a multiple decrement table, \code{x} is
@@ -164,7 +163,10 @@ insurance_xj(
 }
 \seealso{
 \code{\link{t_qxj}} for cause-specific decrement probabilities,
-  \code{\link{lt_tau}} to build a single-decrement life table for the total
-  decrement.
+\code{\link{lt_tau}} to build a single-decrement life table for the total
+decrement.
+
+\code{\link{mortality_horizon}} for the treatment of open and
+closed life tables.
 }
 \concept{multiple-decrements}

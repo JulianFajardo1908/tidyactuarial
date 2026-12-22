@@ -60,7 +60,7 @@ used.}
 }
 \value{
 A numeric actuarial present value, or a one-row tibble if
-  \code{tidy = TRUE}.
+\code{tidy = TRUE}.
 }
 \description{
 Computes the actuarial present value of a life insurance where the death
@@ -70,7 +70,6 @@ death, using compact actuarial notation.
 \details{
 This function is useful for level, increasing, decreasing, and credit-style
 life insurance benefits when benefits are specified at a subannual frequency.
-
 
 This function follows the compact actuarial notation used throughout
 \code{tidyactuarial}: \code{lt} is the life table, \code{x} is the age at
@@ -102,19 +101,21 @@ each subperiod, at times \eqn{1/k, 2/k, \ldots, n}.
 Fractional mortality is interpolated under the selected assumption. Death
 masses are evaluated directly from annual survivor decrements and stable
 fractional formulas, avoiding subtraction of rounded survival probabilities.
-The table must have consecutive annual ages and nonincreasing finite `lx`,
-with positive exposure at issue and support through `x + h + n`. No extra
-terminal death year is invented. A zero annual survival under CF or Balducci
+The table must have consecutive annual ages and nonincreasing finite \code{lx},
+with positive exposure at issue and support through \code{x + h + n}. A terminal
+\code{px = 0} or \code{qx = 1} (or any recorded terminal probability) makes the year
+after the last age observed mortality, as in \code{insurance_x()}; without it no
+extra terminal death year is invented. A zero annual survival under CF or Balducci
 uses the limiting mass at the beginning of that annual interval, consistently
 with the package's fractional survival convention.
 
 This values one policy per call. A benefit vector is a sequence of payments,
 not a vector of policy scenarios; signed benefits are supported. Functional
 benefits are evaluated at times relative to the start of coverage, excluding
-`h`; discounting and death probabilities use absolute times including `h`.
+\code{h}; discounting and death probabilities use absolute times including \code{h}.
 The payment is at the end of the subperiod of death, not at the exact death
-time. Full contractual amounts are used, without division by `k`.
-`i_effective` is diagnostic and may round to -1 or Inf for an extreme valid
+time. Full contractual amounts are used, without division by \code{k}.
+\code{i_effective} is diagnostic and may round to -1 or Inf for an extreme valid
 original rate; valuation retains the original log accumulation rate.
 }
 \examples{
@@ -192,8 +193,11 @@ insurance_variable_k(
 }
 \seealso{
 \code{\link{insurance_x}} for level-benefit life insurance,
-  \code{\link{annuity_x}} for life annuity APVs,
-  \code{\link{t_px}} for survival probabilities.
+\code{\link{annuity_x}} for life annuity APVs,
+\code{\link{t_px}} for survival probabilities.
+
+\code{\link{mortality_horizon}} for the treatment of open and
+closed life tables.
 
 Other life-contingencies:
 \code{\link[=add_insurance]{add_insurance()}},
@@ -204,6 +208,7 @@ Other life-contingencies:
 \code{\link[=insurance_x]{insurance_x()}},
 \code{\link[=insurance_xy]{insurance_xy()}},
 \code{\link[=life_contract]{life_contract()}},
+\code{\link{mortality_horizon}},
 \code{\link[=premium_gross]{premium_gross()}},
 \code{\link[=premium_x]{premium_x()}},
 \code{\link[=premium_xy]{premium_xy()}},

@@ -104,6 +104,9 @@
 #' qy <- 1 - t_px(lt, x = 62, t = 3)
 #' c(q_joint = q_joint, q_sum = qx + qy - qx * qy)  # should match
 #'
+#' @md
+#' @seealso \code{\link{mortality_horizon}} for the treatment of open and
+#'   closed life tables.
 #' @export
 t_pxy <- function(
     lt,

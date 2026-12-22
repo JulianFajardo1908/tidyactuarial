@@ -64,6 +64,8 @@
 #'   m = 12
 #' )
 #'
+#' @seealso \code{\link{mortality_horizon}} for the treatment of open and
+#'   closed life tables.
 #' @export
 commutation_table <- function(
     lt,
@@ -139,6 +141,10 @@ commutation_table <- function(
   basis <- .interest_basis(i_type, i, m)
 
   lt <- dplyr::arrange(lt, .data$x)
+
+  if (.mortality_strict() && !.mortality_horizon(lt)$closed) {
+    .stop_open_table("A commutation table")
+  }
 
   x  <- lt$x
   lx <- lt$lx

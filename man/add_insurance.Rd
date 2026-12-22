@@ -15,38 +15,38 @@ add_insurance(
 )
 }
 \arguments{
-\item{contract}{A `tidyact_life_contract` object.}
+\item{contract}{A \code{tidyact_life_contract} object.}
 
-\item{type}{Insurance type. Single-life contracts support `"whole"`,
-`"term"`, `"endowment"`, and `"variable_k"`. Two-life contracts support
-`"whole"`, `"term"`, `"endowment"`, and `"pure_endowment"`.}
+\item{type}{Insurance type. Single-life contracts support \code{"whole"},
+\code{"term"}, \code{"endowment"}, and \code{"variable_k"}. Two-life contracts support
+\code{"whole"}, \code{"term"}, \code{"endowment"}, and \code{"pure_endowment"}.}
 
 \item{benefit}{Benefit amount. For standard products, a single nonnegative
-numeric value. For single-life `type = "variable_k"`, a numeric vector or
+numeric value. For single-life \code{type = "variable_k"}, a numeric vector or
 a function of time may be supplied.}
 
-\item{n}{Insurance term in years. Use `Inf` for whole-life insurance.}
+\item{n}{Insurance term in years. Use \code{Inf} for whole-life insurance.}
 
 \item{h}{Nonnegative integer deferment period in years.}
 
 \item{k}{Positive integer. Benefit frequency for single-life
-`type = "variable_k"`.}
+\code{type = "variable_k"}.}
 
-\item{frac}{Fractional-age assumption: `"UDD"`, `"CF"`, `"CML"`, or
-`"Balducci"`.}
+\item{frac}{Fractional-age assumption: \code{"UDD"}, \code{"CF"}, \code{"CML"}, or
+\code{"Balducci"}.}
 }
 \value{
-The original contract with an `insurance` component.
+The original contract with an \code{insurance} component.
 }
 \description{
 Adds the benefit side of a single-life or two-life insurance contract to an
-existing [life_contract()] object. This function stores the specification
+existing \code{\link[=life_contract]{life_contract()}} object. This function stores the specification
 only; it does not calculate an actuarial present value.
 }
 \details{
 For two-life contracts, the insurance status is inferred from
-`contract$lives`: `"joint"` becomes joint-life status and
-`"last_survivor"` becomes last-survivor status.
+\code{contract$lives}: \code{"joint"} becomes joint-life status and
+\code{"last_survivor"} becomes last-survivor status.
 
 Components may be added in either order and unrelated contract fields are
 retained. Standard finite terms must round to at least one year. Large
@@ -64,6 +64,7 @@ Other life-contingencies:
 \code{\link[=insurance_x]{insurance_x()}},
 \code{\link[=insurance_xy]{insurance_xy()}},
 \code{\link[=life_contract]{life_contract()}},
+\code{\link{mortality_horizon}},
 \code{\link[=premium_gross]{premium_gross()}},
 \code{\link[=premium_x]{premium_x()}},
 \code{\link[=premium_xy]{premium_xy()}},

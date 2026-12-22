@@ -157,6 +157,7 @@
 #' attr(lt1, "frac")    # "UDD"
 #' attr(lt1, "ax")      # 0.5
 #'
+#' @md
 #' @export
 lifetable <- function(
     x,

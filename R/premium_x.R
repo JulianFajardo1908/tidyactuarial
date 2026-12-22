@@ -171,6 +171,8 @@
 #'   ) |>
 #'   premium_x(output = "summary")
 #'
+#' @seealso \code{\link{mortality_horizon}} for the treatment of open and
+#'   closed life tables.
 #' @export
 premium_x <- function(
     lt,

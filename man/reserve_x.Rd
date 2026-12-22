@@ -209,6 +209,9 @@ life_contract(
   \code{\link{annuity_x}}, \code{\link{life_contract}},
   \code{\link{add_insurance}}, \code{\link{add_premium_schedule}}
 
+\code{\link{mortality_horizon}} for the treatment of open and
+  closed life tables.
+
 Other life-contingencies:
 \code{\link[=add_insurance]{add_insurance()}},
 \code{\link[=add_premium_schedule]{add_premium_schedule()}},
@@ -219,6 +222,7 @@ Other life-contingencies:
 \code{\link[=insurance_x]{insurance_x()}},
 \code{\link[=insurance_xy]{insurance_xy()}},
 \code{\link[=life_contract]{life_contract()}},
+\code{\link{mortality_horizon}},
 \code{\link[=premium_gross]{premium_gross()}},
 \code{\link[=premium_x]{premium_x()}},
 \code{\link[=premium_xy]{premium_xy()}},
