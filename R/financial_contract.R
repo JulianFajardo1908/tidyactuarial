@@ -165,7 +165,8 @@ print.tidyact_financial_contract <- function(x, ...) {
   last <- breaks[length(breaks)]
   # Payment grids such as h + j / k may miss a limit only by rounding.
   slack <- 1e-10 * max(1, last)
-  used <- range(s, t, na.rm = TRUE)
+  used <- c(s, t)
+  used <- if (all(is.na(used))) breaks[c(1L, 1L)] else range(used, na.rm = TRUE)
   if (used[1L] < breaks[1L] - slack || used[2L] > last + slack) {
     stop(sprintf(
       "The contract gives rates from %s to %s years, but the valuation needs %s to %s. Extend `i` and `breaks`.",

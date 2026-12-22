@@ -105,6 +105,9 @@ simulate_annuity_x <- function(
   i_type_missing <- missing(i_type)
   n_missing <- missing(n)
   k_missing <- missing(k)
+  timing_missing <- missing(timing)
+  payment_missing <- missing(payment)
+  frac_missing <- missing(frac)
 
   timing <- match.arg(timing)
   frac <- match.arg(frac)
@@ -186,6 +189,18 @@ simulate_annuity_x <- function(
 
   if (lt_missing) {
     stop("`lt` must be provided.", call. = FALSE)
+  }
+
+  spec <- if (.as_life_contract(lt)) .contract_component(lt, "annuity")
+  if (!is.null(spec)) {
+    .simulation_from_issue(spec)
+    if (n_missing && is.null(old[["term_years"]])) n <- spec$n
+    if (k_missing && is.null(old[["payments_per_year"]])) k <- spec$k
+    if (timing_missing) timing <- spec$timing
+    if (payment_missing) payment <- spec$benefit / k
+    if (frac_missing && !is.null(spec$frac)) {
+      frac <- switch(spec$frac, UDD = "udd", CF = "cml", Balducci = "balducci")
+    }
   }
 
   inputs <- .resolve_life_mc_inputs(
@@ -393,6 +408,7 @@ simulate_insurance_x <- function(
   i_type_missing <- missing(i_type)
   type_missing <- missing(type)
   n_missing <- missing(n)
+  benefit_missing <- missing(benefit)
 
   method <- match.arg(method)
   output <- match.arg(output)
@@ -472,6 +488,20 @@ simulate_insurance_x <- function(
 
   if (lt_missing) {
     stop("`lt` must be provided.", call. = FALSE)
+  }
+
+  spec <- if (.as_life_contract(lt)) .contract_component(lt, "insurance")
+  if (!is.null(spec)) {
+    .simulation_from_issue(spec)
+    if (type_missing && is.null(old[["insurance_type"]])) {
+      if (spec$type == "variable_k") {
+        stop("Variable benefits are not simulated here; use `contract_cash_flows()`.",
+             call. = FALSE)
+      }
+      type <- spec$type
+    }
+    if (n_missing && is.null(old[["term_years"]])) n <- spec$n
+    if (benefit_missing && spec$type != "variable_k") benefit <- spec$benefit
   }
 
   type <- match.arg(
@@ -1236,4 +1266,13 @@ simulate_insurance_x <- function(
   if (timing == "immediate") out[positive] <- out[positive]-growth/k
 
   out
+}
+
+# These simulations start at issue; a stored deferment cannot be ignored.
+.simulation_from_issue <- function(spec) {
+  if (spec$h > 0) {
+    stop("This simulation does not support the deferment `h` of the contract; ",
+         "use `simulate_lifetimes()` with `mc_annuity()` or `mc_insurance()`.",
+         call. = FALSE)
+  }
 }

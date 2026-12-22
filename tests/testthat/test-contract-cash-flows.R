@@ -187,3 +187,22 @@ test_that("invalid components stop with the reason", {
   expect_identical(base$schema, 2L)
   expect_identical(base$ages, c(x = 60L))
 })
+
+test_that("simulations read the stored benefit and agree within their error", {
+  life <- life_contract(soa08lt, x = 60, i = .05)
+  term <- life |> add_insurance("term", n = 10, benefit = 100)
+  sim <- simulate_insurance_x(term, n_sim = 4000, seed = 1)
+  expect_identical(sim, simulate_insurance_x(soa08lt, 60, .05, type = "term", n = 10,
+                                             benefit = 100, n_sim = 4000, seed = 1))
+  rent <- life |> add_annuity(1200, n = 10, k = 12, timing = "due")
+  pv <- simulate_annuity_x(rent, n_sim = 4000, seed = 1)
+  expect_identical(pv, simulate_annuity_x(soa08lt, 60, .05, n = 10, k = 12, timing = "due",
+                                          payment = 100, n_sim = 4000, seed = 1))
+  for (case in list(list(sim, term), list(pv, rent))) {
+    x <- case[[1]][[grep("^(pv|present)", names(case[[1]]), value = TRUE)[1]]]
+    exact <- attr(contract_cash_flows(case[[2]]), "apv_total")
+    expect_lt(abs(mean(x) - exact), 4 * sd(x) / sqrt(4000))
+  }
+  expect_error(simulate_insurance_x(life |> add_insurance(h = 2)), "deferment")
+  expect_error(simulate_annuity_x(life |> add_annuity(h = 2)), "deferment")
+})

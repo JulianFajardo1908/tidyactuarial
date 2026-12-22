@@ -266,7 +266,7 @@ plot_contingent_cash_flow <- function(
         ncol = if (view == "all") 2L else 1L)
     }) +
     ggplot2::scale_y_continuous(labels = function(x) .cash_flow_label(x, 2L, "auto"),
-      expand = ggplot2::expansion(mult = c(.15, .23))) +
+      expand = ggplot2::expansion(mult = if (by_component) c(.35, .35) else c(.15, .23))) +
     ggplot2::labs(title = title, subtitle = subtitle, x = x_label, y = NULL,
       caption = "Discrete payments at stated dates. Panels use separate vertical scales.") +
     ggplot2::theme_minimal(base_size = 12) +

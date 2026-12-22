@@ -35,6 +35,9 @@
   without a contract do not change, and arguments written in the call still
   win. A variable benefit or a pure endowment, which these functions cannot
   value, stops with the function to use.
+* `simulate_insurance_x()` and `simulate_annuity_x()` read the stored benefit
+  in the same way, and stop if it is deferred. They used to simulate a
+  whole-life benefit of 1.
 
 ## New features
 
