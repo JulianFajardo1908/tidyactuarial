@@ -17,12 +17,14 @@ plot_contingent_cash_flow(
   currency = "",
   col_inflow = "#1B9E77",
   col_outflow = "#D95F02",
-  date_labels = "\%Y-\%m-\%d"
+  date_labels = "\%Y-\%m-\%d",
+  by_component = FALSE
 )
 }
 \arguments{
 \item{.data}{A nonempty data frame or tibble. Supply an \code{\link[=apv_life_flow]{apv_life_flow()}}
-result, or columns \code{t}, \code{cf}, \code{probability}, \code{discount} and \code{event}.
+result, a \code{\link[=contract_cash_flows]{contract_cash_flows()}} result, a \code{\link[=life_contract]{life_contract()}} whose payments are all
+resolved, or columns \code{t}, \code{cf}, \code{probability}, \code{discount} and \code{event}.
 Optional \code{date} supplies the horizontal calendar axis. Optional
 \code{expected_cf} and \code{pv} are reused after consistency checks.}
 
@@ -48,6 +50,9 @@ as in \code{\link[=plot_cash_flow]{plot_cash_flow()}}. Probabilities/weights use
 \item{col_inflow, col_outflow}{Colors for positive and negative monetary flows.}
 
 \item{date_labels}{Calendar label format for \code{\link[ggplot2:scale_x_date]{ggplot2::scale_x_date()}}.}
+
+\item{by_component}{Logical. Draw each \code{component_id} of
+\code{\link[=contract_cash_flows]{contract_cash_flows()}} in its own column of panels.}
 }
 \value{
 An editable \code{ggplot2} object. Its tibble \code{data} has one row per
@@ -87,10 +92,13 @@ fraction}. Results lacking metadata use the conservative label \strong{Payment
 weight}; no event is inferred from column names alone. Explicit tables can
 use \code{event = "weighted"} for such finite multipliers as well.
 
-\code{life_contract()} stores a specification, and \code{insurance_x()}/\code{annuity_x()}
-return aggregate values rather than payment schedules. These objects cannot
-be plotted directly: supply an explicit payment table instead. The plot
-does not expand contracts or reevaluate actuarial assumptions.
+A \code{\link[=life_contract]{life_contract()}} with benefits is listed by \code{\link[=contract_cash_flows]{contract_cash_flows()}} and
+then plotted; the plot itself computes no probability or discount.
+\code{insurance_x()}/\code{annuity_x()} return aggregate values, not payments, and
+cannot be plotted. Monetary payments and unresolved premiums, which are
+factors per unit of annual premium, never share a plot: resolve them with
+\code{contract_cash_flows(premium = "net")} or with an amount, or keep only some
+components. Tables with unknown probabilities are refused.
 
 All required numeric values must be finite, with nonnegative \code{t} and
 \code{discount}, and probabilities in \eqn{[0,1]} for binary events. Missing or
@@ -116,6 +124,13 @@ death_flows <- tibble::tibble(
 death_flows |> plot_contingent_cash_flow(currency = "$")
 death_flows |> plot_contingent_cash_flow(view = "pv") +
   ggplot2::labs(title = "Term insurance: contributions to APV")
+
+# From the contract to the plot
+life_contract(lt, x = 60, i = 0.04) |>
+  add_insurance(type = "endowment", n = 3, benefit = 10000) |>
+  add_premium_schedule() |>
+  contract_cash_flows(premium = "net") |>
+  plot_contingent_cash_flow(view = "expected", by_component = TRUE)
 }
 \seealso{
 \code{\link[=plot_cash_flow]{plot_cash_flow()}}, \code{\link[=apv_life_flow]{apv_life_flow()}}, \code{\link[=life_contract]{life_contract()}},

@@ -6,7 +6,8 @@
 #' mortality, dates or interest, or an explicitly specified event table.
 #'
 #' @param .data A nonempty data frame or tibble. Supply an [apv_life_flow()]
-#'   result, or columns `t`, `cf`, `probability`, `discount` and `event`.
+#'   result, a [contract_cash_flows()] result, a [life_contract()] whose payments are all
+#'   resolved, or columns `t`, `cf`, `probability`, `discount` and `event`.
 #'   Optional `date` supplies the horizontal calendar axis. Optional
 #'   `expected_cf` and `pv` are reused after consistency checks.
 #' @param view One of `"all"`, `"contractual"`, `"probability"`, `"expected"`,
@@ -22,6 +23,8 @@
 #' @param currency Monetary prefix; never applied to probabilities or weights.
 #' @param col_inflow,col_outflow Colors for positive and negative monetary flows.
 #' @param date_labels Calendar label format for [ggplot2::scale_x_date()].
+#' @param by_component Logical. Draw each `component_id` of
+#'   [contract_cash_flows()] in its own column of panels.
 #'
 #' @details
 #' For a binary payment event \eqn{E_j}, contractual signed amount \eqn{C_j},
@@ -49,10 +52,13 @@
 #' weight**; no event is inferred from column names alone. Explicit tables can
 #' use `event = "weighted"` for such finite multipliers as well.
 #'
-#' `life_contract()` stores a specification, and `insurance_x()`/`annuity_x()`
-#' return aggregate values rather than payment schedules. These objects cannot
-#' be plotted directly: supply an explicit payment table instead. The plot
-#' does not expand contracts or reevaluate actuarial assumptions.
+#' A [life_contract()] with benefits is listed by [contract_cash_flows()] and
+#' then plotted; the plot itself computes no probability or discount.
+#' `insurance_x()`/`annuity_x()` return aggregate values, not payments, and
+#' cannot be plotted. Monetary payments and unresolved premiums, which are
+#' factors per unit of annual premium, never share a plot: resolve them with
+#' `contract_cash_flows(premium = "net")` or with an amount, or keep only some
+#' components. Tables with unknown probabilities are refused.
 #'
 #' All required numeric values must be finite, with nonnegative `t` and
 #' `discount`, and probabilities in \eqn{[0,1]} for binary events. Missing or
@@ -84,6 +90,13 @@
 #' death_flows |> plot_contingent_cash_flow(currency = "$")
 #' death_flows |> plot_contingent_cash_flow(view = "pv") +
 #'   ggplot2::labs(title = "Term insurance: contributions to APV")
+#'
+#' # From the contract to the plot
+#' life_contract(lt, x = 60, i = 0.04) |>
+#'   add_insurance(type = "endowment", n = 3, benefit = 10000) |>
+#'   add_premium_schedule() |>
+#'   contract_cash_flows(premium = "net") |>
+#'   plot_contingent_cash_flow(view = "expected", by_component = TRUE)
 #' @md
 #' @export
 plot_contingent_cash_flow <- function(
@@ -93,10 +106,29 @@ plot_contingent_cash_flow <- function(
     show_labels = TRUE, label_size = 3.2, label_digits = 2L,
     label_format = c("auto", "full", "compact"), currency = "",
     col_inflow = "#1B9E77", col_outflow = "#D95F02",
-    date_labels = "%Y-%m-%d"
+    date_labels = "%Y-%m-%d", by_component = FALSE
 ) {
   view <- match.arg(view)
   label_format <- match.arg(label_format)
+  if (inherits(.data, "tidyact_life_contract")) .data <- contract_cash_flows(.data)
+  if (!is.logical(by_component) || length(by_component) != 1L || is.na(by_component)) {
+    stop("`by_component` must be TRUE or FALSE.", call. = FALSE)
+  }
+  if (is.data.frame(.data) && nrow(.data)) {
+    if (by_component && !"component_id" %in% names(.data)) {
+      stop("`by_component = TRUE` requires the column `component_id`.", call. = FALSE)
+    }
+    if ("unit" %in% names(.data) && length(unique(.data$unit)) > 1L) {
+      stop("Monetary payments and premium factors cannot share a plot. Use ",
+           "`contract_cash_flows(premium = \"net\")`, give an amount, or choose `component`.",
+           call. = FALSE)
+    }
+    if ("known" %in% names(.data) && !all(.data$known)) {
+      stop(sum(!.data$known), " payments have an unknown probability because the life table is ",
+           "open. Close the table, use a finite term, or plot only the known rows.",
+           call. = FALSE)
+    }
+  }
   if (!is.data.frame(.data) || nrow(.data) == 0L) {
     stop("`.data` must be a nonempty payment-level data frame, not a contract or APV scalar.",
          call. = FALSE)
@@ -201,6 +233,9 @@ plot_contingent_cash_flow <- function(
         formatC(value, format = "g", digits = 3))
   })
   data <- dplyr::bind_rows(panels)
+  if (by_component) {
+    data$component <- factor(.data$component_id[data$row], unique(.data$component_id))
+  }
   data$measure <- factor(data$measure, levels = unique(data$measure))
   # Unitless weights have their own color; monetary signs retain family colors.
   colors <- c(inflow = col_inflow, outflow = col_outflow, probability = "#355C7D")
@@ -220,8 +255,13 @@ plot_contingent_cash_flow <- function(
       certain = 15, weighted = 18), labels = c(survival = "Survival",
       death_interval = "Death during interval", certain = "Certain",
       weighted = "Weighted benefit"), name = "Payment event") +
-    ggplot2::facet_wrap(ggplot2::vars(.data[["measure"]]), scales = "free_y",
-      ncol = if (view == "all") 2L else 1L) +
+    (if (by_component) {
+      ggplot2::facet_grid(ggplot2::vars(.data[["measure"]]),
+        ggplot2::vars(.data[["component"]]), scales = "free_y")
+    } else {
+      ggplot2::facet_wrap(ggplot2::vars(.data[["measure"]]), scales = "free_y",
+        ncol = if (view == "all") 2L else 1L)
+    }) +
     ggplot2::scale_y_continuous(labels = function(x) .cash_flow_label(x, 2L, "auto"),
       expand = ggplot2::expansion(mult = c(.15, .23))) +
     ggplot2::labs(title = title, subtitle = subtitle, x = x_label, y = NULL,
