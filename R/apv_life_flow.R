@@ -62,20 +62,34 @@
 #' specification. A displayed discount factor may be zero or infinite even
 #' when its monetary APV contribution is representable.
 #'
-#' Unknown mortality intervals produce missing contributions, unless survival
-#' has already reached zero. Missing numeric payment times and cash flows are
-#' retained as missing rows. Cumulative APV follows input row order and remains
-#' missing after a missing contribution. For compatibility, the `apv` attribute
-#' is the sum of nonmissing contributions (zero if none are known), so it is a
-#' subtotal when any contribution is missing, not a complete contract valuation.
+#' \strong{Complete and partial valuations.} Unknown mortality intervals
+#' produce missing contributions. A contribution is known to be zero when the
+#' payment is zero, when survival has already reached zero, or, for several
+#' lives, when a known extinction settles the status. Missing numeric payment
+#' times and cash flows are retained as missing rows. Cumulative APV follows
+#' input row order and remains missing after a missing contribution.
+#'
+#' The attributes state what was valued:
+#'
+#' \itemize{
+#'   \item \code{apv_total}: APV of the whole flow, or \code{NA} if any
+#'     contribution is unknown;
+#'   \item \code{apv_known}: sum of the known contributions;
+#'   \item \code{is_complete} and \code{n_missing}: completeness and number
+#'     of unknown contributions;
+#'   \item \code{apv}: historical attribute, equal to \code{apv_known}. It
+#'     is a subtotal when \code{is_complete} is \code{FALSE}, and zero if no
+#'     contribution is known. A warning is given in that case.
+#' }
+#'
 #' Calendar times use actual elapsed days divided by 365.25; all dates must be
 #' finite and nonmissing. Payments at the same time remain separate rows.
 #'
 #' @return A tibble with one row per payment and columns:
 #'   \code{t}, \code{cf}, \code{surv_prob}, \code{discount},
 #'   \code{expected_cf}, \code{pv}, and \code{pv_cum}. If \code{date} was
-#'   provided, a \code{date} column is included. The total APV is stored as
-#'   \code{attr(result, "apv")}.
+#'   provided, a \code{date} column is included. The APV and its
+#'   completeness are stored as attributes; see Details.
 #'   The `contingency` attribute identifies `"survival"` or `"weighted"`
 #'   (reversionary benefit fraction) for [plot_contingent_cash_flow()].
 #'
@@ -101,6 +115,14 @@
 #'   i = 0.05,
 #'   status = "first"
 #' )
+#'
+#' # An open table: the payment at time 8 cannot be valued
+#' open <- data.frame(x = 60:65, lx = c(1000, 990, 975, 955, 930, 900))
+#' flow <- suppressWarnings(
+#'   apv_life_flow(open, ages = 60, t = c(4, 8), cf = c(100, 100), i = 0.05)
+#' )
+#' attr(flow, "apv_known")
+#' attr(flow, "apv_total")
 #'
 #' @md
 #' @export
@@ -352,6 +374,12 @@ apv_life_flow <- function(
     p_vec <- vapply(ages, function(a) t_px_udd(a, tt), numeric(1L))
 
     if (anyNA(p_vec)) {
+      # A known extinction (or a certain survivor) settles the status even
+      # when another life's mortality is unknown at this time.
+      if (length(ages) > 1L && !is.na(tt)) {
+        if (status == "first" && any(p_vec == 0, na.rm = TRUE)) return(0)
+        if (status == "last" && any(p_vec == 1, na.rm = TRUE)) return(1)
+      }
       return(NA_real_)
     }
 
@@ -380,8 +408,8 @@ apv_life_flow <- function(
   exp_cf <- cf * surv
   # Combine all three factors before rounding intermediate monetary products.
   pv <- .cash_flow_value(cf * sign(surv), log(abs(surv)) + log_disc)
-  known_zero <- !is.na(cf) & !is.na(surv) & !is.na(t) &
-    (cf == 0 | surv == 0)
+  known_zero <- !is.na(cf) & !is.na(t) & (cf == 0 | (!is.na(surv) & surv == 0))
+  exp_cf[known_zero] <- 0
   pv[known_zero] <- 0
 
   out <- tibble::tibble(
@@ -399,7 +427,17 @@ apv_life_flow <- function(
     out <- tibble::tibble(date = date_out, out)
   }
 
+  n_missing <- sum(is.na(pv))
   attr(out, "apv") <- sum(pv, na.rm = TRUE)
+  attr(out, "apv_known") <- sum(pv, na.rm = TRUE)
+  attr(out, "apv_total") <- if (n_missing) NA_real_ else sum(pv)
+  attr(out, "is_complete") <- n_missing == 0L
+  attr(out, "n_missing") <- n_missing
+  if (n_missing) {
+    warning(n_missing, " of ", length(pv), " contributions are unknown: the ",
+            "`apv` attribute is a subtotal, not the value of the whole flow. ",
+            "The `apv_total` attribute is NA.", call. = FALSE)
+  }
   attr(out, "contingency") <- if (status == "reversionary" && length(ages) > 1L)
     "weighted" else "survival"
 
@@ -414,7 +452,9 @@ apv_life_flow <- function(
       ggplot2::labs(
         x     = "Time (years)",
         y     = "Cumulative APV",
-        title = "Actuarial Present Value (cumulative)"
+        title = "Actuarial Present Value (cumulative)",
+        subtitle = if (n_missing) paste0(
+          "Incomplete: ", n_missing, " unknown contribution(s)")
       ) +
       ggplot2::theme_minimal()
 
