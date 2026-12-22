@@ -42,7 +42,7 @@
 #' \eqn{\max(p_x,p_y)+(1-\max(p_x,p_y))\min(p_x,p_y)}.
 #' Tables must have unique consecutive annual integer ages and finite,
 #' nonnegative, nonincreasing \code{lx}. Supplied \code{px}/\code{qx} must
-#' lie in [0,1] and agree with each other and observed annual \code{lx}
+#' lie in \code{[0,1]} and agree with each other and observed annual \code{lx}
 #' ratios within \code{1e-10}; unknown probabilities may be \code{NA}.
 #' Ages must fit R's integer range and durations must be finite.
 #' The established \code{t_px} horizon and zero-duration conventions apply;
