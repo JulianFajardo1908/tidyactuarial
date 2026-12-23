@@ -1,7 +1,8 @@
-# Consolidación de tidyactuarial sobre 0.2.2 (candidata, sin publicar)
+# Consolidación de tidyactuarial 0.3.0 sobre 0.2.2 (candidata, sin publicar)
 
 Informe de la rama `audit/0.2.3-consolidation`. Está excluido del paquete por
-`.Rbuildignore`. `DESCRIPTION` sigue en 0.2.2: el número de versión es decisión del autor.
+`.Rbuildignore`. El autor aprobó el número 0.3.0 el
+22 de diciembre de 2026 (hora de Colombia). La rama conserva su nombre inicial.
 
 ## 1. Identificación
 
@@ -21,6 +22,9 @@ Informe de la rama `audit/0.2.3-consolidation`. Está excluido del paquete por
 | `R CMD check --as-cran`: errores | 0 | 0 |
 | Advertencias | 1 (locale del equipo) | 0 |
 | Notas | 2 | 3 |
+
+Con la versión 0.3.0 se repitió el check completo: 0 errores, 0 advertencias y 2 notas (1 y 2 de la
+lista). La tercera no sale porque esta vez se omitió la comprobación de URL, que la red no permite.
 
 Las tres notas:
 
@@ -87,16 +91,14 @@ por tramos la suma de pagos se hace aparte, porque la fórmula cerrada exige tas
 
 El script `compatibilidad.R` repite la comparación.
 
-## 6. Decisiones que requieren aprobación
+## 6. Decisiones
 
-1. **Número de versión.** `insurance_x()` con un contrato cambia de resultado y hay cuatro
-   funciones nuevas. Recomiendo 0.3.0. Si prefiere 0.2.3 solo con correcciones, los commits
-   12d6492 a 967443e están separados del resto. La lectura
-   del seguro del contrato va con la arquitectura, en 2c78705 y f6d83e3.
-2. **Política de mortalidad.** Recomiendo publicar primero la opción `"strict"` y hacerla
-   predeterminada en una versión posterior, porque podría cambiar resultados publicados en el libro.
-3. **Lectura del seguro del contrato.** Recomiendo conservarla. Conviene buscar en el libro
-   usos de `add_insurance() |> insurance_x()`.
+1. **Número de versión.** Aprobado por el autor: 0.3.0.
+2. **Política de mortalidad.** `"strict"` queda opcional. Hacerla predeterminada cambiaría
+   cuatro pasajes de los capítulos 9 y 10 del libro.
+3. **Lectura del seguro del contrato.** Se conserva. El libro no usa
+   `add_insurance() |> insurance_x()`, así que no le afecta.
+4. **Pendiente de autorización.** Merge, push, etiqueta, publicación y envío a CRAN.
 
 ## 7. Límites y riesgos residuales
 
@@ -108,20 +110,21 @@ El script `compatibilidad.R` repite la comparación.
 - Con aproximación de Woolhouse lista pagos exactos y lo avisa; su total no coincide con la
   aproximación.
 - `annuity_x()` sigue dando el valor de una unidad anual aunque el contrato guarde otro monto.
-- El libro y las notas de clase no se tocaron ni se revisaron contra estos cambios.
+- El libro no se tocó. El código de sus 14 capítulos (commit `eee9977`) da lo mismo con 0.2.2 y
+  con esta rama. Las notas de clase no se revisaron.
 
 ## 8. Reproducir, revisar y revertir
 
 ```sh
-git clone tidyactuarial-0.2.3-consolidation.bundle -b audit/0.2.3-consolidation tidyactuarial
+git clone tidyactuarial-0.3.0.bundle -b audit/0.2.3-consolidation tidyactuarial
 # o, dentro de un clon existente:
-git fetch ruta/tidyactuarial-0.2.3-consolidation.bundle \
+git fetch ruta/tidyactuarial-0.3.0.bundle \
   audit/0.2.3-consolidation:audit/0.2.3-consolidation
 
 git log --oneline c9b20c7..audit/0.2.3-consolidation
 git diff c9b20c7..audit/0.2.3-consolidation -- R tests
 
-R CMD build . && R CMD check --as-cran tidyactuarial_0.2.2.tar.gz
+R CMD build . && R CMD check --as-cran tidyactuarial_0.3.0.tar.gz
 
 git revert <commit>                         # deshacer un bloque
 git branch -D audit/0.2.3-consolidation     # descartar todo; master no cambia

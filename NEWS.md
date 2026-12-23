@@ -1,4 +1,4 @@
-# tidyactuarial (development version)
+# tidyactuarial 0.3.0
 
 ## Corrections
 
