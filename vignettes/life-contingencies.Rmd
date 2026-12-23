@@ -15,6 +15,7 @@ knitr::opts_chunk$set(
 )
 
 library(tidyactuarial)
+options(tidyactuarial.contract_benefits = "stored")
 library(dplyr)
 library(tibble)
 ```
@@ -659,9 +660,12 @@ pension <- life_contract(small, x = 60, i = 0.04) |>
 
 c(
   ledger = attr(contract_cash_flows(pension), "apv_total"),
+  contract = annuity_x(pension),
   classic = 1200 * annuity_x(small, x = 60, i = 0.04, n = 3, k = 12)
 )
 ```
+
+With the contract, `annuity_x()` values the stored amount of money. With a life table, it gives the factor of one unit per year.
 
 If the life table is open and a payment needs mortality after its last age, the ledger marks that row as unknown and gives no total. See `?mortality_horizon`.
 

@@ -17,7 +17,7 @@ Informe de la rama `audit/0.2.3-consolidation`. Está excluido del paquete por
 
 | Comprobación | 0.2.2 | Esta rama |
 |---|---|---|
-| Pruebas (expectativas aprobadas) | 7925 | 8433 |
+| Pruebas (expectativas aprobadas) | 7925 | 8628 |
 | Fallos | 0 | 0 |
 | `R CMD check --as-cran`: errores | 0 | 0 |
 | Advertencias | 1 (locale del equipo) | 0 |
@@ -109,11 +109,33 @@ El script `compatibilidad.R` repite la comparación.
   gastos, fechas de calendario, escenarios ni simulación conjunta de componentes.
 - Con aproximación de Woolhouse lista pagos exactos y lo avisa; su total no coincide con la
   aproximación.
-- `annuity_x()` sigue dando el valor de una unidad anual aunque el contrato guarde otro monto.
+- `annuity_x()` y sus variantes valoran el monto guardado cuando reciben el contrato; con una
+  tabla siguen dando el factor de una unidad anual.
 - El libro no se tocó. El código de sus 14 capítulos (commit `eee9977`) da lo mismo con 0.2.2 y
   con esta rama. Las notas de clase no se revisaron.
 
-## 8. Reproducir, revisar y revertir
+## 8. Auditoría independiente de la 0.3.0
+
+Doce hallazgos revisados sobre `a53ab98`. Las pruebas con valores analíticos están en
+`test-audit-life-contracts.R`, `test-audit-financial-law.R` y `test-audit-risk-tails.R`; las 20
+fallan con `a53ab98`.
+
+| Hallazgo | Dictamen | Tratamiento |
+|---|---|---|
+| 1. Extinción conjunta con una tabla abierta | Confirmado, corregido | La extinción cierta de una vida cierra el estado conjunto. En pagos anuales basta conocer la otra tabla hasta el año anterior. Las funciones clásicas lo aplican con `"strict"`; por defecto no cambian. |
+| 2. Unidades | Confirmado, corregido | `annuity_x()`, `annuity_xy()` y `annuity_multi()` valoran el `benefit` del contrato. Con tabla siguen dando el factor unitario. |
+| 3. Contrato con primas sin monto | Confirmado, corregido | Atributos separados: `apv_benefits`, `premium_factor`, `apv_premiums`, `apv_total`, `premium_status`. |
+| 4. Estabilidad de `.annuity_by_interval()` | Confirmado, corregido | Integrales y descuentos en logaritmos hasta la suma final, también con `payment`. |
+| 5. Valores innecesarios | Confirmado, corregido | El valor acumulado solo pide tasas desde el primer pago; también en `fv_flow()`. |
+| 6. Primas netas inválidas | Confirmado, corregido | Se rechazan las negativas, infinitas e indefinidas. |
+| 7. `.financial_call()` | Confirmado en parte, corregido | Solo evalúa el primer argumento sin nombre y la tasa. Sin S3 general. |
+| 8. Lectura de contratos | Confirmado, corregido | `.read_contract()` es la única lectura; acepta objetos antiguos. |
+| 9. `financial_contract()` en `life_contract()` | Aceptado | `i` admite un contrato de tasa constante sin otros términos. |
+| 10. Transición | Confirmado, corregido | Aviso único por sesión y opción `tidyactuarial.contract_benefits`. |
+| 11. Componente o contrato completo | Confirmado, corregido | Primas y reservas exigen `component` si hay otros beneficios; `is_complete` y `omitted` en el listado. |
+| 12. Colas de riesgo | Auditado; seis defectos corregidos | Panjer con masa inicial nula, `max_loss` en la malla, Burr y log-logística, varianzas, cuantiles empíricos y media omitida. |
+
+## 9. Reproducir, revisar y revertir
 
 ```sh
 git clone tidyactuarial-0.3.0.bundle -b audit/0.2.3-consolidation tidyactuarial

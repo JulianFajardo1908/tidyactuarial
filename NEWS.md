@@ -24,6 +24,32 @@
   30 help topics; a condition that ran off the page in `accrued_interest()`
   was reworded.
 * `solve_value()` no longer fails when `args` contains no numeric value.
+* Every function reads a `life_contract()` in the same way. After editing
+  `contract$i`, `insurance_x()` kept the previous rate while `annuity_x()` used
+  the new one; now the edited value counts everywhere. Contracts saved by
+  versions that used the names `mortality_table`, `age` and `rate` are valued by
+  all functions.
+* `premium_x()` and `premium_xy()` stop when the net premium is not finite,
+  instead of returning `Inf`.
+* `aggregate_distribution(method = "panjer")` works when the probability of no
+  claims underflows (about 745 expected claims in a Poisson model); it used to
+  stop with an unrelated error. On a finite support it reports lost probability
+  as an error, not as a tail.
+* `aggregate_distribution()` keeps the lattice point equal to `max_loss` in the
+  Panjer and analytic methods when the quotient by the step is rounded down, as
+  with 0.3 and 0.1. The other two methods already kept it.
+* `stop_loss_premium()` and `tail_value_at_risk()` use a closed form for Burr XII
+  and log-logistic losses. The previous integral had an absolute tolerance of
+  1e-8, so small premiums, far retentions or small units of money could be wrong
+  in every digit. Bounded custom losses are integrated with relative tolerance.
+* Variances in `distribution_moments()`, `aggregate_moments()` and
+  `risk_premium()` no longer come from subtracting the squared mean in the usual
+  families. For a binomial count with 1e8 trials the old difference returned 25
+  times the variance.
+* `value_at_risk()` on observed losses returns the k-th of n observations at
+  level k / n for every n; rounding sometimes gave the next one.
+* `discretize_severity()` records in its metadata `omitted_mean`, the part of the
+  mean above the last grid point.
 
 ## Behavior change
 
@@ -34,7 +60,9 @@
   now gives another, correct number. Contracts without an insurance and calls
   without a contract do not change, and arguments written in the call still
   win. A variable benefit or a pure endowment, which these functions cannot
-  value, stops with the function to use.
+  value, stops with the function to use. A message says so once per session, and
+  `options(tidyactuarial.contract_benefits = "ignored")` restores the previous
+  result while old scripts are updated. See `?contract_transition`.
 * `simulate_insurance_x()` and `simulate_annuity_x()` read the stored benefit
   in the same way, and stop if it is deferred. They used to simulate a
   whole-life benefit of 1.
@@ -45,14 +73,20 @@
   interval of years, and optionally the term, frequency, deferment and timing
   shared by several calculations. Present and future values, annuities, loans,
   bond prices and equivalent rates accept it through the pipe or as their rate
-  argument. All existing calls and defaults are unchanged.
+  argument. All existing calls and defaults are unchanged. A constant rate can
+  also be given to `life_contract()` in its argument `i`.
 * `add_annuity()` stores a life annuity in a `life_contract()`; `annuity_x()`,
-  `annuity_xy()` and `annuity_multi()` read it. `add_insurance()` and
+  `annuity_xy()` and `annuity_multi()` value its `benefit`, in money, when they
+  receive the contract; with a life table they keep returning the factor of one
+  unit per year. `add_insurance()` and
   `add_annuity()` take an optional `id`, so that a contract can hold several
-  benefits; functions that value one benefit select it with `component`.
+  benefits; functions that value one benefit select it with `component`. Net
+  premiums and reserves require `component` if there is any other benefit.
 * `contract_cash_flows()` lists every payment of a contract with its event,
   probability, discount and contribution to the present value, and marks the
-  probabilities that an open life table does not determine.
+  probabilities that an open life table does not determine. It reports apart the
+  value of the benefits, the premium factor, the value of the premiums and the
+  net value, which is `NA` until the premiums have an amount.
 * `plot_contingent_cash_flow()` accepts a contract or its payments and can
   separate components with `by_component = TRUE`. `plot_cash_flow()`
   recognizes bond and loan tables without naming their columns.

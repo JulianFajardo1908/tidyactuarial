@@ -3,11 +3,12 @@
 New functions `financial_contract()`, `add_annuity()`,
 `contract_cash_flows()` and `risk_premium()`, plus corrections; see NEWS.
 `insurance_x()` and `insurance_xy()` now read the insurance stored in a
-contract, which used to be ignored. No exported function was removed.
+contract, which used to be ignored; an option restores the previous result.
+No exported function was removed.
 
 ## Local check (Ubuntu 24.04, R 4.3.3, restricted network)
 
-- testthat: 8433 expectations passed; no failures, warnings or skips.
+- testthat: 8628 expectations passed; no failures, warnings or skips.
 - `R CMD check --as-cran` on the built tarball (3,518,150 bytes), with
   `_R_CHECK_CRAN_INCOMING_REMOTE_=false`: 0 errors, 0 warnings, 2 NOTEs
   (installed size 5.2 MB, of which data 2.6 MB; "unable to verify current
