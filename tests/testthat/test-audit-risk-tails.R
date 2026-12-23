@@ -23,6 +23,14 @@ test_that("Panjer recursion starts when P(S = 0) underflows", {
   count <- c(size * 9, size * .9 / .01)
   expect_equal(moments_of(negative), c(1, 1.5 * count[1], .25 * count[1] + 2.25 * count[2]),
                tolerance = 1e-8)
+  # Binomial counts alternate signs. P(N = 0) = 2^-1000 is still representable,
+  # 2^-8000 is not: both must give the exact mean and variance.
+  for (size in c(1000, 8000)) {
+    grid <- aggregate_distribution(
+      model(frequency_spec("binomial", size = size, prob = .5), two_points), method = "panjer"
+    )
+    expect_equal(moments_of(grid), c(1, .75 * size, size * (.125 + .25 * 2.25)), tolerance = 1e-8)
+  }
   # The scaled recursion joins the ordinary one: same model with units of 1.
   sure <- severity_spec("discrete", values = c(1, 2), probs = c(1 - 1e-14, 1e-14))
   grid <- aggregate_distribution(model(frequency_spec("poisson", lambda = 900), sure),

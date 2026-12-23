@@ -1884,7 +1884,7 @@ print.tidyact_aggregate_distribution <- function(x, ...) {
   # With many expected claims P(S = 0) underflows and the recursion would stay
   # at zero. It is linear, so it then runs from 1 and `log_scale` carries the
   # factor, known in logarithms for the whole (a, b, 0) class.
-  scaled <- g0 < 1e-280 && f0 < 1
+  scaled <- g0 < .Machine$double.xmin && f0 < 1
   log_scale <- 0
   if (scaled) {
     log_scale <- if (panjer$a == 0) panjer$b * (f0 - 1) else
@@ -1924,7 +1924,7 @@ print.tidyact_aggregate_distribution <- function(x, ...) {
       }
 
       if (scaled) {
-        negligible <- 1e-12 * max(g[k - j + 1L])
+        negligible <- exp(log(1e-12) - log_scale)
       }
 
       if (
