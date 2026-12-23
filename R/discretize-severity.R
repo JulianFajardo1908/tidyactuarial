@@ -116,6 +116,11 @@
 #' - whether `to` was supplied or selected from `tail_prob`;
 #' - the requested `tail_prob` when applicable;
 #' - the actual probability above `to`;
+#' - `omitted_mean`, the part \eqn{E[(X-t_0)_+]} of the mean above \eqn{t_0 =}
+#'   `to` that the grid cannot represent (`Inf` if the mean diverges, `NA` if it
+#'   is not available). TVaR and stop-loss premiums of the discretized model are
+#'   those of the capped loss, so with a heavy tail compare this amount with the
+#'   mean before using them;
 #' - the explicit tail treatment;
 #' - the original distribution identifier; and
 #' - the source of the limited mean for the unbiased method.
@@ -493,6 +498,7 @@ discretize_severity <- function(
           cutoff_source = cutoff_source,
           requested_tail_prob = requested_tail_prob,
           actual_tail_probability = actual_tail,
+          omitted_mean = .discretize_omitted_mean(x, to),
           tail_handling = "assigned_to_upper_grid_point",
           source_dist = x$dist,
           limited_mean_source = limited_mean_source
@@ -1115,6 +1121,12 @@ discretize_severity <- function(
     },
     numeric(1)
   )
+}
+
+
+# E[(X - to)+]: the part of the mean that no grid ending at `to` can represent.
+.discretize_omitted_mean <- function(x, to) {
+  tryCatch(.risk_stop_loss_exact(x, to), error = function(e) NA_real_)
 }
 
 

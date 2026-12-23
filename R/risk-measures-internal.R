@@ -56,6 +56,7 @@
 .risk_masses <- function(x, value = NULL) {
   count_tail <- 0
   count_tail_lower <- Inf
+  cumulative <- NULL
   if (inherits(x, "tidyact_zero_payment_basis_spec")) {
     return(list(loss = 0, probability = 1, tail = 0,
                 method = "degenerate"))
@@ -90,8 +91,11 @@
   } else if (is.numeric(x) || is.data.frame(x)) {
     values <- .risk_values(x, value)
     loss <- sort(unique(values))
-    probability <- tabulate(match(values, loss), nbins = length(loss)) /
-      length(values)
+    counts <- tabulate(match(values, loss), nbins = length(loss))
+    probability <- counts / length(values)
+    # Count first, divide once: at level 5/6 the fifth of six observations is
+    # reached exactly, which a running sum of rounded sixths may miss.
+    cumulative <- cumsum(counts) / length(values)
     tail <- 0
     method <- "empirical_simulation"
   } else {
@@ -123,11 +127,12 @@
          call. = FALSE)
   }
   list(loss = loss, probability = probability, tail = tail, method = method,
-       count_tail = count_tail, count_tail_lower = count_tail_lower)
+       count_tail = count_tail, count_tail_lower = count_tail_lower,
+       cumulative = cumulative)
 }
 
 .risk_discrete_var <- function(masses, level) {
-  cumulative <- cumsum(masses$probability)
+  cumulative <- masses$cumulative %||% cumsum(masses$probability)
   max_captured <- cumulative[length(cumulative)]
   vapply(level, function(p) {
     if (p > max_captured) {
@@ -232,7 +237,9 @@
     tail_index <- if (identical(x$dist, "burr")) p$shape1 * p$shape2 else
       p$shape
     if (tail_index <= 1) return(Inf)
-    return(.risk_integrated_stop_loss(x, d))
+    return(.risk_burr_stop_loss(
+      p$shape %||% p$shape1, p$shape2 %||% 1, p$scale, d
+    ))
   }
   if (identical(x$dist, "custom") && is.finite(x$support$upper) &&
       is.function(x$custom$cdf)) {
@@ -243,6 +250,16 @@
        call. = FALSE)
 }
 
+
+# Integral of (1 + (y / scale)^a)^(-b) above d. With t = 1 / (1 + (y / scale)^a)
+# it is an incomplete beta integral, evaluated in logarithms because the tail
+# may be many orders of magnitude below one unit of money.
+.risk_burr_stop_loss <- function(a, b, scale, d) {
+  first <- b - 1 / a
+  log_t <- -.severity_log1pexp(a * (log(d) - log(scale)))
+  scale / a * exp(lbeta(first, 1 / a) +
+                    stats::pbeta(exp(log_t), first, 1 / a, log.p = TRUE))
+}
 
 .risk_integrated_stop_loss <- function(x, retention) {
   upper <- x$support$upper
@@ -262,10 +279,16 @@
     }
     pmax(0, pmin(1, z))
   }
+  # The premium may be tiny or huge in money: integrate the survival relative to
+  # its value at the retention over the unit interval, with no absolute error.
+  start <- survival(retention)
+  if (start == 0) return(0)
+  width <- upper - retention
   answer <- tryCatch(
-    stats::integrate(survival, lower = retention, upper = upper,
-                     rel.tol = 1e-8, subdivisions = 300L,
-                     stop.on.error = TRUE)$value,
+    start * width * stats::integrate(
+      function(u) survival(retention + width * u) / start, lower = 0, upper = 1,
+      rel.tol = 1e-8, abs.tol = 0, subdivisions = 300L, stop.on.error = TRUE
+    )$value,
     error = function(e) stop("Stop-loss numerical integration failed: ",
                              conditionMessage(e), call. = FALSE)
   )
@@ -278,9 +301,7 @@
 
 .risk_stop_loss_method <- function(x) {
   if (.risk_exponential_payment(x)) return("closed_form")
-  if (identical(x$dist, "custom") ||
-      x$dist %in% c("burr", "loglogistic")) "numerical_survival" else
-    "closed_form"
+  if (identical(x$dist, "custom")) "numerical_survival" else "closed_form"
 }
 
 .risk_exponential_payment <- function(x) {

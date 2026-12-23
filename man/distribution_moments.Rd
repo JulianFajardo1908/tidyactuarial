@@ -72,7 +72,8 @@ moment is infinite. Higher-order cumulants are reported as undefined if
 the moments needed for their definition are infinite. The first cumulant
 follows the first raw moment.
 
-Central moments and cumulants derived from raw moments may suffer from
+The variance of the usual families is evaluated directly. Central moments
+and cumulants of higher order come from raw moments and may suffer from
 cancellation for extremely large parameter values. Such arithmetic is
 not silently replaced by a simulated or approximated answer.
 }

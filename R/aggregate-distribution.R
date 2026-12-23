@@ -1397,8 +1397,9 @@ print.tidyact_aggregate_distribution <- function(x, ...) {
     )
 
   if (!is.null(max_loss)) {
-    n_max <- floor(
-      max_loss / amount
+    n_max <- .aggregate_distribution_last_index(
+      max_loss,
+      amount
     )
 
     n_max <- max(
@@ -1749,6 +1750,13 @@ print.tidyact_aggregate_distribution <- function(x, ...) {
 }
 
 
+# Largest multiple of `step` not above `max_loss`. A quotient such as 0.3 / 0.1
+# falls just below 3; every engine uses this same relative tolerance.
+.aggregate_distribution_last_index <- function(max_loss, step) {
+  floor(max_loss / step * (1 + 1e-12))
+}
+
+
 # Panjer engine ------------------------------------------------------------
 
 .aggregate_distribution_panjer <- function(
@@ -1843,8 +1851,9 @@ print.tidyact_aggregate_distribution <- function(x, ...) {
   }
 
   if (!is.null(max_loss)) {
-    k_limit <- floor(
-      max_loss / step
+    k_limit <- .aggregate_distribution_last_index(
+      max_loss,
+      step
     )
 
     k_limit <- max(
@@ -1872,8 +1881,21 @@ print.tidyact_aggregate_distribution <- function(x, ...) {
     k_limit + 1L
   )
 
+  # With many expected claims P(S = 0) underflows and the recursion would stay
+  # at zero. It is linear, so it then runs from 1 and `log_scale` carries the
+  # factor, known in logarithms for the whole (a, b, 0) class.
+  scaled <- g0 < 1e-280 && f0 < 1
+  log_scale <- 0
+  if (scaled) {
+    log_scale <- if (panjer$a == 0) panjer$b * (f0 - 1) else
+      (panjer$a + panjer$b) / panjer$a *
+        (log1p(-panjer$a) - log1p(-panjer$a * f0))
+    g0 <- 1
+  }
+  negligible <- 1e-12
+
   g[1L] <- g0
-  cumulative <- g0
+  cumulative <- g0 * exp(log_scale)
   last_k <- 0L
 
   if (k_limit > 0L) {
@@ -1901,16 +1923,20 @@ print.tidyact_aggregate_distribution <- function(x, ...) {
           denominator
       }
 
+      if (scaled) {
+        negligible <- 1e-12 * max(g[k - j + 1L])
+      }
+
       if (
         value < 0 &&
-          value >= -1e-12
+          value >= -negligible
       ) {
         value <- 0
       }
 
       if (
         !is.finite(value) ||
-          value < -1e-12
+          value < -negligible
       ) {
         stop(
           "Panjer recursion produced an invalid aggregate probability.",
@@ -1918,9 +1944,18 @@ print.tidyact_aggregate_distribution <- function(x, ...) {
         )
       }
 
+      if (scaled && value > 1e200) {
+        g[seq_len(k)] <- g[seq_len(k)] * 1e-200
+        value <- value * 1e-200
+        log_scale <- log_scale + 200 * log(10)
+      }
+
       g[k + 1L] <- value
-      cumulative <- cumulative +
+      cumulative <- cumulative + if (scaled) {
+        exp(log(value) + log_scale)
+      } else {
         value
+      }
 
       last_k <- k
 
@@ -1954,6 +1989,10 @@ print.tidyact_aggregate_distribution <- function(x, ...) {
     )
   ]
 
+  if (scaled) {
+    g <- exp(log(g) + log_scale)
+  }
+
   losses <- (
     seq_along(g) -
       1L
@@ -1970,6 +2009,14 @@ print.tidyact_aggregate_distribution <- function(x, ...) {
     last_k >=
       finite_upper &&
     is.null(max_loss)
+
+  if (exact && tail > 1e-8) {
+    stop(
+      "Panjer recursion lost probability on a finite support. Use ",
+      "`method = \"convolution\"` or `method = \"fft\"`.",
+      call. = FALSE
+    )
+  }
 
   .aggregate_distribution_result(
     x = x,
