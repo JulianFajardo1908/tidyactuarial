@@ -8,8 +8,8 @@ No exported function was removed.
 
 ## Local check (Ubuntu 24.04, R 4.3.3, restricted network)
 
-- testthat: 8628 expectations passed; no failures, warnings or skips.
-- `R CMD check --as-cran` on the built tarball (3,518,150 bytes), with
+- testthat: 8622 expectations passed; no failures, warnings or skips.
+- `R CMD check --as-cran` on the built tarball (3,533,883 bytes), with
   `_R_CHECK_CRAN_INCOMING_REMOTE_=false`: 0 errors, 0 warnings, 2 NOTEs
   (installed size 5.2 MB, of which data 2.6 MB; "unable to verify current
   time", from the blocked network).

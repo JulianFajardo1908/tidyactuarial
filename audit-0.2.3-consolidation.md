@@ -17,7 +17,7 @@ Informe de la rama `audit/0.2.3-consolidation`. Está excluido del paquete por
 
 | Comprobación | 0.2.2 | Esta rama |
 |---|---|---|
-| Pruebas (expectativas aprobadas) | 7925 | 8628 |
+| Pruebas (expectativas aprobadas) | 7925 | 8622 |
 | Fallos | 0 | 0 |
 | `R CMD check --as-cran`: errores | 0 | 0 |
 | Advertencias | 1 (locale del equipo) | 0 |
