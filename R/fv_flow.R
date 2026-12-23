@@ -131,7 +131,7 @@ fv_flow <- function(
     tol = 1e-10
 ) {
   routed <- .financial_call()
-  if (!is.null(routed)) return(do.call(fv_flow, .equivalent_force_args(routed)))
+  if (!is.null(routed)) return(do.call(fv_flow, .equivalent_force_args(routed, accumulate = TRUE)))
 
   day_count <- match.arg(day_count)
 

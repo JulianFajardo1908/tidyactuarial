@@ -56,10 +56,12 @@ call keeps working without a contract.
 logarithm of its annual accumulation. For \eqn{s \le t},
 \deqn{\log A(s,t)=\sum_j \delta_j\,\mathrm{length}\left([s,t]\cap[b_{j-1},b_j]\right).}
 A payment on a limit \eqn{b_j} is discounted with the intervals before it.
-If a valuation needs a time outside \code{breaks}, it stops.
+If a valuation needs a time outside \code{breaks}, it stops. A present value needs
+the rates from time 0; an accumulated value only those from its first payment.
 
 \strong{Where the contract can be used.} Send it through the pipe, or supply it
-as the rate argument (\code{i}, or \code{y} in bond functions):
+as the rate argument (\code{i}, or \code{y} in bond functions). It is not recognized
+under the name of any other argument:
 \itemize{
 \item cash flows: \code{\link[=present_value]{present_value()}}, \code{\link[=future_value]{future_value()}}, \code{\link[=pv_flow]{pv_flow()}}, \code{\link[=fv_flow]{fv_flow()}},
 \code{\link[=accumulation_factor]{accumulation_factor()}}, \code{\link[=discount_factor]{discount_factor()}}, \code{\link[=plot_cash_flow]{plot_cash_flow()}};

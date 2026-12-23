@@ -32,10 +32,12 @@
 #' logarithm of its annual accumulation. For \eqn{s \le t},
 #' \deqn{\log A(s,t)=\sum_j \delta_j\,\mathrm{length}\left([s,t]\cap[b_{j-1},b_j]\right).}
 #' A payment on a limit \eqn{b_j} is discounted with the intervals before it.
-#' If a valuation needs a time outside `breaks`, it stops.
+#' If a valuation needs a time outside `breaks`, it stops. A present value needs
+#' the rates from time 0; an accumulated value only those from its first payment.
 #'
 #' **Where the contract can be used.** Send it through the pipe, or supply it
-#' as the rate argument (`i`, or `y` in bond functions):
+#' as the rate argument (`i`, or `y` in bond functions). It is not recognized
+#' under the name of any other argument:
 #'
 #' * cash flows: [present_value()], [future_value()], [pv_flow()], [fv_flow()],
 #'   [accumulation_factor()], [discount_factor()], [plot_cash_flow()];
@@ -187,22 +189,36 @@ print.tidyact_financial_contract <- function(x, ...) {
   ifelse(is.na(total) | t != s, total / (t - s), contract$growth[1L])
 }
 
-# Called on the first line of a financial function. Without a contract among
-# the supplied arguments it returns NULL and the classic code runs. Otherwise it
-# returns the arguments of the equivalent call (explicit value, then contract,
-# then default). `law` is the contract when its rates change by interval.
+# Called on the first line of a financial function. Without a contract it
+# returns NULL and the classic code runs. Otherwise it returns the arguments of
+# the equivalent call (explicit value, then contract, then default). `law` is
+# the contract when its rates change by interval.
+#
+# A contract is accepted in two places: the first argument without a name, which
+# is where the pipe puts it, and the rate. Only those two are evaluated here, so
+# the other arguments of a classic call keep their lazy evaluation.
 .financial_call <- function(rate = "i", rate_type = "i_type", rate_m = "m",
                             other_rate = NULL) {
   fun <- sys.function(-1L)
   frame <- parent.frame()
-  call <- match.call(fun, sys.call(-1L), envir = parent.frame(2L))
-  supplied <- names(call)[-1L]
-  absent <- vapply(supplied, function(name) {
-    eval(call("missing", as.name(name)), frame)
+  written_call <- sys.call(-1L)
+  caller <- parent.frame(2L)
+  supplied_value <- function(name) {
+    if (is.null(name) || eval(call("missing", as.name(name)), frame)) return(NULL)
+    get(name, envir = frame, inherits = FALSE)
+  }
+  holders <- unique(c(.first_unnamed_formal(fun, written_call, caller), rate))
+  is_contract <- vapply(holders, function(name) {
+    inherits(supplied_value(name), "tidyact_financial_contract")
   }, logical(1))
-  args <- mget(supplied[!absent], envir = frame)
-  is_contract <- vapply(args, inherits, logical(1), "tidyact_financial_contract")
   if (!any(is_contract)) return(NULL)
+
+  supplied <- names(match.call(fun, written_call, envir = caller))[-1L]
+  args <- lapply(stats::setNames(nm = supplied), supplied_value)
+  args <- args[!vapply(supplied, function(name) {
+    eval(call("missing", as.name(name)), frame)
+  }, logical(1))]
+  is_contract <- vapply(args, inherits, logical(1), "tidyact_financial_contract")
   if (sum(is_contract) > 1L) {
     stop("Supply only one financial contract.", call. = FALSE)
   }
@@ -237,6 +253,26 @@ print.tidyact_financial_contract <- function(x, ...) {
   list(args = c(args, terms), law = if (by_interval) contract)
 }
 
+# Formal that receives the first argument written without a name, found with the
+# matching rules of R and without evaluating any argument.
+.first_unnamed_formal <- function(fun, call, caller) {
+  tags <- names(call)[-1L] %||% character(length(call) - 1L)
+  dots <- vapply(as.list(call)[-1L], identical, NA, quote(...))
+  if (any(dots)) {
+    # A wrapper forwards `...`: use the names written in the outer call.
+    outer <- as.list(eval(quote(substitute(list(...))), caller))[-1L]
+    outer <- names(outer) %||% character(length(outer))
+    at <- which(dots)
+    tags <- c(tags[seq_len(at - 1L)], outer, tags[-seq_len(at)])
+  }
+  first <- which(tags == "")[1L]
+  if (is.na(first)) return(NULL)
+  positions <- stats::setNames(as.list(seq_along(tags)), tags)
+  matched <- match.call(fun, as.call(c(list(quote(f)), positions)))
+  matched <- as.list(matched)[-1L]
+  names(matched)[vapply(matched, identical, NA, first)]
+}
+
 `%||%` <- function(x, y) if (is.null(x)) y else x
 
 .constant_law_only <- function(routed, alternative = "") {
@@ -249,7 +285,7 @@ print.tidyact_financial_contract <- function(x, ...) {
 
 # A law by intervals enters the existing cash-flow engines as the constant force
 # equivalent to each valued interval; the engines themselves do not change.
-.equivalent_force_args <- function(routed, from = NULL) {
+.equivalent_force_args <- function(routed, from = NULL, accumulate = FALSE) {
   args <- routed$args
   if (is.null(routed$law)) return(args)
   if (!is.null(args$date) && is.null(args$t)) {
@@ -261,6 +297,15 @@ print.tidyact_financial_contract <- function(x, ...) {
   if (!is.numeric(args$t)) stop("`t` must be a numeric vector.", call. = FALSE)
   s <- if (is.null(from)) 0 else args[[from]] %||% 0
   if (!is.numeric(s)) stop("`s` must be a numeric vector.", call. = FALSE)
+  if (accumulate && length(args$t) && all(is.finite(args$t)) && min(args$t) > 0) {
+    # Accumulation to the last flow does not depend on the rates before the
+    # first one: measure time from there.
+    s <- min(args$t)
+    args$i <- .law_mean_force(routed$law, s, args$t)
+    args$t <- args$t - s
+    args$i_type <- "force"
+    return(args)
+  }
   args$i <- .law_mean_force(routed$law, s, args$t)
   args$i_type <- "force"
   args
@@ -280,55 +325,65 @@ print.tidyact_financial_contract <- function(x, ...) {
   args$tidy <- if (is.null(args$tidy) || isTRUE(args$tidy) || isFALSE(args$tidy)) TRUE else args$tidy
   out <- do.call(fun, c(args, list(i = 0, i_type = "force")))
 
-  force <- rep(NA_real_, nrow(out))
-  log_pv <- force
-  log_fv <- force
-  pv <- force
-  fv <- force
-  value_name <- intersect(
-    c("annuity_factor", "accumulation_factor"), names(out)
-  )[1L]
+  value_name <- intersect(c("annuity_factor", "accumulation_factor"), names(out))[1L]
+  # An accumulated value needs no rate before the first payment. The value that
+  # was not requested is an extra column: computed only if the law allows it.
+  wanted <- if ("valuation" %in% names(out)) out$valuation[1L] else
+    if (value_name == "annuity_factor") "present" else "accumulated"
+  need_pv <- wanted == "present" || (tidy && law$breaks[1L] <= 1e-10 * max(1, law$breaks))
+  need_fv <- wanted != "present" || tidy
+  paid <- if ("payment" %in% names(out)) out$payment else rep(1, nrow(out))
+
+  empty <- rep(NA_real_, nrow(out))
+  force <- pv <- fv <- pv_paid <- fv_paid <- empty
   for (row in which(!is.na(out[[value_name]]))) {
     n <- out$n[row]
     h <- out$h[row]
     force[row] <- .law_growth(law, h, h + n) / n
-    if (out$timing[row] == "continuous") {
-      # Exact integral on every interval of constant force inside the term.
-      cuts <- unique(sort(c(h, h + n, law$breaks[law$breaks > h & law$breaks < h + n])))
-      from <- utils::head(cuts, -1L)
-      delta <- .law_growth(law, from, cuts[-1L]) / diff(cuts)
-      pieces <- exp(mapply(.annuity_log_integral, -delta, diff(cuts)))
-      discount <- -.law_growth(law, 0, from)
-      pv[row] <- .cash_flow_sum(pieces, discount)
-      fv[row] <- .cash_flow_sum(pieces, .law_growth(law, from, h + n))
-      next
-    }
-    k <- out$k[row]
-    index <- seq_len(round(n * k)) - 1
-    times <- h + (index + (out$timing[row] == "immediate")) / k
-    amount <- rep(1, length(index))
+    # Amount of each payment, its logarithm of growth and its time.
     log_growth <- 0
-    if ("g_effective" %in% names(out)) {
-      amount <- rep(out$P1[row], length(index))
-      log_growth <- .interest_basis(out$g_type[row], out$g_input[row],
-                                    out$g_m[row])$growth * index / k
-    } else if ("pattern" %in% names(out)) {
-      amount <- out$P1[row] + index * out$g[row]
+    if (out$timing[row] == "continuous") {
+      # Exact integral on every interval of constant force, kept as a logarithm.
+      cuts <- unique(sort(c(h, h + n, law$breaks[law$breaks > h & law$breaks < h + n])))
+      times <- utils::head(cuts, -1L)
+      inside <- findInterval((times + cuts[-1L]) / 2, law$breaks, all.inside = TRUE)
+      log_growth <- mapply(.annuity_log_integral, -law$growth[inside], diff(cuts))
+      amount <- rep(1, length(times))
+    } else {
+      k <- out$k[row]
+      index <- seq_len(round(n * k)) - 1
+      times <- h + (index + (out$timing[row] == "immediate")) / k
+      amount <- rep(1, length(index))
+      if ("g_effective" %in% names(out)) {
+        amount <- rep(out$P1[row], length(index))
+        log_growth <- .interest_basis(out$g_type[row], out$g_input[row],
+                                      out$g_m[row])$growth * index / k
+      } else if ("pattern" %in% names(out)) {
+        amount <- out$P1[row] + index * out$g[row]
+      }
     }
-    pv[row] <- .cash_flow_sum(amount, log_growth - .law_growth(law, 0, times))
-    fv[row] <- .cash_flow_sum(amount, log_growth + .law_growth(law, times, h + n))
+    if (need_pv) {
+      weight <- log_growth - .law_growth(law, 0, times)
+      pv[row] <- .cash_flow_sum(amount, weight)
+      pv_paid[row] <- .cash_flow_sum(amount * paid[row], weight)
+    }
+    if (need_fv) {
+      weight <- log_growth + .law_growth(law, times, h + n)
+      fv[row] <- .cash_flow_sum(amount, weight)
+      fv_paid[row] <- .cash_flow_sum(amount * paid[row], weight)
+    }
   }
 
   if ("valuation" %in% names(out)) {
     out$present_value_factor <- pv
     out$accumulated_value_factor <- fv
-    out$annuity_factor <- if (out$valuation[1L] == "present") pv else fv
-  } else if (value_name == "annuity_factor") {
+    out$annuity_factor <- if (wanted == "present") pv else fv
+  } else if (wanted == "present") {
     out$annuity_factor <- pv
-    out$present_value <- out$payment * pv
+    out$present_value <- pv_paid
   } else {
     out$accumulation_factor <- fv
-    out$future_value <- out$payment * fv
+    out$future_value <- fv_paid
   }
   if (!tidy) return(out[[value_name]])
 
