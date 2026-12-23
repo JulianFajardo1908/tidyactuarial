@@ -100,6 +100,8 @@
 #' The calculation does not extrapolate unobserved lives.
 #'
 #' @return A single numeric value representing the APV.
+#' A \code{\link{life_contract}} that stores an annuity is valued in money: the
+#' result is its \code{benefit} times the factor.
 #'
 #' @seealso \code{\link{annuity_x}} for single-life annuities,
 #'   \code{\link{t_px}} for survival probabilities.
@@ -150,7 +152,10 @@ annuity_multi <- function(
 ) {
   if (inherits(lt, "tidyact_life_contract")) {
     written <- mget(setdiff(names(match.call())[-1L], c("lt", "component")))
-    return(do.call(annuity_multi, .annuity_multi_terms(lt, written, component)))
+    contract <- .read_contract(lt)
+    spec <- .contract_component(contract, "annuity", component)
+    value <- do.call(annuity_multi, .annuity_multi_terms(contract, written, spec))
+    return(if (is.null(spec)) value else .annuity_money(value, spec$benefit))
   }
   annuity <- match.arg(annuity)
   if (missing(status)) {
@@ -214,8 +219,9 @@ annuity_multi <- function(
       .life_payment_basis(ends[[j]]$table, ages[j]))
     horizons <- vapply(mortality, function(z) z$omega, 0) - ages
     follow <- if (annuity == "cohort" && status == "joint") "joint" else "last"
-    horizon <- if (follow == "joint") min(horizons) else max(horizons)
-    if (is.null(n) && !.two_life_horizon_known(horizons, closed, follow))
+    horizon <- if (follow == "last") max(horizons) else
+      if (any(closed)) min(horizons[closed]) else min(horizons)
+    if (is.null(n) && !.two_life_horizon_known(horizons, closed, follow, grid = 1 / k))
       .stop_open_table("A whole-life annuity on this status")
   }
   survival_logs <- function(t) vapply(seq_along(mortality), function(j) {
@@ -297,13 +303,12 @@ annuity_multi <- function(
 }
 
 # Terms of a contract completed with the arguments written in the call.
-.annuity_multi_terms <- function(contract, written, component) {
-  spec <- .contract_component(contract, "annuity", component)
+.annuity_multi_terms <- function(contract, written, spec) {
   if (is.list(spec$benefit)) {
     stop("`annuity_multi()` does not value amounts by state of the lives; use `annuity_xy()`.",
          call. = FALSE)
   }
-  stored <- list(ages = contract$ages %||% c(contract$x, contract$y),
+  stored <- list(ages = contract$ages,
                  i = contract$i, i_type = contract$i_type, m = contract$m)
   if (contract$lives == "last_survivor" && !identical(written$annuity, "reversionary") &&
       is.null(written$cohort)) stored$status <- "last"

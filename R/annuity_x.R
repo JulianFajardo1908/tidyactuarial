@@ -58,6 +58,10 @@
 #' If \code{tidy = FALSE}, a numeric vector of actuarial present values,
 #' of length one for a single scenario.
 #'
+#' A \code{\link{life_contract}} that stores an annuity is valued in money: the
+#' result is its \code{benefit} times the factor, and the tibble adds
+#' the columns \code{benefit} and \code{unit_apv}.
+#'
 #' If \code{tidy = TRUE}, a tibble with one row per scenario, the main input values,
 #' equivalent interest rate, deferment factor, pure endowment factor, and APV.
 #'
@@ -218,7 +222,7 @@ annuity_x <- function(
   # -------------------------------------------------------------------------
 
   if (.as_life_contract(lt)) {
-    contract <- lt
+    contract <- .read_contract(lt)
 
     if (!identical(contract$lives, "single")) {
       stop(
@@ -253,6 +257,8 @@ annuity_x <- function(
       if (timing_missing) timing <- spec$timing
       if (woolhouse_missing) woolhouse <- spec$woolhouse
       if (missing(frac)) frac <- spec$frac
+      value <- annuity_x(lt, x, i, i_type, m, n, h, k, timing, woolhouse, frac, tidy)
+      return(.annuity_money(value, spec$benefit))
     }
   }
 

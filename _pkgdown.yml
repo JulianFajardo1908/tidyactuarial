@@ -83,6 +83,7 @@ reference:
   - e_x
   - commutation_table
   - mortality_horizon
+  - contract_transition
 - title: Single-Life Contingencies
   desc: |
     Life annuities, life insurance, premiums, reserves, and contract workflows for a single life.

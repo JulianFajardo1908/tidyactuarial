@@ -112,6 +112,10 @@
 #' @return
 #' If \code{tidy = FALSE}, a numeric scalar.
 #'
+#' A \code{\link{life_contract}} that stores an annuity is valued in money: the
+#' result is its \code{benefit} times the factor, and the tibble adds
+#' the columns \code{benefit} and \code{unit_apv}.
+#'
 #' If \code{tidy = TRUE}, a one-row tibble with input values, standardized
 #' interest rate, term used, and APV.
 #'
@@ -317,42 +321,38 @@ annuity_xy <- function(
     stop("`tidy` must be a logical scalar.", call. = FALSE)
   }
 
-  `%||%` <- function(a, b) {
-    if (!is.null(a)) a else b
-  }
-
   # -------------------------------------------------------------------------
   # Pipe support: allow a tidyact_life_contract as first argument
   # -------------------------------------------------------------------------
 
   if (!missing(lt) && inherits(lt, "tidyact_life_contract")) {
-    contract <- lt
+    contract <- .read_contract(lt)
 
     if (!contract$lives %in% c("joint", "last_survivor")) {
       stop("`annuity_xy()` requires a two-life `life_contract()` object.", call. = FALSE)
     }
 
-    lt <- contract$lt %||% contract$mortality_table
+    lt <- contract$lt
 
     if (is.null(x)) {
-      x <- contract$x %||% contract$age_x
+      x <- contract$x
     }
 
     if (is.null(y)) {
-      y <- contract$y %||% contract$age_y
+      y <- contract$y
     }
 
     if (is.null(i)) {
-      i <- contract$i %||% contract$rate
+      i <- contract$i
     }
 
     if (i_type_missing || is.null(i_type)) {
-      i_type <- contract$i_type %||% contract$rate_type %||% "effective"
+      i_type <- contract$i_type
       i_type_missing <- FALSE
     }
 
     if (m_missing || is.null(m)) {
-      m <- contract$m %||% 1L
+      m <- contract$m
       m_missing <- FALSE
     }
 
@@ -363,7 +363,8 @@ annuity_xy <- function(
 
     spec <- .contract_component(contract, "annuity", component)
     if (!is.null(spec)) {
-      # One amount scales the unit factor; amounts by state are its weights.
+      # Amounts by state are weights of the engine; one amount scales the factor.
+      amount <- if (missing(benefit) && !is.list(spec$benefit)) spec$benefit
       if (missing(benefit) && is.list(spec$benefit)) benefit <- spec$benefit
       if (n_missing) n <- spec$n
       if (h_missing) h <- spec$h
@@ -371,6 +372,12 @@ annuity_xy <- function(
       if (timing_missing) timing <- spec$timing
       if (woolhouse_missing) woolhouse <- spec$woolhouse
       if (missing(frac) && !is.null(spec$frac)) frac <- spec$frac
+      if (!is.null(amount)) {
+        args <- list(lt = lt, x = x, y = y, i = i, i_type = i_type, m = m, status = status,
+                     n = n, h = h, k = k, timing = timing, woolhouse = woolhouse, tidy = tidy)
+        if (!missing(frac)) args$frac <- frac
+        return(.annuity_money(do.call(annuity_xy, args), amount))
+      }
     }
   }
 
@@ -684,6 +691,12 @@ annuity_xy <- function(
     horizon <- max(h_both, h_x_only, h_y_only)
   }
 
+  if (strict) {
+    # A joint status is followed until the first certain extinction.
+    ends <- c(horizon_x, horizon_y)[c(lt_x$lx[nrow(lt_x)] == 0, lt_y$lx[nrow(lt_y)] == 0)]
+    if (length(ends)) horizon <- max(horizon, min(ends))
+  }
+
   available_term <- max(0, horizon - h)
 
   if (strict && is.infinite(n)) {
@@ -691,7 +704,7 @@ annuity_xy <- function(
     joint_only <- if (is.null(benefit)) status == "joint" else
       benefit$x_only == 0 && benefit$y_only == 0
     if (!.two_life_horizon_known(c(horizon_x, horizon_y), closed,
-                                 if (joint_only) "joint" else "last")) {
+                                 if (joint_only) "joint" else "last", grid = 1 / k)) {
       .stop_open_table("A whole-life annuity on this status")
     }
   }

@@ -32,7 +32,10 @@ a two-life contract.}
 \item{y}{Numeric scalar. Age of the second life in a two-life contract.
 Required when \code{lives} is \code{"joint"} or \code{"last_survivor"}.}
 
-\item{i}{Numeric scalar. Annual interest-rate input.}
+\item{i}{Numeric scalar. Annual interest-rate input. It may also be a
+\code{\link[=financial_contract]{financial_contract()}} with one constant rate and nothing else: its \code{i},
+\code{i_type} and \code{m} are copied. A law with \code{breaks} or with declared terms is
+refused, because in a life contract the terms belong to each benefit.}
 
 \item{i_type}{Character string indicating the interest-rate type. Allowed
 values are \code{"effective"}, \code{"nominal_interest"}, \code{"nominal_discount"},
@@ -123,6 +126,7 @@ Other life-contingencies:
 \code{\link[=annuity_x]{annuity_x()}},
 \code{\link[=annuity_xy]{annuity_xy()}},
 \code{\link[=contract_cash_flows]{contract_cash_flows()}},
+\code{\link{contract_transition}},
 \code{\link[=insurance_variable_k]{insurance_variable_k()}},
 \code{\link[=insurance_x]{insurance_x()}},
 \code{\link[=insurance_xy]{insurance_xy()}},

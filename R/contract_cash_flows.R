@@ -30,18 +30,33 @@
 #' * `known`: whether the life tables determine the probability;
 #' * `unit`: `"currency"`, or `"premium factor"` for unresolved premiums.
 #'
-#' The tibble carries the attributes `apv_total` (`NA` if a monetary row is
-#' unknown), `apv_known` (sum of the known monetary rows), `is_complete`,
-#' `n_missing`, `components` (value of each component), `premium` (annual
-#' premium used) and `perspective`.
+#' The tibble carries attributes that keep four results apart:
+#'
+#' * `apv_benefits`: value of the listed benefits, `NA` if a probability is
+#'   unknown;
+#' * `premium_factor`: value of one unit of annual premium, a factor and not an
+#'   amount;
+#' * `apv_premiums`: value of the premiums once they have an amount, `NA`
+#'   before; `premium_status` is `"none"`, `"factor"` (no amount yet), `"net"`
+#'   or `"given"`, and `premium` is the annual amount used;
+#' * `apv_total`: signed sum of benefits and premiums. It is `NA` while the
+#'   premiums are factors or a probability is unknown.
+#'
+#' `is_complete` is `TRUE` only for the net valuation of the whole contract:
+#' every probability known, every premium with an amount and no component left
+#' out (`omitted` names those excluded with `component`). `components` has the
+#' value of each component, `apv_known` the sum of the known monetary rows,
+#' `n_missing` the number of unknown ones, and `perspective` the sign used.
 #'
 #' @details
 #' For a contract with interest force \eqn{\delta}, each row contributes
 #' \deqn{C_j\,P(E_j)\,e^{-\delta t_j}.}
-#' The sum of a component equals [insurance_x()], [insurance_xy()], `benefit`
-#' times [annuity_x()] or [annuity_xy()], or [insurance_variable_k()], under the
-#' same mortality. With `premium = "net"` and one insurance, the premium equals
-#' [premium_x()] or [premium_xy()].
+#' The sum of a component equals [insurance_x()], [insurance_xy()],
+#' [annuity_x()], [annuity_xy()] or [insurance_variable_k()] for that component,
+#' under the same mortality. With `premium = "net"` and one insurance, the
+#' premium equals [premium_x()] or [premium_xy()]; with several benefits it
+#' balances all of them, and those functions require `component`. A net premium
+#' must be finite and nonnegative.
 #'
 #' Payments are exact: a Woolhouse approximation requested for an annuity or
 #' for the premiums is not applied here, and a message says so.
@@ -54,7 +69,8 @@
 #' `qx = 1` or `px = 0`. If it is open, probabilities past its last age are
 #' unknown: those rows have `known = FALSE`, the total is `NA`, and a warning
 #' reports it. A whole-life benefit on an open table ends with one unknown row
-#' that stands for everything that follows. The classic functions assume by
+#' that stands for everything that follows. A certain extinction in one table
+#' settles the joint status even if the other table ends the year before. The classic functions assume by
 #' default that nobody survives the year after the last age; see
 #' [mortality_horizon].
 #'
@@ -73,6 +89,8 @@
 #' flows <- contract_cash_flows(policy, premium = "net")
 #' flows
 #' attr(flows, "components")
+#' attr(flows, "apv_benefits")
+#' attr(flows, "is_complete")
 #'
 #' # The same value from its definition and from the classic function
 #' 10000 * (0.2 / 1.04 + 0.2 / 1.04^2 + 0.3 / 1.04^3)
@@ -91,6 +109,7 @@ contract_cash_flows <- function(
   if (!inherits(contract, "tidyact_life_contract")) {
     stop("`contract` must be a `tidyact_life_contract` object.", call. = FALSE)
   }
+  contract <- .read_contract(contract)
   perspective <- match.arg(perspective)
   net <- identical(premium, "net")
   if (!is.null(premium) && !net &&
@@ -143,19 +162,30 @@ contract_cash_flows <- function(
   weight <- out$log_probability - growth * out$t
   weight[out$log_probability == -Inf] <- -Inf
 
+  # Value of one unit of annual premium, before any amount is applied.
+  premium_factor <- .cash_flow_sum(out$cf[is_premium], weight[is_premium])
   premium_used <- NULL
   if (!is.null(premium)) {
     if (net) {
-      factor <- .cash_flow_sum(out$cf[is_premium], weight[is_premium])
+      factor <- premium_factor
       benefits <- .cash_flow_sum(out$cf[!is_premium], weight[!is_premium])
       if (is.na(factor) || is.na(benefits)) {
         stop("The net premium needs every payment probability, but the life table is open. ",
              "Close the table or use finite terms. See `?mortality_horizon`.", call. = FALSE)
       }
-      if (factor <= 0) {
-        stop("The premium schedule has no payment with positive probability.", call. = FALSE)
+      if (!is.finite(factor) || factor <= 0) {
+        stop("The premium schedule has no payment of positive finite value: its factor is ",
+             format(factor), ".", call. = FALSE)
       }
       premium <- benefits / factor
+      if (!is.finite(premium)) {
+        stop("The net premium is not finite: the benefits are worth ", format(benefits),
+             " and the premium factor is ", format(factor), ".", call. = FALSE)
+      }
+      if (premium < 0) {
+        stop("The benefits have negative value (", format(benefits), "), so no premium ",
+             "balances them. Check the signs of the amounts by state.", call. = FALSE)
+      }
     }
     premium_used <- premium
     out$cf[is_premium] <- out$cf[is_premium] * premium
@@ -198,15 +228,23 @@ contract_cash_flows <- function(
                        USE.NAMES = FALSE)
   )
   missing_rows <- sum(!known)
-  attr(out, "apv_total") <- total(resolved)
+  unpriced <- any(!resolved)
+  omitted <- setdiff(names(parts), ids)
+  attr(out, "apv_benefits") <- if (any(!is_premium)) total(!is_premium) else NA_real_
+  attr(out, "apv_premiums") <- if (any(is_premium) && !unpriced) total(is_premium) else NA_real_
+  attr(out, "premium_factor") <- if (any(is_premium)) premium_factor else NA_real_
+  attr(out, "premium_status") <- if (!any(is_premium)) "none" else
+    if (unpriced) "factor" else if (net) "net" else "given"
+  attr(out, "apv_total") <- if (unpriced) NA_real_ else total(resolved)
   attr(out, "apv_known") <- sum(pv[resolved & known])
-  attr(out, "is_complete") <- missing_rows == 0L
+  attr(out, "is_complete") <- missing_rows == 0L && !unpriced && !length(omitted)
+  attr(out, "omitted") <- omitted
   attr(out, "n_missing") <- missing_rows
   attr(out, "premium") <- premium_used
   attr(out, "perspective") <- perspective
   if (missing_rows) {
     warning(missing_rows, " of ", nrow(out), " payments have an unknown probability ",
-            "because the life table is open: `apv_total` is NA. See `?mortality_horizon`.",
+            "because the life table is open, so their totals are NA. See `?mortality_horizon`.",
             call. = FALSE)
   }
   out
@@ -257,19 +295,24 @@ contract_cash_flows <- function(
     occupation[[frac]]$states(t, strict = TRUE)
   }
   annual <- .two_life_insurance_basis(ends[[1L]]$table, ends[[2L]]$table,
-                                      ages[1L], ages[2L], status)
-  follow <- function(status) list(
-    years = if (status == "joint") min(years) else
-      if (all(closed)) max(years) else min(years[!closed]),
-    closed = .two_life_horizon_known(years, closed, status)
-  )
+                                      ages[1L], ages[2L], status, settled = TRUE)
+  # A state ends for certain with the first extinction of a life it needs alive.
+  extinct <- ifelse(closed, years, Inf)
+  extinct <- c(both = min(extinct), x_only = extinct[1L], y_only = extinct[2L])
+  follow <- function(states) {
+    end <- max(extinct[states])
+    if (is.finite(end)) list(years = end, closed = TRUE) else
+      list(years = min(years[!closed]), closed = FALSE)
+  }
+  whole <- follow(if (status == "joint") "both" else names(extinct))
   list(
     default_frac = .table_frac(tables),
-    years = follow(status)$years,
-    closed = follow(status)$closed,
+    years = whole$years,
+    closed = whole$closed,
     # Amounts by state may outlive the status of the contract.
     by_state = function(benefit) {
-      follow(if (benefit$x_only == 0 && benefit$y_only == 0) "joint" else "last")
+      paid <- names(extinct)[unlist(benefit[names(extinct)]) != 0]
+      if (length(paid)) follow(paid) else whole
     },
     survival = function(t, frac) {
       logs <- state(t, frac)
@@ -280,7 +323,8 @@ contract_cash_flows <- function(
     },
     state = state,
     ending = function(start, end, frac) {
-      if (!.two_life_horizon_known(years, closed, status, end)) return(NA_real_)
+      if (status == "joint" && start >= extinct[["both"]]) return(-Inf)
+      if (!.two_life_horizon_known(years, closed, status, end, grid = 1)) return(NA_real_)
       annual$death(start)
     }
   )

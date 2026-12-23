@@ -263,10 +263,6 @@ insurance_x <- function(
     stop("`tidy` must be a logical scalar.", call. = FALSE)
   }
 
-  `%||%` <- function(a, b) {
-    if (!is.null(a)) a else b
-  }
-
   # -------------------------------------------------------------------------
   # Pipe support: allow a tidyact_life_contract as first argument
   # -------------------------------------------------------------------------
@@ -274,7 +270,7 @@ insurance_x <- function(
   if (!missing(lt) &&
       exists(".as_life_contract", mode = "function") &&
       .as_life_contract(lt)) {
-    contract <- lt
+    contract <- .read_contract(lt)
 
     if (!identical(contract$lives, "single")) {
       stop(
@@ -283,25 +279,25 @@ insurance_x <- function(
       )
     }
 
-    lt <- contract$mortality_table
+    lt <- contract$lt
 
     if (missing(x) || is.null(x)) {
-      x <- contract$age %||% contract$x
+      x <- contract$x
     }
 
     if (missing(i) || is.null(i)) {
-      i <- contract$rate %||% contract$i
+      i <- contract$i
     }
 
     if ((missing(i_type) || is.null(i_type)) && is.null(dots$rate_type)) {
-      i_type <- contract$rate_type %||% contract$i_type %||% i_type
+      i_type <- contract$i_type
     }
 
     if (missing(m) || is.null(m)) {
-      m <- contract$m %||% m
+      m <- contract$m
     }
 
-    spec <- .contract_component(contract, "insurance", component)
+    spec <- .contract_component(contract, "insurance", component, ignored_before = TRUE)
     if (!is.null(spec)) {
       if (spec$type == "variable_k" && type_missing) {
         stop("The contract has variable benefits; value them with `insurance_variable_k()`, ",

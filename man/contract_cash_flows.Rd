@@ -43,10 +43,24 @@ on survival;
 \item \code{unit}: \code{"currency"}, or \code{"premium factor"} for unresolved premiums.
 }
 
-The tibble carries the attributes \code{apv_total} (\code{NA} if a monetary row is
-unknown), \code{apv_known} (sum of the known monetary rows), \code{is_complete},
-\code{n_missing}, \code{components} (value of each component), \code{premium} (annual
-premium used) and \code{perspective}.
+The tibble carries attributes that keep four results apart:
+\itemize{
+\item \code{apv_benefits}: value of the listed benefits, \code{NA} if a probability is
+unknown;
+\item \code{premium_factor}: value of one unit of annual premium, a factor and not an
+amount;
+\item \code{apv_premiums}: value of the premiums once they have an amount, \code{NA}
+before; \code{premium_status} is \code{"none"}, \code{"factor"} (no amount yet), \code{"net"}
+or \code{"given"}, and \code{premium} is the annual amount used;
+\item \code{apv_total}: signed sum of benefits and premiums. It is \code{NA} while the
+premiums are factors or a probability is unknown.
+}
+
+\code{is_complete} is \code{TRUE} only for the net valuation of the whole contract:
+every probability known, every premium with an amount and no component left
+out (\code{omitted} names those excluded with \code{component}). \code{components} has the
+value of each component, \code{apv_known} the sum of the known monetary rows,
+\code{n_missing} the number of unknown ones, and \code{perspective} the sign used.
 }
 \description{
 Lists the insurance benefits, annuity payments, survival benefits and
@@ -56,10 +70,12 @@ contribution to the actuarial present value of each one.
 \details{
 For a contract with interest force \eqn{\delta}, each row contributes
 \deqn{C_j\,P(E_j)\,e^{-\delta t_j}.}
-The sum of a component equals \code{\link[=insurance_x]{insurance_x()}}, \code{\link[=insurance_xy]{insurance_xy()}}, \code{benefit}
-times \code{\link[=annuity_x]{annuity_x()}} or \code{\link[=annuity_xy]{annuity_xy()}}, or \code{\link[=insurance_variable_k]{insurance_variable_k()}}, under the
-same mortality. With \code{premium = "net"} and one insurance, the premium equals
-\code{\link[=premium_x]{premium_x()}} or \code{\link[=premium_xy]{premium_xy()}}.
+The sum of a component equals \code{\link[=insurance_x]{insurance_x()}}, \code{\link[=insurance_xy]{insurance_xy()}},
+\code{\link[=annuity_x]{annuity_x()}}, \code{\link[=annuity_xy]{annuity_xy()}} or \code{\link[=insurance_variable_k]{insurance_variable_k()}} for that component,
+under the same mortality. With \code{premium = "net"} and one insurance, the
+premium equals \code{\link[=premium_x]{premium_x()}} or \code{\link[=premium_xy]{premium_xy()}}; with several benefits it
+balances all of them, and those functions require \code{component}. A net premium
+must be finite and nonnegative.
 
 Payments are exact: a Woolhouse approximation requested for an annuity or
 for the premiums is not applied here, and a message says so.
@@ -72,7 +88,8 @@ are exclusive events, never a single one.
 \code{qx = 1} or \code{px = 0}. If it is open, probabilities past its last age are
 unknown: those rows have \code{known = FALSE}, the total is \code{NA}, and a warning
 reports it. A whole-life benefit on an open table ends with one unknown row
-that stands for everything that follows. The classic functions assume by
+that stands for everything that follows. A certain extinction in one table
+settles the joint status even if the other table ends the year before. The classic functions assume by
 default that nobody survives the year after the last age; see
 \link{mortality_horizon}.
 
@@ -88,6 +105,8 @@ policy <- life_contract(lt, x = 60, i = 0.04) |>
 flows <- contract_cash_flows(policy, premium = "net")
 flows
 attr(flows, "components")
+attr(flows, "apv_benefits")
+attr(flows, "is_complete")
 
 # The same value from its definition and from the classic function
 10000 * (0.2 / 1.04 + 0.2 / 1.04^2 + 0.3 / 1.04^3)
@@ -106,6 +125,7 @@ Other life-contingencies:
 \code{\link[=annuity_multi]{annuity_multi()}},
 \code{\link[=annuity_x]{annuity_x()}},
 \code{\link[=annuity_xy]{annuity_xy()}},
+\code{\link{contract_transition}},
 \code{\link[=insurance_variable_k]{insurance_variable_k()}},
 \code{\link[=insurance_x]{insurance_x()}},
 \code{\link[=insurance_xy]{insurance_xy()}},

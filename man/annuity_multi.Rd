@@ -83,6 +83,8 @@ several.}
 }
 \value{
 A single numeric value representing the APV.
+A \code{\link{life_contract}} that stores an annuity is valued in money: the
+result is its \code{benefit} times the factor.
 }
 \description{
 Computes the APV of a discrete annuity contingent on multiple independent
@@ -185,6 +187,7 @@ Other life-contingencies:
 \code{\link[=annuity_x]{annuity_x()}},
 \code{\link[=annuity_xy]{annuity_xy()}},
 \code{\link[=contract_cash_flows]{contract_cash_flows()}},
+\code{\link{contract_transition}},
 \code{\link[=insurance_variable_k]{insurance_variable_k()}},
 \code{\link[=insurance_x]{insurance_x()}},
 \code{\link[=insurance_xy]{insurance_xy()}},

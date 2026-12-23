@@ -377,7 +377,7 @@ premium_x <- function(
   if (!lt_missing &&
       exists(".as_life_contract", mode = "function") &&
       .as_life_contract(lt)) {
-    contract <- lt
+    contract <- .read_contract(lt)
 
     if (!identical(contract$lives, "single")) {
       stop(
@@ -387,7 +387,8 @@ premium_x <- function(
     }
 
     lt <- contract$lt
-    insurance_spec <- .contract_component(contract, "insurance", component)
+    insurance_spec <- .contract_component(contract, "insurance", component,
+                                          pays_all = TRUE)
     premium_spec <- contract$premium_schedule
 
     if (x_missing || is.null(x)) {
@@ -772,6 +773,10 @@ premium_x <- function(
   }
 
   premium_annualized <- apv_benefits / apv_premium_annuity
+  if (!is.finite(premium_annualized)) {
+    stop("The net premium is not finite: check the benefit amount and the interest rate.",
+         call. = FALSE)
+  }
   premium_per_payment <- premium_annualized / k
 
   equivalence_residual <- premium_annualized *

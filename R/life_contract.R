@@ -22,7 +22,10 @@
 #'   a two-life contract.
 #' @param y Numeric scalar. Age of the second life in a two-life contract.
 #'   Required when `lives` is `"joint"` or `"last_survivor"`.
-#' @param i Numeric scalar. Annual interest-rate input.
+#' @param i Numeric scalar. Annual interest-rate input. It may also be a
+#'   [financial_contract()] with one constant rate and nothing else: its `i`,
+#'   `i_type` and `m` are copied. A law with `breaks` or with declared terms is
+#'   refused, because in a life contract the terms belong to each benefit.
 #' @param i_type Character string indicating the interest-rate type. Allowed
 #'   values are `"effective"`, `"nominal_interest"`, `"nominal_discount"`,
 #'   and `"force"`.
@@ -189,6 +192,26 @@ life_contract <- function(
     stop("`i` must be provided.", call. = FALSE)
   }
 
+  if (inherits(i, "tidyact_financial_contract")) {
+    if (!missing(i_type) || !missing(m)) {
+      stop("`i_type` and `m` come from the financial contract; do not write them again.",
+           call. = FALSE)
+    }
+    if (!is.null(i$breaks)) {
+      stop("`life_contract()` needs one constant rate without `breaks`; the financial ",
+           "contract has rates by interval.", call. = FALSE)
+    }
+    if (length(i$terms)) {
+      stop("The financial contract declares ", paste0("`", names(i$terms), "`", collapse = ", "),
+           ". In a life contract those terms belong to each benefit: write them in ",
+           "`add_insurance()`, `add_annuity()` or `add_premium_schedule()`, and use a ",
+           "financial contract with the rate only.", call. = FALSE)
+    }
+    i_type <- i$i_type
+    m <- i$m
+    i <- i$i
+  }
+
   if (!is.numeric(i) ||
       length(i) != 1L ||
       is.na(i) ||
@@ -306,6 +329,7 @@ life_contract <- function(
 
 #' @export
 print.tidyact_life_contract <- function(x, ...) {
+  x <- .read_contract(x)
   cat("<tidyact_life_contract>\n")
   cat("  lives:  ", x$lives, "\n", sep = "")
 
@@ -340,4 +364,31 @@ print.tidyact_life_contract <- function(x, ...) {
 
 .as_life_contract <- function(x) {
   inherits(x, "tidyact_life_contract")
+}
+
+# Single reading of the basis of a contract, used by every function that
+# receives one. Objects saved by earlier versions may hold only the previous
+# names (`mortality_table`, `age`, `rate`, ...). The current names win, so an
+# edited `contract$i` changes every valuation. `[[` avoids partial matching.
+.read_contract <- function(contract) {
+  first <- function(...) {
+    for (name in c(...)) if (!is.null(contract[[name]])) return(contract[[name]])
+    NULL
+  }
+  lives <- contract[["lives"]] %||% "single"
+  single <- identical(lives, "single")
+  basis <- list(
+    lt = first("lt", "mortality_table"),
+    lives = lives,
+    x = first("x", "age", "age_x"),
+    y = if (!single) first("y", "age_y"),
+    i = first("i", "rate"),
+    i_type = first("i_type", "rate_type") %||% "effective",
+    m = first("m") %||% 1L,
+    status = switch(lives, single = "single", joint = "joint", last_survivor = "last")
+  )
+  if (is.null(basis$status)) stop("Unsupported life-contract status.", call. = FALSE)
+  basis$ages <- if (single) c(x = basis$x) else c(x = basis$x, y = basis$y)
+  contract[names(basis)] <- basis
+  contract
 }

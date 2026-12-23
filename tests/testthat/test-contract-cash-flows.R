@@ -89,7 +89,10 @@ test_that("premiums are factors until resolved and the net premium balances", {
   premium <- unit$component_type == "premium_schedule"
   expect_equal(unit$unit[premium], rep("premium factor", 4))
   expect_equal(unit$cf[premium], rep(.5, 4))
-  expect_equal(attr(unit, "apv_total"), insurance_x(policy))
+  # A premium without an amount leaves the benefits valued, not the contract.
+  expect_equal(attr(unit, "apv_benefits"), insurance_x(policy))
+  expect_identical(attr(unit, "apv_total"), NA_real_)
+  expect_false(attr(unit, "is_complete"))
   expect_equal(attr(unit, "components")$apv,
                c(insurance_x(policy), annuity_x(lt, 60, .04, n = 2, k = 2, timing = "due")))
   net <- contract_cash_flows(policy, premium = "net")
@@ -126,7 +129,9 @@ test_that("open tables give unknown rows and never a total", {
   expect_equal(late$probability, c(.8, .6, .3, 0, 0, 0))
   # One extinct life settles the joint status even if the other table is open.
   mixed <- life_contract(list(lt, lt[1:4, ]), "joint", x = 60, y = 60, i = 0) |> add_insurance()
-  expect_warning(contract_cash_flows(mixed), "unknown")
+  expect_no_warning(flows <- contract_cash_flows(mixed))
+  expect_equal(flows$probability, c(1 - .8^2, .8^2 - .6^2, .6^2 - .3^2, .3^2))
+  expect_equal(attr(flows, "apv_total"), 1)
 })
 
 test_that("classic functions read the benefit of the contract", {
@@ -135,8 +140,8 @@ test_that("classic functions read the benefit of the contract", {
   expect_equal(insurance_x(policy, benefit = 1), insurance_x(lt, 60, .04, type = "term", n = 2))
   expect_equal(insurance_x(base), insurance_x(lt, 60, .04))
   pension <- base |> add_annuity(1200, n = 1.5, k = 2, timing = "due", frac = "CF")
-  expect_equal(annuity_x(pension), annuity_x(lt, 60, .04, n = 1.5, k = 2, timing = "due", frac = "CF"))
-  expect_equal(annuity_x(pension, n = 1), annuity_x(lt, 60, .04, n = 1, k = 2, timing = "due", frac = "CF"))
+  expect_equal(annuity_x(pension), 1200 * annuity_x(lt, 60, .04, n = 1.5, k = 2, timing = "due", frac = "CF"))
+  expect_equal(annuity_x(pension, n = 1), 1200 * annuity_x(lt, 60, .04, n = 1, k = 2, timing = "due", frac = "CF"))
   two <- life_contract(lt, "last_survivor", x = 60, y = 61, i = .04) |>
     add_insurance("term", 100, n = 2) |> add_annuity(n = 2, k = 1, timing = "due")
   expect_equal(insurance_xy(two), insurance_xy(lt, 60, 61, .04, status = "last", type = "term",

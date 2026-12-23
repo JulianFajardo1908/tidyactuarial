@@ -37,7 +37,13 @@
 #' * a result that would need unknown mortality is `NA` for probabilities and
 #'   expectancies, and an error for valuations;
 #' * known extinction settles a joint status even if the other life's table
-#'   has ended, and a last-survivor status requires both.
+#'   has ended, and a last-survivor status requires both. When payments are
+#'   annual, the other table must reach only the year before that extinction:
+#'   the joint status has survival zero from there on, whatever happens to the
+#'   second life.
+#'
+#' [contract_cash_flows()] always applies this rule and marks as unknown the
+#' payments that the tables do not determine.
 #'
 #' To close an open table on purpose use `lifetable(..., close = TRUE)`. To
 #' value only the observed ages supply a finite `n`. Results on tables with a
@@ -127,10 +133,12 @@ NULL
 }
 
 # Can occupation of a two-life status be followed up to time `t` (NA = for
-# life)? `horizon` and `closed` describe each marginal table.
-.two_life_horizon_known <- function(horizon, closed, status, t = NA_real_) {
+# life)? `horizon` and `closed` describe each marginal table. Occupation is
+# needed only at multiples of `grid` years (0 = at every instant): the last
+# multiple before a certain extinction is the last one that can be positive.
+.two_life_horizon_known <- function(horizon, closed, status, t = NA_real_, grid = 0) {
   if (is.na(t)) t <- Inf
   if (status == "last") return(all(closed | horizon >= t))
   ended <- if (any(closed)) min(horizon[closed]) else Inf
-  all(closed | horizon >= min(t, ended))
+  all(closed | horizon >= min(t, ended - grid))
 }

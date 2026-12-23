@@ -246,7 +246,7 @@ e_xy <- function(
     if (strict && !.two_life_horizon_known(
       c(omega_x - xj, omega_y - yj),
       c(lt_x$lx[which.max(lt_x$x)] == 0, lt_y$lx[which.max(lt_y$x)] == 0),
-      status, tj)) next
+      status, tj, grid = if (type == "curtate") 1 else 0)) next
     if (max_k <= 0) {
       ex[j] <- 0
       next

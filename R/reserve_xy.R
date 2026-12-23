@@ -228,14 +228,15 @@ reserve_xy <- function(
   if (!lt_missing &&
       exists(".as_life_contract", mode = "function") &&
       .as_life_contract(lt)) {
-    contract_input <- lt
+    contract_input <- .read_contract(lt)
 
     if (!contract_input$lives %in% c("joint", "last_survivor")) {
       stop("`reserve_xy()` requires a two-life contract.", call. = FALSE)
     }
 
     lt <- contract_input$lt
-    insurance_spec <- .contract_component(contract_input, "insurance", component)
+    insurance_spec <- .contract_component(contract_input, "insurance", component,
+                                          pays_all = TRUE)
     premium_spec <- contract_input$premium_schedule
 
     if (x_missing || is.null(x)) {

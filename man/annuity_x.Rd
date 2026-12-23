@@ -78,6 +78,10 @@ several.}
 If \code{tidy = FALSE}, a numeric vector of actuarial present values,
 of length one for a single scenario.
 
+A \code{\link{life_contract}} that stores an annuity is valued in money: the
+result is its \code{benefit} times the factor, and the tibble adds
+the columns \code{benefit} and \code{unit_apv}.
+
 If \code{tidy = TRUE}, a tibble with one row per scenario, the main input values,
 equivalent interest rate, deferment factor, pure endowment factor, and APV.
 }
@@ -235,6 +239,7 @@ Other life-contingencies:
 \code{\link[=annuity_multi]{annuity_multi()}},
 \code{\link[=annuity_xy]{annuity_xy()}},
 \code{\link[=contract_cash_flows]{contract_cash_flows()}},
+\code{\link{contract_transition}},
 \code{\link[=insurance_variable_k]{insurance_variable_k()}},
 \code{\link[=insurance_x]{insurance_x()}},
 \code{\link[=insurance_xy]{insurance_xy()}},

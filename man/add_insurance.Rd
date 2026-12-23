@@ -57,6 +57,12 @@ For two-life contracts, the insurance status is inferred from
 \code{contract$lives}: \code{"joint"} becomes joint-life status and
 \code{"last_survivor"} becomes last-survivor status.
 
+Functions that value one benefit take the only one of its kind, or the one
+named in \code{component}. \code{\link[=premium_x]{premium_x()}}, \code{\link[=premium_xy]{premium_xy()}}, \code{\link[=reserve_x]{reserve_x()}} and
+\code{\link[=reserve_xy]{reserve_xy()}} stop if the contract holds any other benefit and \code{component}
+does not say which insurance the premium pays for; the premium that pays for
+everything is \code{contract_cash_flows(contract, premium = "net")}.
+
 Components may be added in either order and unrelated contract fields are
 retained. Standard finite terms must round to at least one year. Large
 integer-valued terms, deferments and frequencies are stored as doubles when
@@ -71,6 +77,7 @@ Other life-contingencies:
 \code{\link[=annuity_x]{annuity_x()}},
 \code{\link[=annuity_xy]{annuity_xy()}},
 \code{\link[=contract_cash_flows]{contract_cash_flows()}},
+\code{\link{contract_transition}},
 \code{\link[=insurance_variable_k]{insurance_variable_k()}},
 \code{\link[=insurance_x]{insurance_x()}},
 \code{\link[=insurance_xy]{insurance_xy()}},

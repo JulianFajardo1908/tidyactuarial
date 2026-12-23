@@ -14,6 +14,7 @@ With \code{k} payments a year:\tabular{lll}{
    \code{\link[=a_angle]{a_angle()}}, \code{\link[=s_angle]{s_angle()}} \tab 1 \tab value per unit of each payment \cr
    \code{\link[=annuity_arith]{annuity_arith()}}, \code{\link[=annuity_geom]{annuity_geom()}} \tab first payment \code{P1}, then the pattern \tab monetary value \cr
    \code{\link[=annuity_x]{annuity_x()}}, \code{\link[=annuity_xy]{annuity_xy()}}, \code{\link[=annuity_multi]{annuity_multi()}} \tab \code{1 / k} \tab value per unit of annual rate \cr
+   the same functions on a \code{\link[=life_contract]{life_contract()}} with an annuity \tab \code{benefit / k} \tab monetary value \cr
    \code{\link[=premium_x]{premium_x()}}, \code{\link[=premium_xy]{premium_xy()}} \tab \code{P / k} \tab annualized premium \code{P} \cr
    \code{\link[=premium_gross]{premium_gross()}} \tab \code{G / k} \tab annualized gross premium \cr
    \code{\link[=reserve_x]{reserve_x()}}, \code{\link[=reserve_xy]{reserve_xy()}} \tab \code{P / k}, with \code{P} annualized \tab monetary reserve \cr
@@ -27,12 +28,22 @@ annuity equals \code{a_angle() / k}. \code{output = "summary"} in \code{\link[=p
 \code{\link[=mc_premium]{mc_premium()}} returns the coefficient of the simulated annuity in \code{P}, and
 the two amounts under those same names. To simulate the unit of
 \code{\link[=annuity_x]{annuity_x()}} use \code{payment = 1 / k}.
+
+\strong{Contracts are in money.} A component stored in a \code{\link[=life_contract]{life_contract()}} has a
+\code{benefit}, so \code{\link[=insurance_x]{insurance_x()}}, \code{\link[=annuity_x]{annuity_x()}}, \code{\link[=simulate_annuity_x]{simulate_annuity_x()}} and
+\code{\link[=contract_cash_flows]{contract_cash_flows()}} all value that amount. The classic calls, with a life
+table, keep returning the factor of one unit per year.
 }
 \examples{
 # Nobody dies between 60 and 70: 12 payments a year for 5 years
 lt <- data.frame(x = 60:70, lx = 1000)
 annuity_x(lt, x = 60, i = 0.05, n = 5, k = 12)
 a_angle(n = 5, i = 0.05, k = 12) / 12
+
+# The factor of one unit a year, and the money of a stored pension of 1200
+pension <- life_contract(lt, x = 60, i = 0.05) |> add_annuity(benefit = 1200, n = 5, k = 12)
+annuity_x(pension)
+1200 * annuity_x(lt, x = 60, i = 0.05, n = 5, k = 12)
 
 # The same premium, per year and per monthly payment
 premium_x(soa08lt, x = 40, i = 0.06, type = "term", n = 20,

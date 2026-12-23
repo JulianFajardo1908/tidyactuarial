@@ -52,17 +52,18 @@ Stores a life annuity paid while the status of an existing
 \code{\link[=contract_cash_flows]{contract_cash_flows()}} lists the payments.
 }
 \details{
-\code{\link[=annuity_x]{annuity_x()}}, \code{\link[=annuity_multi]{annuity_multi()}} and, with one \code{benefit} amount,
-\code{\link[=annuity_xy]{annuity_xy()}} keep returning the value of one unit per year. The monetary
-value is \code{benefit} times that factor, or the total of
-\code{\link[=contract_cash_flows]{contract_cash_flows()}}. See \link{payment_units}.
+The amount is money, as in \code{\link[=add_insurance]{add_insurance()}}: \code{\link[=annuity_x]{annuity_x()}}, \code{\link[=annuity_xy]{annuity_xy()}}
+and \code{\link[=annuity_multi]{annuity_multi()}} return the value of the stored \code{benefit} when they
+receive the contract. With a life table they keep returning the factor of one
+unit per year. See \link{payment_units}.
 }
 \examples{
 lt <- data.frame(x = 60:64, lx = c(1000, 800, 600, 300, 0))
 pension <- life_contract(lt, x = 60, i = 0.04) |>
   add_annuity(benefit = 1200, n = 3)
 
-1200 * annuity_x(pension)
+annuity_x(pension)
+1200 * annuity_x(lt, x = 60, i = 0.04, n = 3)
 contract_cash_flows(pension)
 
 }
@@ -74,6 +75,7 @@ Other life-contingencies:
 \code{\link[=annuity_x]{annuity_x()}},
 \code{\link[=annuity_xy]{annuity_xy()}},
 \code{\link[=contract_cash_flows]{contract_cash_flows()}},
+\code{\link{contract_transition}},
 \code{\link[=insurance_variable_k]{insurance_variable_k()}},
 \code{\link[=insurance_x]{insurance_x()}},
 \code{\link[=insurance_xy]{insurance_xy()}},

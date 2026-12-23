@@ -490,7 +490,7 @@ simulate_insurance_x <- function(
     stop("`lt` must be provided.", call. = FALSE)
   }
 
-  spec <- if (.as_life_contract(lt)) .contract_component(lt, "insurance")
+  spec <- if (.as_life_contract(lt)) .contract_component(lt, "insurance", ignored_before = TRUE)
   if (!is.null(spec)) {
     .simulation_from_issue(spec)
     if (type_missing && is.null(old[["insurance_type"]])) {
@@ -698,12 +698,8 @@ simulate_insurance_x <- function(
     i_type = NULL,
     m = NULL
 ) {
-  `%||%` <- function(a, b) {
-    if (!is.null(a)) a else b
-  }
-
   if (inherits(lt, "tidyact_life_contract")) {
-    contract <- lt
+    contract <- .read_contract(lt)
 
     if (!identical(contract$lives, "single")) {
       stop(
@@ -713,18 +709,18 @@ simulate_insurance_x <- function(
       )
     }
 
-    lt <- contract$mortality_table %||% contract$lt
+    lt <- contract$lt
 
     if (is.null(x)) {
-      x <- contract$x %||% contract$age
+      x <- contract$x
     }
 
     if (is.null(i)) {
-      i <- contract$i %||% contract$rate
+      i <- contract$i
     }
 
     if (is.null(i_type)) {
-      i_type <- contract$i_type %||% contract$rate_type
+      i_type <- contract$i_type
     }
 
     if (is.null(m)) {

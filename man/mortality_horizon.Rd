@@ -32,8 +32,14 @@ terminal probability is always used, including within the last year;
 \item a result that would need unknown mortality is \code{NA} for probabilities and
 expectancies, and an error for valuations;
 \item known extinction settles a joint status even if the other life's table
-has ended, and a last-survivor status requires both.
+has ended, and a last-survivor status requires both. When payments are
+annual, the other table must reach only the year before that extinction:
+the joint status has survival zero from there on, whatever happens to the
+second life.
 }
+
+\code{\link[=contract_cash_flows]{contract_cash_flows()}} always applies this rule and marks as unknown the
+payments that the tables do not determine.
 
 To close an open table on purpose use \code{lifetable(..., close = TRUE)}. To
 value only the observed ages supply a finite \code{n}. Results on tables with a
@@ -75,6 +81,7 @@ Other life-contingencies:
 \code{\link[=annuity_x]{annuity_x()}},
 \code{\link[=annuity_xy]{annuity_xy()}},
 \code{\link[=contract_cash_flows]{contract_cash_flows()}},
+\code{\link{contract_transition}},
 \code{\link[=insurance_variable_k]{insurance_variable_k()}},
 \code{\link[=insurance_x]{insurance_x()}},
 \code{\link[=insurance_xy]{insurance_xy()}},

@@ -299,48 +299,44 @@ insurance_xy <- function(
     stop("`tidy` must be a logical scalar.", call. = FALSE)
   }
 
-  `%||%` <- function(a, b) {
-    if (!is.null(a)) a else b
-  }
-
   # -------------------------------------------------------------------------
   # Pipe support: allow a tidyact_life_contract as first argument
   # -------------------------------------------------------------------------
 
   if (!missing(lt) && inherits(lt, "tidyact_life_contract")) {
-    contract <- lt
+    contract <- .read_contract(lt)
 
     if (!contract$lives %in% c("joint", "last_survivor")) {
       stop("`insurance_xy()` requires a two-life `life_contract()` object.", call. = FALSE)
     }
 
-    lt <- contract$mortality_table
+    lt <- contract$lt
 
     if (is.null(x)) {
-      x <- contract$x %||% contract$age_x
+      x <- contract$x
     }
 
     if (is.null(y)) {
-      y <- contract$y %||% contract$age_y
+      y <- contract$y
     }
 
     if (is.null(i)) {
-      i <- contract$i %||% contract$rate
+      i <- contract$i
     }
 
     if (i_type_missing || is.null(i_type)) {
-      i_type <- contract$i_type %||% contract$rate_type %||% i_type
+      i_type <- contract$i_type
     }
 
     if (m_missing || is.null(m)) {
-      m <- contract$m %||% m
+      m <- contract$m
     }
 
     if (contract$lives == "last_survivor" && status_missing) {
       status <- "last"
     }
 
-    spec <- .contract_component(contract, "insurance", component)
+    spec <- .contract_component(contract, "insurance", component, ignored_before = TRUE)
     if (!is.null(spec)) {
       if (spec$type == "pure_endowment" && type_missing) {
         stop("`insurance_xy()` does not value a pure endowment; use `premium_xy()` or ",
@@ -580,7 +576,7 @@ insurance_xy <- function(
   d_effective <- -expm1(-growth)
   state <- .two_life_insurance_basis(lt_x, lt_y, x, y, status)
   if (type == "whole" && !state$complete)
-    stop("Whole-life insurance requires observed mortality through extinction of the selected status; extend the open table or use an explicit term/endowment.", call. = FALSE)
+    stop("Whole-life insurance requires observed mortality through extinction of the selected status; extend the open table or use an explicit term/endowment. See `?mortality_horizon`.", call. = FALSE)
   log_h <- state$survival(h)
   deferment_factor <- if (log_h == -Inf) 0 else exp(log_h - growth * h)
   annuity_due <- NA_real_

@@ -350,7 +350,7 @@ reserve_x <- function(
   if (!lt_missing &&
       exists(".as_life_contract", mode = "function") &&
       .as_life_contract(lt)) {
-    contract <- lt
+    contract <- .read_contract(lt)
 
     if (!identical(contract$lives, "single")) {
       stop(
@@ -360,7 +360,8 @@ reserve_x <- function(
     }
 
     lt <- contract$lt
-    insurance_spec <- .contract_component(contract, "insurance", component)
+    insurance_spec <- .contract_component(contract, "insurance", component,
+                                          pays_all = TRUE)
     premium_spec <- contract$premium_schedule
 
     if (x_missing || is.null(x)) {

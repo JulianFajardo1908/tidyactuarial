@@ -87,6 +87,10 @@ several.}
 \value{
 If \code{tidy = FALSE}, a numeric scalar.
 
+A \code{\link{life_contract}} that stores an annuity is valued in money: the
+result is its \code{benefit} times the factor, and the tibble adds
+the columns \code{benefit} and \code{unit_apv}.
+
 If \code{tidy = TRUE}, a one-row tibble with input values, standardized
 interest rate, term used, and APV.
 }
@@ -225,6 +229,7 @@ Other life-contingencies:
 \code{\link[=annuity_multi]{annuity_multi()}},
 \code{\link[=annuity_x]{annuity_x()}},
 \code{\link[=contract_cash_flows]{contract_cash_flows()}},
+\code{\link{contract_transition}},
 \code{\link[=insurance_variable_k]{insurance_variable_k()}},
 \code{\link[=insurance_x]{insurance_x()}},
 \code{\link[=insurance_xy]{insurance_xy()}},

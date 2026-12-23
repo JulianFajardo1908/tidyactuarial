@@ -1,5 +1,8 @@
-# Disjoint annual transitions from initially living independent lives.
-.two_life_insurance_basis <- function(lt_x, lt_y, x, y, status) {
+# Disjoint annual transitions from initially living independent lives. With
+# `settled`, a certain extinction of one life ends the joint status even if the
+# other table stops, still open, the year before.
+.two_life_insurance_basis <- function(lt_x, lt_y, x, y, status,
+                                      settled = .mortality_strict()) {
   marginal <- function(lt, age) {
     .two_life_table(lt)
     lt <- lt[order(lt$x), , drop = FALSE]
@@ -49,25 +52,27 @@
     if (hi == -Inf) return(-Inf)
     hi + log(sum(exp(z - hi)))
   }
+  extinct <- min(a$extinct, b$extinct)
   survival <- function(t) {
-    if (status == "joint" && t >= min(a$extinct, b$extinct)) return(-Inf)
+    if (status == "joint" && t >= extinct) return(-Inf)
     if (status == "joint") return(a$s(t) + b$s(t))
     add(c(a$s(t) + b$s(t), a$s(t) + b$dead(t), a$dead(t) + b$s(t)))
   }
   death <- function(t) {
-    if (status == "joint" && t >= min(a$extinct, b$extinct)) return(-Inf)
+    if (status == "joint" && t >= extinct) return(-Inf)
+    # The joint status cannot outlive this year: all of its survivors leave.
+    if (status == "joint" && t + 1 == extinct) return(survival(t))
     dx <- a$death(t)
     dy <- b$death(t)
     if (status == "joint")
       return(add(c(dx + b$s(t), a$s(t + 1) + dy)))
     add(c(dx + b$dead(t), a$dead(t) + dy, dx + dy))
   }
+  joint_years <- min(a$horizon, b$horizon)
+  if (settled && joint_years == extinct - 1) joint_years <- extinct
   list(survival = survival, death = death,
-       complete = if (status == "last") a$closed && b$closed else {
-         end <- min(a$horizon, b$horizon)
-         a$s(end) == -Inf || b$s(end) == -Inf
-       },
-       horizon = if (status == "joint") min(a$horizon, b$horizon) else max(a$horizon, b$horizon))
+       complete = if (status == "last") a$closed && b$closed else joint_years >= extinct,
+       horizon = if (status == "joint") joint_years else max(a$horizon, b$horizon))
 }
 
 # A pure endowment is a survival payment, not the subtraction of two APVs.
