@@ -224,6 +224,15 @@ annuity_multi <- function(
     if (is.null(n) && !.two_life_horizon_known(horizons, closed, follow, grid = 1 / k))
       .stop_open_table("A whole-life annuity on this status")
   }
+  if (!strict && is.null(n) && any(vapply(tables, .open_life_table, NA))) {
+    ends <- t(mapply(.followed_years, tables, ages))
+    joint <- if (annuity == "cohort") status == "joint" else alpha == 0
+    step <- if (timing == "immediate" && (k == 1 || woolhouse == "none")) 1 / k else 0
+    if (!.two_life_horizon_known(ends[, "horizon"], ends[, "closed"] == 1,
+                                 if (joint) "joint" else "last", grid = step)) {
+      .warn_open_table("This annuity on several lives")
+    }
+  }
   survival_logs <- function(t) vapply(seq_along(mortality), function(j) {
     if (strict && t > horizons[j]) return(if (closed[j]) -Inf else NA_real_)
     mortality[[j]]$log_survival(t, frac)

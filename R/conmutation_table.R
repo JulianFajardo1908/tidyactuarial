@@ -142,8 +142,9 @@ commutation_table <- function(
 
   lt <- dplyr::arrange(lt, .data$x)
 
-  if (.mortality_strict() && !.mortality_horizon(lt)$closed) {
-    .stop_open_table("A commutation table")
+  if (.open_life_table(lt)) {
+    if (.mortality_strict()) .stop_open_table("A commutation table")
+    .warn_open_table("A commutation table")
   }
 
   x  <- lt$x

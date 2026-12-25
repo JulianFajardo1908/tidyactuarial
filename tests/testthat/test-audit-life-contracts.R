@@ -42,6 +42,8 @@ test_that("a certain extinction settles the joint status of an open table", {
 })
 
 test_that("what the open table does not determine stays unknown", {
+  old_rule <- options(tidyactuarial.mortality_horizon = "compatible")
+  on.exit(options(old_rule), add = TRUE)
   open_early <- list(lt, lt[1:3, ])
   joint <- life_contract(open_early, "joint", x = 60, y = 60, i = 0)
   expect_warning(flows <- contract_cash_flows(joint |> add_insurance()), "2 of 4")

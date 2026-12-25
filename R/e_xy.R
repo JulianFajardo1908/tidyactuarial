@@ -226,6 +226,7 @@ e_xy <- function(
   omega_y <- max(as.double(lt_y$x))
 
   ex <- rep(NA_real_, nout)
+  open <- !strict && (.open_life_table(lt_x) || .open_life_table(lt_y))
 
   for (j in seq_len(nout)) {
     xj <- x[j]; yj <- y[j]; tj <- t[j]
@@ -235,6 +236,16 @@ e_xy <- function(
     if (is.na(initial_x) || is.na(initial_y) ||
         lt_x$lx[initial_x] <= 0 || lt_y$lx[initial_y] <= 0) {
       next
+    }
+
+    if (open) {
+      ends <- rbind(.followed_years(lt_x, xj), .followed_years(lt_y, yj))
+      if (!.two_life_horizon_known(
+        ends[, "horizon"], ends[, "closed"] == 1, status,
+        if (type == "curtate") floor(tj) else tj,
+        grid = if (type == "curtate") 1 else 0)) {
+        .warn_open_table("A life expectancy of two lives")
+      }
     }
 
     # Truncate each marginal at its own observed horizon.

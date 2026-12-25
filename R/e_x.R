@@ -173,6 +173,12 @@ e_x <- function(
 
   ex <- rep(NA_real_, n)
 
+  followed <- if (type == "curtate") floor(t) else t
+  if (!strict && any((is.na(t) | followed > omega - as.double(x)) & x %in% ages) &&
+      .open_life_table(lt)) {
+    .warn_open_table("A life expectancy")
+  }
+
   for (m in seq_len(n)) {
     xm <- x[m]
     tm <- t[m]

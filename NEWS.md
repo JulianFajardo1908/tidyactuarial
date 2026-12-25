@@ -19,6 +19,12 @@
   after the last age is never inferred, and recorded terminal probabilities
   are used by every function. The default results do not change. See
   `?mortality_horizon`.
+* When that option is not set, life functions warn if a result depends on
+  mortality after the last age of an open table, which each function closes or
+  truncates by its own historical convention. No number changes. Results inside
+  the observed ages, and tables that record their closure, such as `soa08lt`,
+  give no warning. Setting the option to `"compatible"` accepts the conventions
+  silently.
 * Documentation: `bonds_sample`, `cash_flows_sample` and the other sample data
   sets are documented once instead of twice; literal Markdown was removed from
   30 help topics; a condition that ran off the page in `accrued_interest()`

@@ -17,6 +17,8 @@ test_that("status matches legacy cohort and preserves positional calls", {
 })
 
 test_that("common support uses years remaining from each life age", {
+  old_rule <- options(tidyactuarial.mortality_horizon = "compatible")
+  on.exit(options(old_rule), add = TRUE)
   a <- data.frame(x = 60:64, lx = c(100, 80, 40, 10, 0))
   b <- data.frame(x = 70:74, lx = c(200, 180, 120, 50, 0))
   tables <- list(a, b)

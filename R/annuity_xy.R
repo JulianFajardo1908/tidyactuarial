@@ -712,6 +712,21 @@ annuity_xy <- function(
 
   no_payment <- !is.null(benefit) && all(unlist(benefit[c("both", "x_only", "y_only")]) == 0)
 
+  if (!strict && !no_payment && !identical(as.double(n), 0) &&
+      (.open_life_table(lt_x) || .open_life_table(lt_y))) {
+    amounts <- if (!is.null(benefit)) unlist(benefit[c("both", "x_only", "y_only")]) else
+      if (status == "joint") c(1, 0, 0) else c(1, 1, 1)
+    exact <- k == 1L || woolhouse == "none"
+    if (.annuity_needs_open_table(
+      ends = rbind(.followed_years(lt_x, x), .followed_years(lt_y, y)),
+      # Amounts on the life of x, on the life of y, and on both lives together.
+      amounts = c(amounts[2:3], amounts[1] - amounts[2] - amounts[3]),
+      last_payment = if (exact && timing == "due") h + n - 1 / k else h + n,
+      step = if (exact) 1 / k else 0, due = timing == "due")) {
+      .warn_open_table("This annuity on two lives")
+    }
+  }
+
   term_used <- if (no_payment) {
     # Amounts of zero are worth zero over any term and any mortality.
     0

@@ -592,6 +592,15 @@ annuity_x <- function(
     }
   }
 
+  # Exact payments in advance end one period before the term does.
+  last_need <- as.double(start_age) + n_used -
+    if (timing == "due" && (k == 1L || woolhouse == "none")) 1 / k else 0
+  if (!.mortality_strict() &&
+      (is.null(n) || is.infinite(n) || (n_used > 0 && last_need > omega + 1e-9)) &&
+      .open_life_table(lt)) {
+    .warn_open_table("This annuity")
+  }
+
   if (n_used == 0L) {
     result <- 0
 

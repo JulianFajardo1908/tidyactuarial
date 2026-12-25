@@ -12,7 +12,8 @@ death.
 }
 \details{
 By default the package keeps its documented historical conventions, which
-differ between functions:
+differ between functions, and gives a warning when a result depends on what
+happens after the last age of an open table:
 \itemize{
 \item \code{\link[=annuity_x]{annuity_x()}}, \code{\link[=insurance_x]{insurance_x()}}, \code{\link[=premium_x]{premium_x()}}, \code{\link[=reserve_x]{reserve_x()}} and
 \code{\link[=commutation_table]{commutation_table()}} close an open table one year after its last age;
@@ -25,6 +26,11 @@ are restricted to the observed ages;
 \item \code{\link[=simulate_insurance_x]{simulate_insurance_x()}} and \code{\link[=simulate_annuity_x]{simulate_annuity_x()}} refuse a whole-life
 simulation on an open table and use a recorded terminal probability.
 }
+
+The warning does not change any number and appears once per call. Results that
+need only the observed ages give none, and neither do tables that record
+their closure, such as \link{soa08lt}. To accept the conventions without warnings,
+set \code{options(tidyactuarial.mortality_horizon = "compatible")}.
 
 Setting \code{options(tidyactuarial.mortality_horizon = "strict")} replaces them
 by one rule for all these functions:
@@ -49,7 +55,8 @@ final \code{lx = 0} are the same under both settings, with one exception:
 \code{\link[=annuity_multi]{annuity_multi()}} on a status that outlives the shortest table is refused or
 cut at that table by default and is valued in full under \code{"strict"}.
 
-The default value is \code{"compatible"}.
+When the option is not set the results are those of \code{"compatible"}, with the
+warning.
 }
 \examples{
 open <- data.frame(
@@ -57,10 +64,12 @@ open <- data.frame(
   lx = c(100000, 99000, 97500, 95500, 93000, 90000)
 )
 
-# Historical convention: everyone alive at 65 is assumed to die that year
+# Historical convention: everyone alive at 65 is assumed to die that year.
+# `insurance_x()` warns about it unless the convention is chosen explicitly.
+old <- options(tidyactuarial.mortality_horizon = "compatible")
 insurance_x(open, x = 60, i = 0.05)
 
-old <- options(tidyactuarial.mortality_horizon = "strict")
+options(tidyactuarial.mortality_horizon = "strict")
 
 # The five observed years can be valued; the whole life cannot
 insurance_x(open, x = 60, i = 0.05, n = 5, type = "term")

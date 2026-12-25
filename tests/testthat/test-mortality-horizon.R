@@ -11,6 +11,9 @@ by_l <- data.frame(x = 60:65, lx = c(1000, 800, 600, 300, 100, 0))
 partial <- transform(open, qx = c(1 - lx[-1] / lx[-6], .3))
 
 test_that("the default policy keeps the documented 0.2.2 results", {
+  expect_null(getOption("tidyactuarial.mortality_horizon"))
+  old_rule <- options(tidyactuarial.mortality_horizon = "compatible")
+  on.exit(options(old_rule), add = TRUE)
   # Values computed with the published 0.2.2 code.
   expect_equal(insurance_x(open, 60, .05), 0.7560732075, tolerance = 1e-9)
   expect_equal(annuity_x(open, 60, .05, timing = "due"), 5.122462642, tolerance = 1e-9)
@@ -20,7 +23,6 @@ test_that("the default policy keeps the documented 0.2.2 results", {
   expect_identical(t_px(open, 60, 6), 0)
   expect_equal(annuity_multi(by_q, c(60, 60), .05, timing = "due"), 2.013799806,
                tolerance = 1e-9)
-  expect_null(getOption("tidyactuarial.mortality_horizon"))
 })
 
 test_that("the option is validated", {

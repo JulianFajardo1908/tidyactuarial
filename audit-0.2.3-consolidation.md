@@ -17,7 +17,7 @@ Informe de la rama `audit/0.2.3-consolidation`. Está excluido del paquete por
 
 | Comprobación | 0.2.2 | Esta rama |
 |---|---|---|
-| Pruebas (expectativas aprobadas) | 7925 | 8896 |
+| Pruebas (expectativas aprobadas) | 7925 | 8978 |
 | Fallos | 0 | 0 |
 | `R CMD check --as-cran`: errores | 0 | 0 |
 | Advertencias | 1 (locale del equipo) | 0 |
@@ -94,8 +94,9 @@ El script `compatibilidad.R` repite la comparación.
 ## 6. Decisiones
 
 1. **Número de versión.** Aprobado por el autor: 0.3.0.
-2. **Política de mortalidad.** `"strict"` queda opcional. Hacerla predeterminada cambiaría
-   cuatro pasajes de los capítulos 9 y 10 del libro.
+2. **Política de mortalidad.** `"strict"` queda opcional y, si no se elige una regla, las
+   funciones avisan cuando el resultado depende de una tabla abierta. Hacer
+   `"strict"` predeterminada cambiaría cuatro pasajes de los capítulos 9 y 10 del libro.
 3. **Lectura del seguro del contrato.** Se conserva. El libro no usa
    `add_insurance() |> insurance_x()`, así que no le afecta.
 4. **Pendiente de autorización.** Merge, push, etiqueta, publicación y envío a CRAN.
@@ -145,7 +146,7 @@ Doce observaciones sobre `6e30c3d`, más dos defectos ya conocidos. Las pruebas 
 | 1. `add_annuity()` con los tres montos en cero | Confirmado, corregido | La tabla vacía conserva sus columnas; el valor es 0. También en `annuity_xy()` con `n` finito. |
 | 2. Beneficios nulos o diferidos tras la extinción | Confirmado, corregido | Un monto 0 vale 0 aunque la probabilidad sea desconocida; un componente sin filas vale 0. |
 | 3. Totales con contribuciones extremas | Confirmado, corregido | `.cash_flow_sum()` en todos los totales, con límites documentados y aviso si el total no es finito. |
-| 4. Avisos en tablas abiertas | Evaluado, pendiente del autor | No se cambió el código ni la política predeterminada. |
+| 4. Avisos en tablas abiertas | Aceptado por el autor | Aviso por defecto cuando el resultado depende de mortalidad posterior a la última edad de una tabla abierta. Los números y la política no cambian. Fijar la opción en `"compatible"` lo silencia. Pruebas en `test-open-table-warning.R`. |
 | 5. Principios que solo usan la esperanza | Ya funcionaba, un caso corregido | Una severidad cuyo segundo momento se detiene ya no impide la prima neta. |
 | 6. Media omitida por el tope | Aceptado | `omitted_mean_ratio` en los metadatos y en `print()`; sin aviso. |
 | 7 a 11. `plot_contingent_cash_flow()` | Confirmado, corregido | Pagos de una misma fecha lado a lado, factores sin moneda, subtotales nombrados, saldo por redondeo declarado, títulos y notas. |

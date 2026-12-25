@@ -554,6 +554,18 @@ insurance_x <- function(
     }, numeric(1L)))
   }
 
+  # Deaths of the year after the last age are needed by a whole-life insurance
+  # and by a term ending then. An endowment ending then pays its benefit at the
+  # same date to the dead and to the survivors, so it needs only that age.
+  after_end <- as.double(omega) + 1
+  start <- as.double(x) + h
+  needs_end <- start <= after_end && (
+    type == "whole" || (type == "term" && n > 0 && start + n == after_end) ||
+      (start == after_end && (type == "endowment" || n > 0)))
+  if (!.mortality_strict() && benefit != 0 && needs_end && .open_life_table(lt)) {
+    .warn_open_table("This insurance")
+  }
+
   # -------------------------------------------------------------------------
   # Deferral
   # -------------------------------------------------------------------------

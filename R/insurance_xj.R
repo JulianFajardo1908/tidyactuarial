@@ -259,8 +259,10 @@ insurance_xj <- function(
   if (any(diff(as.double(ages)) != 1))
     stop("`md` must contain consecutive annual ages.", call. = FALSE)
   p_tot <- md$p_total
-  if (.mortality_strict() && type == "whole" && !any(p_tot == 0))
-    .stop_open_table("Whole-life cause-specific insurance")
+  if (type == "whole" && !any(p_tot == 0)) {
+    if (.mortality_strict()) .stop_open_table("Whole-life cause-specific insurance")
+    if (any(benefit != 0)) .warn_open_table("Whole-life cause-specific insurance")
+  }
   q_j   <- md[[cause]]
 
   # --- recycle inputs to common length (scalar recycling only) ---

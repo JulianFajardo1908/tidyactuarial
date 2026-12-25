@@ -137,6 +137,9 @@ t_px <- function(
   beyond <- (!zero_t) & (x + t > omega + tol)
   # Strict policy: leave survival beyond an open table unresolved (NA).
   if (!strict || isTRUE(lx[which.max(ages)] == 0)) out[beyond] <- 0
+  if (!strict && any(beyond & x %in% ages, na.rm = TRUE) && .open_life_table(lt)) {
+    .warn_open_table("A survival probability")
+  }
 
   # --- remaining cases ---
   todo <- which(is.na(out))

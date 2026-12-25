@@ -190,5 +190,15 @@ t_pxy <- function(
   }
 
   # --- compute marginal survival from observed lx (Finan, Sec. 24) ---
+  if (!.mortality_strict() && x %in% lt_x$x && y %in% lt_y$x) {
+    ends <- rbind(.followed_years(lt_x, x), .followed_years(lt_y, y))
+    closed <- ends[, "closed"] == 1
+    # A certain extinction settles the joint status, whatever the other table.
+    settled <- status == "joint" && any(closed & ends[, "horizon"] <= t)
+    if (any(!closed & ends[, "horizon"] < t) && !settled) {
+      .warn_open_table("A survival probability of two lives")
+    }
+  }
+
   .two_life_survival(lt_x, lt_y, x, y, t, frac_use, status)
 }

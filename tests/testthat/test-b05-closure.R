@@ -26,6 +26,8 @@ test_that("expectancy integrals retain small horizons and extinction limits", {
 })
 
 test_that("commutation retains original log discounts and annual assumptions", {
+  old_rule <- options(tidyactuarial.mortality_horizon = "compatible")
+  on.exit(options(old_rule), add = TRUE)
   out <- commutation_table(data.frame(x=0:1,lx=c(2^1000,0)),
     i=1100*log(2),i_type="force")
   expect_equal(out$Cx[1]/2^-100,1,tolerance=1e-12)
