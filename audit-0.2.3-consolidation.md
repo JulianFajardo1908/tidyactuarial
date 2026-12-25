@@ -17,7 +17,7 @@ Informe de la rama `audit/0.2.3-consolidation`. Está excluido del paquete por
 
 | Comprobación | 0.2.2 | Esta rama |
 |---|---|---|
-| Pruebas (expectativas aprobadas) | 7925 | 8622 |
+| Pruebas (expectativas aprobadas) | 7925 | 8896 |
 | Fallos | 0 | 0 |
 | `R CMD check --as-cran`: errores | 0 | 0 |
 | Advertencias | 1 (locale del equipo) | 0 |
@@ -135,7 +135,25 @@ fallan con `a53ab98`.
 | 11. Componente o contrato completo | Confirmado, corregido | Primas y reservas exigen `component` si hay otros beneficios; `is_complete` y `omitted` en el listado. |
 | 12. Colas de riesgo | Auditado; seis defectos corregidos | Panjer con masa inicial nula, `max_loss` en la malla, Burr y log-logística, varianzas, cuantiles empíricos y media omitida. |
 
-## 9. Reproducir, revisar y revertir
+## 9. Segunda revisión independiente
+
+Doce observaciones sobre `6e30c3d`, más dos defectos ya conocidos. Las pruebas están en
+`test-second-review.R`.
+
+| Observación | Dictamen | Tratamiento |
+|---|---|---|
+| 1. `add_annuity()` con los tres montos en cero | Confirmado, corregido | La tabla vacía conserva sus columnas; el valor es 0. También en `annuity_xy()` con `n` finito. |
+| 2. Beneficios nulos o diferidos tras la extinción | Confirmado, corregido | Un monto 0 vale 0 aunque la probabilidad sea desconocida; un componente sin filas vale 0. |
+| 3. Totales con contribuciones extremas | Confirmado, corregido | `.cash_flow_sum()` en todos los totales, con límites documentados y aviso si el total no es finito. |
+| 4. Avisos en tablas abiertas | Evaluado, pendiente del autor | No se cambió el código ni la política predeterminada. |
+| 5. Principios que solo usan la esperanza | Ya funcionaba, un caso corregido | Una severidad cuyo segundo momento se detiene ya no impide la prima neta. |
+| 6. Media omitida por el tope | Aceptado | `omitted_mean_ratio` en los metadatos y en `print()`; sin aviso. |
+| 7 a 11. `plot_contingent_cash_flow()` | Confirmado, corregido | Pagos de una misma fecha lado a lado, factores sin moneda, subtotales nombrados, saldo por redondeo declarado, títulos y notas. |
+| 12. Tramo inicial de `plot_km()` | Confirmado, corregido | S = 1 desde el origen; la banda no cambia. |
+| `simulate_insurance_x()` con `soa08lt` | Confirmado, corregido | Acepta el cierre registrado con `qx = 1` o `px = 0`; una tabla abierta se sigue rechazando. |
+| `"pure_endowment"` para una vida | Confirmado, aclarado | Sin capacidad nueva: la ayuda y el error indican `add_annuity(C, n = 1, h = n - 1)`. |
+
+## 10. Reproducir, revisar y revertir
 
 ```sh
 git clone tidyactuarial-0.3.0.bundle -b audit/0.2.3-consolidation tidyactuarial

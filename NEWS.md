@@ -52,7 +52,24 @@
 * `value_at_risk()` on observed losses returns the k-th of n observations at
   level k / n for every n; rounding sometimes gave the next one.
 * `discretize_severity()` records in its metadata `omitted_mean`, the part of the
-  mean above the last grid point.
+  mean above the last grid point, and `omitted_mean_ratio`, that part relative
+  to the original mean. Printing the result shows both. They measure the effect
+  of the upper limit, not the total error of the discretization.
+* `simulate_insurance_x()` and `simulate_annuity_x()` accept for whole life a
+  table that records its closure with `qx = 1` or `px = 0`, such as `soa08lt`,
+  as `insurance_x()` already did. Open tables are still refused.
+* `annuity_xy()` returns 0 when the three amounts of `benefit` are zero and `n`
+  is finite, instead of an error about the horizon.
+* The error of `add_insurance(type = "pure_endowment")` for one life says how to
+  write that benefit with `add_annuity()`.
+* `plot_km()` draws the initial stretch with survival 1, from time 0 or from the
+  earliest entry of a study with late entries only. The confidence band does not
+  change: it has no limits where the estimate is 1.
+* `plot_contingent_cash_flow()`: payments of different events on the same date,
+  as in the last year of an endowment, are drawn side by side instead of one
+  over another; a sum that is only part of a valuation is no longer called
+  "Total APV" if the metadata show it; a nonzero balance is never printed as an
+  exact zero; the note on vertical scales appears only with several measures.
 
 ## Behavior change
 
