@@ -45,20 +45,24 @@ that overlaps at rendering time. All payment rows remain in the plot.}
 \item{label_format}{Monetary notation: \code{"auto"}, \code{"full"}, or \code{"compact"},
 as in \code{\link[=plot_cash_flow]{plot_cash_flow()}}. Probabilities/weights use separate unitless labels.}
 
-\item{currency}{Monetary prefix; never applied to probabilities or weights.}
+\item{currency}{Monetary prefix; never applied to probabilities, weights or
+premium factors.}
 
 \item{col_inflow, col_outflow}{Colors for positive and negative monetary flows.}
 
 \item{date_labels}{Calendar label format for \code{\link[ggplot2:scale_x_date]{ggplot2::scale_x_date()}}.}
 
 \item{by_component}{Logical. Draw each \code{component_id} of
-\code{\link[=contract_cash_flows]{contract_cash_flows()}} in its own column of panels.}
+\code{\link[=contract_cash_flows]{contract_cash_flows()}} in its own column of panels. The unnamed components
+are titled "Insurance", "Annuity" and "Premiums"; an \code{id} is shown as written.}
 }
 \value{
 An editable \code{ggplot2} object. Its tibble \code{data} has one row per
 payment per selected measure: \code{row}, \code{t}, \code{x}, \code{event}, \code{measure}, \code{value},
-\code{plot_value} and \code{label}. \code{value} retains original units; extreme monetary
-panels use scaled \code{plot_value} with the power of ten in the panel title.
+\code{plot_value}, \code{label} and \code{x_plot}. \code{value} retains original units; extreme
+monetary panels use scaled \code{plot_value} with the power of ten in the panel
+title. \code{x_plot} is the drawn position, equal to \code{x} unless several rows share
+a date.
 }
 \description{
 Separates contractual amounts, unconditional payment probabilities, expected
@@ -80,9 +84,11 @@ time of death. Continuous death-time benefits require a different model.
 In explicit event tables, \code{event} contains \code{"survival"}, \code{"death_interval"}
 or \code{"certain"} (the last requires probability one). Interval probabilities
 must be supplied; the plot never differences arbitrary rows of a stream.
-Rows may represent different events at the same date; probabilities are
-never added or netted. Coincident stems can overlap; points identify their
-endpoints and no payment date is moved. Negative amounts denote outflows.
+Rows may represent different events at the same date, as the death benefit and
+the survival benefit in the last year of an endowment. They are never added or
+netted: their stems are drawn side by side around the common date, from left to
+right in the order of the rows, and the caption says so. Only the drawing moves; \code{t} and \code{x} keep the payment date.
+Negative amounts denote outflows.
 
 For new \code{\link[=apv_life_flow]{apv_life_flow()}} results, contingency metadata distinguishes binary
 survival from a reversionary expected benefit fraction. For the latter,
@@ -98,14 +104,24 @@ then plotted; the plot itself computes no probability or discount.
 cannot be plotted. Monetary payments and unresolved premiums, which are
 factors per unit of annual premium, never share a plot: resolve them with
 \code{contract_cash_flows(premium = "net")} or with an amount, or keep only some
-components. Tables with unknown probabilities are refused.
+components. Premiums alone are drawn as factors: the panels and the subtitle
+say so, without currency or cash-flow colors. An explicit table can do the
+same with a column \code{unit} equal to \code{"factor"}. Tables with unknown
+probabilities are refused.
+
+\strong{Subtitle.} It says "Total APV" unless the attributes of
+\code{\link[=contract_cash_flows]{contract_cash_flows()}} or \code{\link[=apv_life_flow]{apv_life_flow()}} show that the rows are only a
+part: some probability was unknown, some component was left out, or the sum
+differs from the recorded total. Tables that lost those attributes cannot be
+recognized. A total that is only the rounding left by amounts that balance is
+reported as such, with its computed value, and never as an exact zero.
 
 All required numeric values must be finite, with nonnegative \code{t} and
 \code{discount}, and probabilities in \eqn{[0,1]} for binary events. Missing or
 inconsistent rows are rejected, never silently removed. Supplied expected
 amounts and PVs must agree with the identities to relative tolerance 1e-10;
-they are retained, not replaced. The plot ignores cached APV/cumulative
-attributes and sums the displayed contributions. Calendar dates and stored
+they are retained, not replaced. The plot always sums the displayed
+contributions; cached attributes only decide how that sum is named. Calendar dates and stored
 \code{t} are retained; in particular \code{\link[=apv_life_flow]{apv_life_flow()}} uses actual days/365.25.
 All rows must share a valuation origin and monetary unit.
 }

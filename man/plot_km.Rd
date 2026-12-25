@@ -53,6 +53,13 @@ that drops at each observed event time.
 The confidence band uses \code{geom_stepribbon} logic: the data is
 internally expanded so that a ribbon-fill follows the step pattern rather
 than interpolating linearly between event times.
+
+The curve starts at survival 1 and stays there until the first recorded time.
+It starts at time 0, or at the earliest entry time when
+\code{\link{km_lifetable}} was given late entries only. That stretch has no
+confidence band: the limits of \code{\link{km_lifetable}} are \code{NA}
+wherever the estimate is exactly 1 or 0, and they are not filled in here.
+Nothing is added if the first recorded time is not after the start.
 }
 \examples{
 set.seed(42)
