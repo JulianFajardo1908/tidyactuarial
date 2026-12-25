@@ -81,20 +81,20 @@ maximum, selected quantiles, empirical VaR, and empirical TVaR.
 
 Empirical VaR uses the lower quantile (the inverse empirical CDF; type
 1), without interpolation between observed loss amounts. In contrast,
-the descriptive \`q...\` columns retain the default interpolated
-quantiles from \[stats::quantile()\].
+the descriptive `q...` columns retain the default interpolated quantiles
+from [`stats::quantile()`](https://rdrr.io/r/stats/quantile.html).
 
-TVaR uses the mean of the upper \`1 - p\` fraction of the empirical loss
+TVaR uses the mean of the upper `1 - p` fraction of the empirical loss
 distribution, with the appropriate fraction of any probability mass at
-VaR. Equivalently, for \`0 \<= p \< 1\` and \`v = VaR_p(X)\`,
-\`TVaR_p(X) = v + E\[(X - v)\_+\] / (1 - p)\`. For \`p = 1\`, the finite
-empirical upper-endpoint limit (\`max(x)\`) is reported. At \`p = 0\`,
-TVaR is the empirical mean. Negative simulated values are permitted
-because \`summary_mc()\` is a generic numeric summary. TVaR is evaluated
-from ordered empirical probability masses, avoiding subtraction of
-extreme losses. A fractional boundary atom is retained. Variance,
-standard deviation and error are evaluated independently in scaled form
-when squaring loses range: variance may be zero or infinite while the
+VaR. Equivalently, for `0 <= p < 1` and `v = VaR_p(X)`,
+`TVaR_p(X) = v + E[(X - v)_+] / (1 - p)`. For `p = 1`, the finite
+empirical upper-endpoint limit (`max(x)`) is reported. At `p = 0`, TVaR
+is the empirical mean. Negative simulated values are permitted because
+`summary_mc()` is a generic numeric summary. TVaR is evaluated from
+ordered empirical probability masses, avoiding subtraction of extreme
+losses. A fractional boundary atom is retained. Variance, standard
+deviation and error are evaluated independently in scaled form when
+squaring loses range: variance may be zero or infinite while the
 deviation or error remains representable. Undefined moments for
 nonfinite observations remain missing; extended upper tails can be
 infinite. A sample smaller than two has missing variance, deviation and

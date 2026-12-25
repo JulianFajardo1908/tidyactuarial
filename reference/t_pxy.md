@@ -57,11 +57,11 @@ A single numeric value.
 
 Independence is assumed throughout (Finan, Sections 56–57).
 
-\*\*Joint-life status\*\* (Finan, Section 56): the status survives as
-long as *both* lives are alive. \$\${}\_tp\_{xy} = {}\_tp_x \cdot
+**Joint-life status** (Finan, Section 56): the status survives as long
+as *both* lives are alive. \$\${}\_tp\_{xy} = {}\_tp_x \cdot
 {}\_tp_y.\$\$
 
-\*\*Last-survivor status\*\* (Finan, Section 57): the status survives as
+**Last-survivor status** (Finan, Section 57): the status survives as
 long as *at least one* life is alive. \$\${}\_tp\_{\overline{xy}} =
 {}\_tp_x + {}\_tp_y - {}\_tp_x \cdot {}\_tp_y.\$\$
 
@@ -72,7 +72,7 @@ annual survival without subtracting a rounded death probability from
 one. Last-survivor survival is evaluated as
 \\\max(p_x,p_y)+(1-\max(p_x,p_y))\min(p_x,p_y)\\. Tables must have
 unique consecutive annual integer ages and finite, nonnegative,
-nonincreasing `lx`. Supplied `px`/`qx` must lie in \[0,1\] and agree
+nonincreasing `lx`. Supplied `px`/`qx` must lie in `[0,1]` and agree
 with each other and observed annual `lx` ratios within `1e-10`; unknown
 probabilities may be `NA`. Ages must fit R's integer range and durations
 must be finite. The established `t_px` horizon and zero-duration
@@ -89,6 +89,9 @@ for joint-life expectancy,
 for two-life annuity APVs,
 [`insurance_xy`](https://julianfajardo1908.github.io/tidyactuarial/reference/insurance_xy.md)
 for two-life insurance APVs.
+
+[`mortality_horizon`](https://julianfajardo1908.github.io/tidyactuarial/reference/mortality_horizon.md)
+for the treatment of open and closed life tables.
 
 ## Examples
 

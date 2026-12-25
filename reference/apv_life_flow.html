@@ -13,7 +13,7 @@ dates."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">tidyactuarial</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -144,8 +144,8 @@ not all are alive, <code>alpha</code> times the benefit is paid.</p></dd>
     <p>A tibble with one row per payment and columns:
 <code>t</code>, <code>cf</code>, <code>surv_prob</code>, <code>discount</code>,
 <code>expected_cf</code>, <code>pv</code>, and <code>pv_cum</code>. If <code>date</code> was
-provided, a <code>date</code> column is included. The total APV is stored as
-<code>attr(result, "apv")</code>.
+provided, a <code>date</code> column is included. The APV and its
+completeness are stored as attributes; see Details.
 The <code>contingency</code> attribute identifies <code>"survival"</code> or <code>"weighted"</code>
 (reversionary benefit fraction) for <code><a href="plot_contingent_cash_flow.html">plot_contingent_cash_flow()</a></code>.</p>
     </div>
@@ -173,13 +173,22 @@ fraction \(\alpha\) while at least one but not all lives are alive.</p></li>
 Discounting uses the log accumulation rate from the original interest
 specification. A displayed discount factor may be zero or infinite even
 when its monetary APV contribution is representable.</p>
-<p>Unknown mortality intervals produce missing contributions, unless survival
-has already reached zero. Missing numeric payment times and cash flows are
-retained as missing rows. Cumulative APV follows input row order and remains
-missing after a missing contribution. For compatibility, the <code>apv</code> attribute
-is the sum of nonmissing contributions (zero if none are known), so it is a
-subtotal when any contribution is missing, not a complete contract valuation.
-Calendar times use actual elapsed days divided by 365.25; all dates must be
+<p><strong>Complete and partial valuations.</strong> Unknown mortality intervals
+produce missing contributions. A contribution is known to be zero when the
+payment is zero, when survival has already reached zero, or, for several
+lives, when a known extinction settles the status. Missing numeric payment
+times and cash flows are retained as missing rows. Cumulative APV follows
+input row order and remains missing after a missing contribution.</p>
+<p>The attributes state what was valued:</p>
+<ul><li><p><code>apv_total</code>: APV of the whole flow, or <code>NA</code> if any
+contribution is unknown;</p></li>
+<li><p><code>apv_known</code>: sum of the known contributions;</p></li>
+<li><p><code>is_complete</code> and <code>n_missing</code>: completeness and number
+of unknown contributions;</p></li>
+<li><p><code>apv</code>: historical attribute, equal to <code>apv_known</code>. It
+is a subtotal when <code>is_complete</code> is <code>FALSE</code>, and zero if no
+contribution is known. A warning is given in that case.</p></li>
+</ul><p>Calendar times use actual elapsed days divided by 365.25; all dates must be
 finite and nonmissing. Payments at the same time remain separate rows.</p>
     </div>
 
@@ -218,6 +227,16 @@ finite and nonmissing. Payments at the same time remain separate rows.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>     1   100     0.952    0.952        95.2  90.6   90.6</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>     2   100     0.905    0.907        90.5  82.1  173. </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span>     3   100     0.859    0.864        85.9  74.2  247. </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># An open table: the payment at time 8 cannot be valued</span></span></span>
+<span class="r-in"><span><span class="va">open</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">60</span><span class="op">:</span><span class="fl">65</span>, lx <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">990</span>, <span class="fl">975</span>, <span class="fl">955</span>, <span class="fl">930</span>, <span class="fl">900</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">flow</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/warning.html" class="external-link">suppressWarnings</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="fu">apv_life_flow</span><span class="op">(</span><span class="va">open</span>, ages <span class="op">=</span> <span class="fl">60</span>, t <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">8</span><span class="op">)</span>, cf <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">100</span><span class="op">)</span>, i <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">flow</span>, <span class="st">"apv_known"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 76.51133</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">flow</span>, <span class="st">"apv_total"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] NA</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

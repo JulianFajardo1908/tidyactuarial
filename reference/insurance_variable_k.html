@@ -11,7 +11,7 @@ death, using compact actuarial notation."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">tidyactuarial</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -142,13 +142,12 @@ used.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A numeric actuarial present value, or a one-row tibble if
-  <code>tidy = TRUE</code>.</p>
+<code>tidy = TRUE</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>This function is useful for level, increasing, decreasing, and credit-style
 life insurance benefits when benefits are specified at a subannual frequency.</p>
-
 <p>This function follows the compact actuarial notation used throughout
 <code>tidyactuarial</code>: <code>lt</code> is the life table, <code>x</code> is the age at
 issue, <code>i</code> is the interest-rate input, <code>i_type</code> is the
@@ -175,34 +174,42 @@ each subperiod, at times \(1/k, 2/k, \ldots, n\).</p>
 <p>Fractional mortality is interpolated under the selected assumption. Death
 masses are evaluated directly from annual survivor decrements and stable
 fractional formulas, avoiding subtraction of rounded survival probabilities.
-The table must have consecutive annual ages and nonincreasing finite `lx`,
-with positive exposure at issue and support through `x + h + n`. No extra
-terminal death year is invented. A zero annual survival under CF or Balducci
+The table must have consecutive annual ages and nonincreasing finite <code>lx</code>,
+with positive exposure at issue and support through <code>x + h + n</code>. A terminal
+<code>px = 0</code> or <code>qx = 1</code> (or any recorded terminal probability) makes the year
+after the last age observed mortality, as in <code><a href="insurance_x.html">insurance_x()</a></code>; without it no
+extra terminal death year is invented. A zero annual survival under CF or Balducci
 uses the limiting mass at the beginning of that annual interval, consistently
 with the package's fractional survival convention.</p>
 <p>This values one policy per call. A benefit vector is a sequence of payments,
 not a vector of policy scenarios; signed benefits are supported. Functional
 benefits are evaluated at times relative to the start of coverage, excluding
-`h`; discounting and death probabilities use absolute times including `h`.
+<code>h</code>; discounting and death probabilities use absolute times including <code>h</code>.
 The payment is at the end of the subperiod of death, not at the exact death
-time. Full contractual amounts are used, without division by `k`.
-`i_effective` is diagnostic and may round to -1 or Inf for an extreme valid
+time. Full contractual amounts are used, without division by <code>k</code>.
+<code>i_effective</code> is diagnostic and may round to -1 or Inf for an extreme valid
 original rate; valuation retains the original log accumulation rate.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="insurance_x.html">insurance_x</a></code> for level-benefit life insurance,
-  <code><a href="annuity_x.html">annuity_x</a></code> for life annuity APVs,
-  <code><a href="t_px.html">t_px</a></code> for survival probabilities.</p>
+<code><a href="annuity_x.html">annuity_x</a></code> for life annuity APVs,
+<code><a href="t_px.html">t_px</a></code> for survival probabilities.</p>
+<p><code><a href="mortality_horizon.html">mortality_horizon</a></code> for the treatment of open and
+closed life tables.</p>
 <p>Other life-contingencies:
+<code><a href="add_annuity.html">add_annuity()</a></code>,
 <code><a href="add_insurance.html">add_insurance()</a></code>,
 <code><a href="add_premium_schedule.html">add_premium_schedule()</a></code>,
 <code><a href="annuity_multi.html">annuity_multi()</a></code>,
 <code><a href="annuity_x.html">annuity_x()</a></code>,
 <code><a href="annuity_xy.html">annuity_xy()</a></code>,
+<code><a href="contract_cash_flows.html">contract_cash_flows()</a></code>,
+<code><a href="contract_transition.html">contract_transition</a></code>,
 <code><a href="insurance_x.html">insurance_x()</a></code>,
 <code><a href="insurance_xy.html">insurance_xy()</a></code>,
 <code><a href="life_contract.html">life_contract()</a></code>,
+<code><a href="mortality_horizon.html">mortality_horizon</a></code>,
 <code><a href="premium_gross.html">premium_gross()</a></code>,
 <code><a href="premium_x.html">premium_x()</a></code>,
 <code><a href="premium_xy.html">premium_xy()</a></code>,

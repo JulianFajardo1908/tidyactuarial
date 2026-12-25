@@ -104,3 +104,8 @@ CF integral even when the annual ratio is below floating-point range.
 Under UDD, the complete expectancy satisfies the well-known
 approximation (Finan, Example 20.24): \$\$\breve{e}\_x \approx e_x +
 \frac{1}{2}.\$\$
+
+## See also
+
+[`mortality_horizon`](https://julianfajardo1908.github.io/tidyactuarial/reference/mortality_horizon.md)
+for the treatment of open and closed life tables.

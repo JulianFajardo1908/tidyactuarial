@@ -45,7 +45,16 @@ plot_cash_flow(
 
 - .data:
 
-  Optional data.frame or tibble containing cash-flow columns.
+  Optional data.frame or tibble containing cash-flow columns. When `C`
+  and the times are omitted, the outputs of
+  [`bond_cash_flows()`](https://julianfajardo1908.github.io/tidyactuarial/reference/bond_cash_flows.md),
+  [`amort_schedule()`](https://julianfajardo1908.github.io/tidyactuarial/reference/amort_schedule.md)
+  and
+  [`amort_schedule_general()`](https://julianfajardo1908.github.io/tidyactuarial/reference/amort_schedule_general.md)
+  and tables with columns `C` and `t` are recognized. A
+  [`financial_contract()`](https://julianfajardo1908.github.io/tidyactuarial/reference/financial_contract.md)
+  is also accepted, so that it can be piped in with `C` and `t` as
+  vectors.
 
 - C:
 
@@ -64,7 +73,9 @@ plot_cash_flow(
 - i:
 
   Optional annual interest-rate input used to compute present value if
-  `PV` is `NULL`.
+  `PV` is `NULL`. A
+  [`financial_contract()`](https://julianfajardo1908.github.io/tidyactuarial/reference/financial_contract.md)
+  is also accepted.
 
 - i_type:
 
@@ -249,6 +260,11 @@ dated_flows <- tibble::tibble(
 
 dated_flows |>
   plot_cash_flow(C = C, date = date, i = 0.08)
+
+
+# Tables of the package need no column names
+bond_cash_flows(face = 1000, c = 0.06, n = 3, k = 2) |>
+  plot_cash_flow(i = 0.05)
 
 
 plot_cash_flow(

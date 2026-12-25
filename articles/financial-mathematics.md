@@ -631,6 +631,92 @@ tibble::tibble(
 The two routes must coincide because they value the same payment stream
 at the same focal date.
 
+## One set of assumptions, several calculations
+
+When several calculations share the same rate and the same payment
+terms,
+[`financial_contract()`](https://julianfajardo1908.github.io/tidyactuarial/reference/financial_contract.md)
+states them once. It computes nothing: each function continues to use
+its own formula, and the classic calls above remain valid.
+
+``` r
+
+terms <- financial_contract(
+  i = 0.06, i_type = "nominal_interest", m = 12,
+  k = 12, n = 3, timing = "due"
+)
+
+terms
+#> <financial contract>
+#>   rate: 0.06 nominal_interest, m = 12
+#>   n: 3 years
+#>   k: 12 per year
+#>   timing: due
+
+# Through the pipe and written out in full
+terms |> a_angle()
+#> [1] 33.03537
+a_angle(n = 3, k = 12, i = 0.06, i_type = "nominal_interest", m = 12,
+        timing = "due")
+#> [1] 33.03537
+```
+
+The contract also accepts a rate for each interval of time. If the
+annual effective rates are 5%, 6% and 7% in three consecutive years, the
+accumulation between two dates multiplies the factors of the intervals
+crossed,
+
+A(0,3) = (1.05)(1.06)(1.07).
+
+``` r
+
+law <- financial_contract(
+  i = c(0.05, 0.06, 0.07), breaks = 0:3,
+  k = 12, n = 3, timing = "due"
+)
+
+law |> accumulation_factor(t = 3)
+#> [1] 1.19091
+1.05 * 1.06 * 1.07
+#> [1] 1.19091
+
+# 1000 at the start of each month: package and direct sum
+times <- (0:35) / 12
+accumulated <- 1.05^pmin(times, 1) *
+  1.06^pmin(pmax(times - 1, 0), 1) *
+  1.07^pmax(times - 2, 0)
+
+c(package = 1000 * a_angle(law), direct = sum(1000 / accumulated))
+#>  package   direct 
+#> 33319.18 33319.18
+```
+
+The rates are not extended beyond the third year. A payment outside the
+intervals stops the calculation instead of silently borrowing the last
+rate.
+
+``` r
+
+law |>
+  amort_schedule_general(principal = 10000) |>
+  tail(2)
+#> # A tibble: 2 × 15
+#>   period ob_start i_effective_annual i_effective_period interest payment
+#>    <int>    <dbl>              <dbl>              <dbl>    <dbl>   <dbl>
+#> 1     35     599.             0.0700            0.00565     1.69    300.
+#> 2     36     300.             0.0700            0.00565     0       300.
+#> # ℹ 9 more variables: extra_principal <dbl>, principal <dbl>,
+#> #   total_principal <dbl>, cashflow <dbl>, ob_end <dbl>,
+#> #   negative_amortization <lgl>, timing <chr>, k <int>, payment_source <chr>
+```
+
+The unit of payment deserves one remark.
+[`a_angle()`](https://julianfajardo1908.github.io/tidyactuarial/reference/a_angle.md)
+values one unit **at each date**, so a monthly payment of 1000 is
+`1000 * a_angle()`. Life annuities, by contrast, are stated per unit of
+**annual** rate. See
+[`?payment_units`](https://julianfajardo1908.github.io/tidyactuarial/reference/payment_units.md).
+
 ## Final financial reading
 
 The topics developed here are connected by a single idea: financial

@@ -15,8 +15,10 @@ simulate_severity(x, n_sim = 1000L, seed = NULL)
 
 - x:
 
-  A \[severity_spec()\], \[empirical_severity()\], or compatible payment
-  severity specification.
+  A
+  [`severity_spec()`](https://julianfajardo1908.github.io/tidyactuarial/reference/severity_spec.md),
+  [`empirical_severity()`](https://julianfajardo1908.github.io/tidyactuarial/reference/empirical_severity.md),
+  or compatible payment severity specification.
 
 - n_sim:
 
@@ -29,7 +31,7 @@ simulate_severity(x, n_sim = 1000L, seed = NULL)
 
 ## Value
 
-A tibble with \`simulation\` and \`claim_amount\` columns.
+A tibble with `simulation` and `claim_amount` columns.
 
 ## Details
 

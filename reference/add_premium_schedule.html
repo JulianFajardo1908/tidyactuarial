@@ -11,7 +11,7 @@ life status is in force. This function stores the specification only."></head><b
 
     <a class="navbar-brand me-2" href="../index.html">tidyactuarial</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -71,7 +71,7 @@ life status is in force. This function stores the specification only.</p>
 
 
 <dl><dt id="arg-contract">contract<a class="anchor" aria-label="anchor" href="#arg-contract"></a></dt>
-<dd><p>A `tidyact_life_contract` object.</p></dd>
+<dd><p>A <code>tidyact_life_contract</code> object.</p></dd>
 
 
 <dt id="arg-k">k<a class="anchor" aria-label="anchor" href="#arg-k"></a></dt>
@@ -79,52 +79,56 @@ life status is in force. This function stores the specification only.</p>
 
 
 <dt id="arg-timing">timing<a class="anchor" aria-label="anchor" href="#arg-timing"></a></dt>
-<dd><p>Timing of premium payments: `"due"` or `"immediate"`.</p></dd>
+<dd><p>Timing of premium payments: <code>"due"</code> or <code>"immediate"</code>.</p></dd>
 
 
 <dt id="arg-premium-start">premium_start<a class="anchor" aria-label="anchor" href="#arg-premium-start"></a></dt>
-<dd><p>Start of premium payments: `"issue"` or `"deferred"`.</p></dd>
+<dd><p>Start of premium payments: <code>"issue"</code> or <code>"deferred"</code>.</p></dd>
 
 
 <dt id="arg-n-prem">n_prem<a class="anchor" aria-label="anchor" href="#arg-n-prem"></a></dt>
-<dd><p>Premium-paying term in years. Use `NULL` to infer the term
+<dd><p>Premium-paying term in years. Use <code>NULL</code> to infer the term
 from the insurance component. A fractional value is allowed when
-`n_prem * k` is an integer.</p></dd>
+<code>n_prem * k</code> is an integer.</p></dd>
 
 
 <dt id="arg-woolhouse">woolhouse<a class="anchor" aria-label="anchor" href="#arg-woolhouse"></a></dt>
-<dd><p>Woolhouse approximation order: `"none"`, `"first"`, or
-`"second"`.</p></dd>
+<dd><p>Woolhouse approximation order: <code>"none"</code>, <code>"first"</code>, or
+<code>"second"</code>.</p></dd>
 
 
 <dt id="arg-frac">frac<a class="anchor" aria-label="anchor" href="#arg-frac"></a></dt>
-<dd><p>Fractional-age assumption. If `NULL`, the insurance component's
-assumption is used when available; otherwise `"UDD"`.</p></dd>
+<dd><p>Fractional-age assumption. If <code>NULL</code>, the insurance component's
+assumption is used when available; otherwise <code>"UDD"</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>The original contract with a `premium_schedule` component.</p>
+    <p>The original contract with a <code>premium_schedule</code> component.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The fractional-age assumption is resolved when this component is added:
 later replacement of the insurance component does not change this stored
-assumption. `n_prem = NULL` remains unresolved until valuation. Finite
+assumption. <code>n_prem = NULL</code> remains unresolved until valuation. Finite
 schedules must contain a finite, positive whole number of payments.
 Large integer-valued frequencies are stored as doubles when needed.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Other life-contingencies:
+<code><a href="add_annuity.html">add_annuity()</a></code>,
 <code><a href="add_insurance.html">add_insurance()</a></code>,
 <code><a href="annuity_multi.html">annuity_multi()</a></code>,
 <code><a href="annuity_x.html">annuity_x()</a></code>,
 <code><a href="annuity_xy.html">annuity_xy()</a></code>,
+<code><a href="contract_cash_flows.html">contract_cash_flows()</a></code>,
+<code><a href="contract_transition.html">contract_transition</a></code>,
 <code><a href="insurance_variable_k.html">insurance_variable_k()</a></code>,
 <code><a href="insurance_x.html">insurance_x()</a></code>,
 <code><a href="insurance_xy.html">insurance_xy()</a></code>,
 <code><a href="life_contract.html">life_contract()</a></code>,
+<code><a href="mortality_horizon.html">mortality_horizon</a></code>,
 <code><a href="premium_gross.html">premium_gross()</a></code>,
 <code><a href="premium_x.html">premium_x()</a></code>,
 <code><a href="premium_xy.html">premium_xy()</a></code>,

@@ -13,7 +13,7 @@ for \(\hat S(t)\), and constructs a discrete life table by evaluating
 
     <a class="navbar-brand me-2" href="../index.html">tidyactuarial</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -115,48 +115,47 @@ force), or <code>"Balducci"</code>.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A list with two tibbles:</p><ul><li><p><code>km</code>: tibble with columns <code>time</code>, <code>n_risk</code>,
-    <code>d</code>, <code>censored</code>, <code>S</code>, <code>varS</code>, <code>seS</code>,
-    <code>ci_low</code>, <code>ci_high</code>.</p></li>
+<code>d</code>, <code>censored</code>, <code>S</code>, <code>varS</code>, <code>seS</code>,
+<code>ci_low</code>, <code>ci_high</code>.</p></li>
 <li><p><code>lifetable</code>: tibble with columns <code>x</code>, <code>x_next</code>,
-    <code>width</code>, <code>lx</code>, <code>dx</code>, <code>qx</code>, <code>px</code>, <code>mx</code>,
-    <code>ax</code>, <code>Lx</code>, <code>Tx</code>, <code>ex</code>. Carries class
-    <code>"lifetable"</code> and standard attributes for compatibility with
-    downstream functions.</p></li>
+<code>width</code>, <code>lx</code>, <code>dx</code>, <code>qx</code>, <code>px</code>, <code>mx</code>,
+<code>ax</code>, <code>Lx</code>, <code>Tx</code>, <code>ex</code>. Carries class
+<code>"lifetable"</code> and standard attributes for compatibility with
+downstream functions.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The resulting life table is intended for *experience-based* (empirical) life
+    <p>The resulting life table is intended for <em>experience-based</em> (empirical) life
 tables in actuarial/demographic contexts (e.g., cohort studies, population
 indicators). It is not a replacement for graduated/regulatory tables when
 smoothing, extrapolation, or product-specific selection effects are required.</p>
-
-<p>**Kaplan–Meier estimator.** At each observed event time \(t_j\):
+<p><strong>Kaplan–Meier estimator.</strong> At each observed event time \(t_j\):
 $$\hat S(t) = \prod_{t_j \le t} \left(1 - \frac{d_j}{n_j}\right)$$
 where \(n_j\) is the risk set size and \(d_j\) is the number of events.
 Greenwood's variance:
 $$\widehat{\mathrm{Var}}(\hat S(t)) = \hat S(t)^2 \sum_{t_j \le t}
 \frac{d_j}{n_j(n_j - d_j)}.$$
 Pointwise confidence intervals use the log(-log) transformation.</p>
-<p>**Life table mapping.** For each interval \([x, x + \Delta)\):
+<p><strong>Life table mapping.</strong> For each interval \([x, x + \Delta)\):
 $$\ell_x = \text{radix} \cdot \hat S(x), \quad d_x = \ell_x -
   \ell_{x+\Delta}, \quad q_x = d_x / \ell_x.$$</p>
 <p>Exposure \(L_x = \int_x^{x+\Delta} \ell(t)\,dt\) is computed using the
 selected fractional-age assumption (Finan, Section 24):</p><ul><li><p>UDD (Finan, Sec. 24.1):
-    \(L_x \approx \tfrac{\ell_x + \ell_{x+\Delta}}{2} \Delta\)</p></li>
+\(L_x \approx \tfrac{\ell_x + \ell_{x+\Delta}}{2} \Delta\)</p></li>
 <li><p>CF (constant force, Finan, Sec. 24.2):
-    \(L_x = \Delta \cdot (\ell_x - \ell_{x+\Delta}) /
+\(L_x = \Delta \cdot (\ell_x - \ell_{x+\Delta}) /
     \ln(\ell_x / \ell_{x+\Delta})\)</p></li>
 <li><p>Balducci (Finan, Sec. 24.3):
-    \(L_x = \Delta \cdot \ell_x \ell_{x+\Delta} /
+\(L_x = \Delta \cdot \ell_x \ell_{x+\Delta} /
     (\ell_x - \ell_{x+\Delta}) \cdot \ln(\ell_x / \ell_{x+\Delta})\)</p></li>
 </ul><p>Additional columns follow Finan, Sections 23.3, 23.8–23.9:</p><ul><li><p>\(T_x = \sum_{k \ge x} L_k\): total expected years lived after
-    age \(x\) (Finan, Sec. 23.3).</p></li>
+age \(x\) (Finan, Sec. 23.3).</p></li>
 <li><p>\(\mathring{e}_x = T_x / \ell_x\): complete life expectancy
-    (Finan, Sec. 23.3).</p></li>
+(Finan, Sec. 23.3).</p></li>
 <li><p>\(m_x = d_x / L_x\): central death rate (Finan, Sec. 23.9).</p></li>
 <li><p>\(a_x = (L_x - \ell_{x+\Delta}\Delta) / d_x\): mean time
-    lived within the interval by those who die, in years (not a fraction
-    when interval width differs from one). Undefined if there are no deaths.</p></li>
+lived within the interval by those who die, in years (not a fraction
+when interval width differs from one). Undefined if there are no deaths.</p></li>
 </ul><p>Nonfinite time/entry rows are omitted with a warning; the remaining sample
 must be nonempty. Breaks are sorted and deduplicated. Beyond the last
 observation, the KM step is held constant (no tail extrapolation is fitted).
@@ -174,7 +173,7 @@ endpoint survivors; its class alone does not certify that conversion.</p>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="lifetable.html">lifetable</a></code> for building tables from known mortality
-  inputs, <code><a href="plot_km.html">plot_km</a></code> for plotting the KM curve.</p></div>
+inputs, <code><a href="plot_km.html">plot_km</a></code> for plotting the KM curve.</p></div>
     </div>
 
     <div class="section level2">

@@ -38,7 +38,9 @@ discount_factor(
 
 - i:
 
-  Optional numeric vector of conventional interest-rate values.
+  Optional numeric vector of conventional interest-rate values. A
+  [`financial_contract`](https://julianfajardo1908.github.io/tidyactuarial/reference/financial_contract.md)
+  is also accepted.
 
 - i_type:
 

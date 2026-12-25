@@ -1,6 +1,197 @@
 # Changelog
 
+## tidyactuarial 0.3.0
+
+### Corrections
+
+- [`insurance_xy()`](https://julianfajardo1908.github.io/tidyactuarial/reference/insurance_xy.md)
+  no longer replaces an explicit `i_type = "effective"` or `m = 1` by
+  the values stored in a
+  [`life_contract()`](https://julianfajardo1908.github.io/tidyactuarial/reference/life_contract.md).
+  Explicit arguments now take precedence, as in
+  [`insurance_x()`](https://julianfajardo1908.github.io/tidyactuarial/reference/insurance_x.md)
+  and
+  [`annuity_xy()`](https://julianfajardo1908.github.io/tidyactuarial/reference/annuity_xy.md).
+- [`apv_life_flow()`](https://julianfajardo1908.github.io/tidyactuarial/reference/apv_life_flow.md)
+  states whether it valued the whole flow. New attributes `apv_total`
+  (`NA` when a contribution is unknown), `apv_known`, `is_complete` and
+  `n_missing`; a warning is given for incomplete flows. The historical
+  attribute `apv` keeps its meaning (sum of known contributions).
+  Contributions that are zero whatever the unknown mortality is (a zero
+  payment, or a joint status with a known extinction) are now 0 instead
+  of `NA`.
+- [`insurance_variable_k()`](https://julianfajardo1908.github.io/tidyactuarial/reference/insurance_variable_k.md)
+  accepts terms that include the last year of a table that records its
+  closure (`px = 0` or `qx = 1`), which it used to refuse.
+- New opt-in rule for open life tables,
+  `options(tidyactuarial.mortality_horizon = "strict")`. Under it
+  mortality after the last age is never inferred, and recorded terminal
+  probabilities are used by every function. The default results do not
+  change. See
+  [`?mortality_horizon`](https://julianfajardo1908.github.io/tidyactuarial/reference/mortality_horizon.md).
+- When that option is not set, life functions warn if a result depends
+  on mortality after the last age of an open table, which each function
+  closes or truncates by its own historical convention. No number
+  changes. Results inside the observed ages, and tables that record
+  their closure, such as `soa08lt`, give no warning. Setting the option
+  to `"compatible"` accepts the conventions silently.
+- Documentation: `bonds_sample`, `cash_flows_sample` and the other
+  sample data sets are documented once instead of twice; literal
+  Markdown was removed from 30 help topics; a condition that ran off the
+  page in
+  [`accrued_interest()`](https://julianfajardo1908.github.io/tidyactuarial/reference/accrued_interest.md)
+  was reworded.
+- The help of
+  [`amort_schedule()`](https://julianfajardo1908.github.io/tidyactuarial/reference/amort_schedule.md)
+  states that `adjust = "none"` (the default) and `"term"` give the same
+  schedule: the payment is kept and extra principal shortens the term.
+  Calculations and defaults do not change.
+- [`solve_value()`](https://julianfajardo1908.github.io/tidyactuarial/reference/solve_value.md)
+  no longer fails when `args` contains no numeric value.
+- Every function reads a
+  [`life_contract()`](https://julianfajardo1908.github.io/tidyactuarial/reference/life_contract.md)
+  in the same way. After editing `contract$i`,
+  [`insurance_x()`](https://julianfajardo1908.github.io/tidyactuarial/reference/insurance_x.md)
+  kept the previous rate while
+  [`annuity_x()`](https://julianfajardo1908.github.io/tidyactuarial/reference/annuity_x.md)
+  used the new one; now the edited value counts everywhere. Contracts
+  saved by versions that used the names `mortality_table`, `age` and
+  `rate` are valued by all functions.
+- [`premium_x()`](https://julianfajardo1908.github.io/tidyactuarial/reference/premium_x.md)
+  and
+  [`premium_xy()`](https://julianfajardo1908.github.io/tidyactuarial/reference/premium_xy.md)
+  stop when the net premium is not finite, instead of returning `Inf`.
+- `aggregate_distribution(method = "panjer")` works when the probability
+  of no claims underflows (about 745 expected claims in a Poisson
+  model); it used to stop with an unrelated error. On a finite support
+  it reports lost probability as an error, not as a tail.
+- [`aggregate_distribution()`](https://julianfajardo1908.github.io/tidyactuarial/reference/aggregate_distribution.md)
+  keeps the lattice point equal to `max_loss` in the Panjer and analytic
+  methods when the quotient by the step is rounded down, as with 0.3 and
+  0.1. The other two methods already kept it.
+- [`stop_loss_premium()`](https://julianfajardo1908.github.io/tidyactuarial/reference/stop_loss_premium.md)
+  and
+  [`tail_value_at_risk()`](https://julianfajardo1908.github.io/tidyactuarial/reference/tail_value_at_risk.md)
+  use a closed form for Burr XII and log-logistic losses. The previous
+  integral had an absolute tolerance of 1e-8, so small premiums, far
+  retentions or small units of money could be wrong in every digit.
+  Bounded custom losses are integrated with relative tolerance.
+- Variances in
+  [`distribution_moments()`](https://julianfajardo1908.github.io/tidyactuarial/reference/distribution_moments.md),
+  [`aggregate_moments()`](https://julianfajardo1908.github.io/tidyactuarial/reference/aggregate_moments.md)
+  and
+  [`risk_premium()`](https://julianfajardo1908.github.io/tidyactuarial/reference/risk_premium.md)
+  no longer come from subtracting the squared mean in the usual
+  families. For a binomial count with 1e8 trials the old difference
+  returned 25 times the variance.
+- [`value_at_risk()`](https://julianfajardo1908.github.io/tidyactuarial/reference/value_at_risk.md)
+  on observed losses returns the k-th of n observations at level k / n
+  for every n; rounding sometimes gave the next one.
+- [`discretize_severity()`](https://julianfajardo1908.github.io/tidyactuarial/reference/discretize_severity.md)
+  records in its metadata `omitted_mean`, the part of the mean above the
+  last grid point, and `omitted_mean_ratio`, that part relative to the
+  original mean. Printing the result shows both. They measure the effect
+  of the upper limit, not the total error of the discretization.
+- [`simulate_insurance_x()`](https://julianfajardo1908.github.io/tidyactuarial/reference/simulate_insurance_x.md)
+  and
+  [`simulate_annuity_x()`](https://julianfajardo1908.github.io/tidyactuarial/reference/simulate_annuity_x.md)
+  accept for whole life a table that records its closure with `qx = 1`
+  or `px = 0`, such as `soa08lt`, as
+  [`insurance_x()`](https://julianfajardo1908.github.io/tidyactuarial/reference/insurance_x.md)
+  already did. Open tables are still refused.
+- [`annuity_xy()`](https://julianfajardo1908.github.io/tidyactuarial/reference/annuity_xy.md)
+  returns 0 when the three amounts of `benefit` are zero and `n` is
+  finite, instead of an error about the horizon.
+- The error of `add_insurance(type = "pure_endowment")` for one life
+  says how to write that benefit with
+  [`add_annuity()`](https://julianfajardo1908.github.io/tidyactuarial/reference/add_annuity.md).
+- [`plot_km()`](https://julianfajardo1908.github.io/tidyactuarial/reference/plot_km.md)
+  draws the initial stretch with survival 1, from time 0 or from the
+  earliest entry of a study with late entries only. The confidence band
+  does not change: it has no limits where the estimate is 1.
+- [`plot_contingent_cash_flow()`](https://julianfajardo1908.github.io/tidyactuarial/reference/plot_contingent_cash_flow.md):
+  payments of different events on the same date, as in the last year of
+  an endowment, are drawn side by side instead of one over another; a
+  sum that is only part of a valuation is no longer called “Total APV”
+  if the metadata show it; a nonzero balance is never printed as an
+  exact zero; the note on vertical scales appears only with several
+  measures.
+
+### Behavior change
+
+- [`insurance_x()`](https://julianfajardo1908.github.io/tidyactuarial/reference/insurance_x.md)
+  and
+  [`insurance_xy()`](https://julianfajardo1908.github.io/tidyactuarial/reference/insurance_xy.md)
+  now read the insurance stored in a
+  [`life_contract()`](https://julianfajardo1908.github.io/tidyactuarial/reference/life_contract.md)
+  by
+  [`add_insurance()`](https://julianfajardo1908.github.io/tidyactuarial/reference/add_insurance.md).
+  They used to ignore it and return the value of a whole-life insurance
+  of 1, so
+  `contract |> add_insurance("term", n = 2, benefit = 100) |> insurance_x()`
+  now gives another, correct number. Contracts without an insurance and
+  calls without a contract do not change, and arguments written in the
+  call still win. A variable benefit or a pure endowment, which these
+  functions cannot value, stops with the function to use. A message says
+  so once per session, and
+  `options(tidyactuarial.contract_benefits = "ignored")` restores the
+  previous result while old scripts are updated. See
+  [`?contract_transition`](https://julianfajardo1908.github.io/tidyactuarial/reference/contract_transition.md).
+- [`simulate_insurance_x()`](https://julianfajardo1908.github.io/tidyactuarial/reference/simulate_insurance_x.md)
+  and
+  [`simulate_annuity_x()`](https://julianfajardo1908.github.io/tidyactuarial/reference/simulate_annuity_x.md)
+  read the stored benefit in the same way, and stop if it is deferred.
+  They used to simulate a whole-life benefit of 1.
+
+### New features
+
+- [`financial_contract()`](https://julianfajardo1908.github.io/tidyactuarial/reference/financial_contract.md)
+  states an interest law, constant or with one rate per interval of
+  years, and optionally the term, frequency, deferment and timing shared
+  by several calculations. Present and future values, annuities, loans,
+  bond prices and equivalent rates accept it through the pipe or as
+  their rate argument. All existing calls and defaults are unchanged. A
+  constant rate can also be given to
+  [`life_contract()`](https://julianfajardo1908.github.io/tidyactuarial/reference/life_contract.md)
+  in its argument `i`.
+- [`add_annuity()`](https://julianfajardo1908.github.io/tidyactuarial/reference/add_annuity.md)
+  stores a life annuity in a
+  [`life_contract()`](https://julianfajardo1908.github.io/tidyactuarial/reference/life_contract.md);
+  [`annuity_x()`](https://julianfajardo1908.github.io/tidyactuarial/reference/annuity_x.md),
+  [`annuity_xy()`](https://julianfajardo1908.github.io/tidyactuarial/reference/annuity_xy.md)
+  and
+  [`annuity_multi()`](https://julianfajardo1908.github.io/tidyactuarial/reference/annuity_multi.md)
+  value its `benefit`, in money, when they receive the contract; with a
+  life table they keep returning the factor of one unit per year.
+  [`add_insurance()`](https://julianfajardo1908.github.io/tidyactuarial/reference/add_insurance.md)
+  and
+  [`add_annuity()`](https://julianfajardo1908.github.io/tidyactuarial/reference/add_annuity.md)
+  take an optional `id`, so that a contract can hold several benefits;
+  functions that value one benefit select it with `component`. Net
+  premiums and reserves require `component` if there is any other
+  benefit.
+- [`contract_cash_flows()`](https://julianfajardo1908.github.io/tidyactuarial/reference/contract_cash_flows.md)
+  lists every payment of a contract with its event, probability,
+  discount and contribution to the present value, and marks the
+  probabilities that an open life table does not determine. It reports
+  apart the value of the benefits, the premium factor, the value of the
+  premiums and the net value, which is `NA` until the premiums have an
+  amount.
+- [`plot_contingent_cash_flow()`](https://julianfajardo1908.github.io/tidyactuarial/reference/plot_contingent_cash_flow.md)
+  accepts a contract or its payments and can separate components with
+  `by_component = TRUE`.
+  [`plot_cash_flow()`](https://julianfajardo1908.github.io/tidyactuarial/reference/plot_cash_flow.md)
+  recognizes bond and loan tables without naming their columns.
+- [`risk_premium()`](https://julianfajardo1908.github.io/tidyactuarial/reference/risk_premium.md)
+  applies the net, expected value, variance and standard deviation
+  principles to a collective risk model.
+- New topic
+  [`?payment_units`](https://julianfajardo1908.github.io/tidyactuarial/reference/payment_units.md)
+  on amounts per payment and per year.
+
 ## tidyactuarial 0.2.2
+
+CRAN release: 2026-12-20
 
 ### Bug fixes
 

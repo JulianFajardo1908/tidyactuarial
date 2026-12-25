@@ -9,7 +9,7 @@ independent lives, using compact actuarial notation."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">tidyactuarial</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,7 +68,8 @@ independent lives, using compact actuarial notation.</p>
 <span>  woolhouse <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"first"</span>, <span class="st">"second"</span><span class="op">)</span>,</span>
 <span>  <span class="va">frac</span>,</span>
 <span>  tidy <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  <span class="va">...</span></span>
+<span>  <span class="va">...</span>,</span>
+<span>  component <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -163,10 +164,18 @@ amount <code>1 / k</code>.</p></dd>
 <code>rate_type</code>, <code>cohort</code>, <code>term_years</code>,
 <code>deferment_years</code>, <code>payments_per_year</code>, and <code>output</code>.</p></dd>
 
+
+<dt id="arg-component">component<a class="anchor" aria-label="anchor" href="#arg-component"></a></dt>
+<dd><p>Name of the annuity benefit to value when a contract holds
+several.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>If <code>tidy = FALSE</code>, a numeric scalar.</p>
+<p>A <code><a href="life_contract.html">life_contract</a></code> that stores an annuity is valued in money: the
+result is its <code>benefit</code> times the factor, and the tibble adds
+the columns <code>benefit</code> and <code>unit_apv</code>.</p>
 <p>If <code>tidy = TRUE</code>, a one-row tibble with input values, standardized
 interest rate, term used, and APV.</p>
     </div>
@@ -231,15 +240,21 @@ Infinite n means available horizon, not extrapolated lifetime coverage.</p>
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="annuity_x.html">annuity_x</a></code>, <code><a href="insurance_xy.html">insurance_xy</a></code>,
   <code><a href="premium_xy.html">premium_xy</a></code>, <code><a href="t_pxy.html">t_pxy</a></code>, <code><a href="t_px.html">t_px</a></code></p>
+<p><code><a href="mortality_horizon.html">mortality_horizon</a></code> for the treatment of open and
+  closed life tables.</p>
 <p>Other life-contingencies:
+<code><a href="add_annuity.html">add_annuity()</a></code>,
 <code><a href="add_insurance.html">add_insurance()</a></code>,
 <code><a href="add_premium_schedule.html">add_premium_schedule()</a></code>,
 <code><a href="annuity_multi.html">annuity_multi()</a></code>,
 <code><a href="annuity_x.html">annuity_x()</a></code>,
+<code><a href="contract_cash_flows.html">contract_cash_flows()</a></code>,
+<code><a href="contract_transition.html">contract_transition</a></code>,
 <code><a href="insurance_variable_k.html">insurance_variable_k()</a></code>,
 <code><a href="insurance_x.html">insurance_x()</a></code>,
 <code><a href="insurance_xy.html">insurance_xy()</a></code>,
 <code><a href="life_contract.html">life_contract()</a></code>,
+<code><a href="mortality_horizon.html">mortality_horizon</a></code>,
 <code><a href="premium_gross.html">premium_gross()</a></code>,
 <code><a href="premium_x.html">premium_x()</a></code>,
 <code><a href="premium_xy.html">premium_xy()</a></code>,
@@ -265,6 +280,7 @@ Infinite n means available horizon, not extrapolated lifetime coverage.</p>
 <span class="r-in"><span>  status <span class="op">=</span> <span class="st">"joint"</span>,</span></span>
 <span class="r-in"><span>  timing <span class="op">=</span> <span class="st">"due"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>This annuity on two lives depends on mortality after the last age of an open life table, which is unknown. The value uses the historical convention of the function, which counts no survivors beyond the end of the table. Close the table with `lifetable(..., close = TRUE)`, extend it, or request a finite term inside the observed ages. See `?mortality_horizon`.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 3.52856</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Last-survivor annuity-due</span></span></span>
@@ -276,6 +292,7 @@ Infinite n means available horizon, not extrapolated lifetime coverage.</p>
 <span class="r-in"><span>  status <span class="op">=</span> <span class="st">"last"</span>,</span></span>
 <span class="r-in"><span>  timing <span class="op">=</span> <span class="st">"due"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>This annuity on two lives depends on mortality after the last age of an open life table, which is unknown. The value uses the historical convention of the function, which counts no survivors beyond the end of the table. Close the table with `lifetable(..., close = TRUE)`, extend it, or request a finite term inside the observed ages. See `?mortality_horizon`.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5.240099</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Different life tables for the two lives</span></span></span>
@@ -293,6 +310,7 @@ Infinite n means available horizon, not extrapolated lifetime coverage.</p>
 <span class="r-in"><span>  status <span class="op">=</span> <span class="st">"joint"</span>,</span></span>
 <span class="r-in"><span>  timing <span class="op">=</span> <span class="st">"due"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>This annuity on two lives depends on mortality after the last age of an open life table, which is unknown. The value uses the historical convention of the function, which counts no survivors beyond the end of the table. Close the table with `lifetable(..., close = TRUE)`, extend it, or request a finite term inside the observed ages. See `?mortality_horizon`.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 3.553047</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># State-based reversionary-style payments</span></span></span>
@@ -304,6 +322,7 @@ Infinite n means available horizon, not extrapolated lifetime coverage.</p>
 <span class="r-in"><span>  benefit <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>both <span class="op">=</span> <span class="fl">0</span>, x_only <span class="op">=</span> <span class="fl">1</span>, y_only <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  timing <span class="op">=</span> <span class="st">"due"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>This annuity on two lives depends on mortality after the last age of an open life table, which is unknown. The value uses the historical convention of the function, which counts no survivors beyond the end of the table. Close the table with `lifetable(..., close = TRUE)`, extend it, or request a finite term inside the observed ages. See `?mortality_horizon`.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.8752761</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

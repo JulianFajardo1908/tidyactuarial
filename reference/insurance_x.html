@@ -9,7 +9,7 @@ using a life table and compact actuarial notation."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">tidyactuarial</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -63,7 +63,8 @@ using a life table and compact actuarial notation.</p>
 <span>  type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"whole"</span>, <span class="st">"term"</span>, <span class="st">"endowment"</span><span class="op">)</span>,</span>
 <span>  benefit <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  tidy <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  <span class="va">...</span></span>
+<span>  <span class="va">...</span>,</span>
+<span>  component <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -126,6 +127,11 @@ represents separate contracts, not a benefit schedule within one contract.</p></
 <code>term_years</code>, <code>deferral_years</code>, <code>insurance_type</code>, and
 <code>output</code>.</p></dd>
 
+
+<dt id="arg-component">component<a class="anchor" aria-label="anchor" href="#arg-component"></a></dt>
+<dd><p>Name of the insurance benefit to value when a contract holds
+several.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -185,15 +191,21 @@ model specifications and are not implied by this annual contract.</p>
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="annuity_x.html">annuity_x</a></code>, <code><a href="premium_x.html">premium_x</a></code>,
   <code><a href="reserve_x.html">reserve_x</a></code>, <code><a href="t_Ex.html">t_Ex</a></code>, <code><a href="insurance_xy.html">insurance_xy</a></code></p>
+<p><code><a href="mortality_horizon.html">mortality_horizon</a></code> for the treatment of open and
+  closed life tables.</p>
 <p>Other life-contingencies:
+<code><a href="add_annuity.html">add_annuity()</a></code>,
 <code><a href="add_insurance.html">add_insurance()</a></code>,
 <code><a href="add_premium_schedule.html">add_premium_schedule()</a></code>,
 <code><a href="annuity_multi.html">annuity_multi()</a></code>,
 <code><a href="annuity_x.html">annuity_x()</a></code>,
 <code><a href="annuity_xy.html">annuity_xy()</a></code>,
+<code><a href="contract_cash_flows.html">contract_cash_flows()</a></code>,
+<code><a href="contract_transition.html">contract_transition</a></code>,
 <code><a href="insurance_variable_k.html">insurance_variable_k()</a></code>,
 <code><a href="insurance_xy.html">insurance_xy()</a></code>,
 <code><a href="life_contract.html">life_contract()</a></code>,
+<code><a href="mortality_horizon.html">mortality_horizon</a></code>,
 <code><a href="premium_gross.html">premium_gross()</a></code>,
 <code><a href="premium_x.html">premium_x()</a></code>,
 <code><a href="premium_xy.html">premium_xy()</a></code>,
@@ -217,6 +229,7 @@ model specifications and are not implied by this annual contract.</p>
 <span class="r-in"><span>  i <span class="op">=</span> <span class="fl">0.06</span>,</span></span>
 <span class="r-in"><span>  type <span class="op">=</span> <span class="st">"whole"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>This insurance depends on mortality after the last age of an open life table, which is unknown. The value uses the historical convention of the function, which counts no survivors beyond the end of the table. Close the table with `lifetable(..., close = TRUE)`, extend it, or request a finite term inside the observed ages. See `?mortality_horizon`.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.7162609</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 5-year term insurance</span></span></span>
@@ -247,6 +260,7 @@ model specifications and are not implied by this annual contract.</p>
 <span class="r-in"><span>  h <span class="op">=</span> <span class="fl">2</span>,</span></span>
 <span class="r-in"><span>  type <span class="op">=</span> <span class="st">"whole"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>This insurance depends on mortality after the last age of an open life table, which is unknown. The value uses the historical convention of the function, which counts no survivors beyond the end of the table. Close the table with `lifetable(..., close = TRUE)`, extend it, or request a finite term inside the observed ages. See `?mortality_horizon`.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.693477</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Tidy output</span></span></span>

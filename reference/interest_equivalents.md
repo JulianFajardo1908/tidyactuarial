@@ -23,7 +23,9 @@ interest_equivalents(
 
 - i:
 
-  Numeric scalar giving the interest-rate value.
+  Numeric scalar giving the interest-rate value. A
+  [`financial_contract`](https://julianfajardo1908.github.io/tidyactuarial/reference/financial_contract.md)
+  is also accepted.
 
 - m:
 
@@ -55,6 +57,12 @@ A tibble with columns:
 - value:
 
   Equivalent rate value.
+
+For a
+[`financial_contract`](https://julianfajardo1908.github.io/tidyactuarial/reference/financial_contract.md)
+with rates by interval, there is one block for each interval and one for
+the constant law equivalent over all of them, identified by the first
+columns `scope`, `start` and `end`.
 
 ## Details
 

@@ -17,8 +17,11 @@ simulate_aggregate(x, n_sim = 1000L, seed = NULL, max_claims = 1000000L)
 
 - x:
 
-  A \[collective_risk_spec()\] object. Zero-payment specifications
-  produced by \[to_payment_basis()\] are also accepted.
+  A
+  [`collective_risk_spec`](https://julianfajardo1908.github.io/tidyactuarial/reference/collective_risk_spec.md)
+  object. Zero-payment specifications produced by
+  [`to_payment_basis`](https://julianfajardo1908.github.io/tidyactuarial/reference/to_payment_basis.md)
+  are also accepted.
 
 - n_sim:
 
@@ -36,7 +39,7 @@ simulate_aggregate(x, n_sim = 1000L, seed = NULL, max_claims = 1000000L)
 
 ## Value
 
-A tibble with \`simulation\`, \`claim_count\`, and \`aggregate_loss\`.
+A tibble with `simulation`, `claim_count`, and `aggregate_loss`.
 
 ## Details
 

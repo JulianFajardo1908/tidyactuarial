@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">tidyactuarial</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -709,6 +709,73 @@ of the contract itself.</p>
 in the same order in which the actuary specifies it.</p>
 </div>
 <div class="section level2">
+<h2 id="seeing-every-payment-of-the-contract">Seeing every payment of the contract<a class="anchor" aria-label="anchor" href="#seeing-every-payment-of-the-contract"></a>
+</h2>
+<p>An actuarial present value is a sum of contributions.
+<code><a href="../reference/contract_cash_flows.html">contract_cash_flows()</a></code> shows them, one row per possible
+payment, so that the value can be checked by hand. Consider a small
+table with <span class="math inline">\ell_{60},\ldots,\ell_{64} = 1000,
+800, 600, 300, 0</span>.</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">small</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">60</span><span class="op">:</span><span class="fl">64</span>, lx <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">800</span>, <span class="fl">600</span>, <span class="fl">300</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">policy</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/life_contract.html">life_contract</a></span><span class="op">(</span><span class="va">small</span>, x <span class="op">=</span> <span class="fl">60</span>, i <span class="op">=</span> <span class="fl">0.04</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/add_insurance.html">add_insurance</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"term"</span>, n <span class="op">=</span> <span class="fl">3</span>, benefit <span class="op">=</span> <span class="fl">10000</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/add_premium_schedule.html">add_premium_schedule</a></span><span class="op">(</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">ledger</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/contract_cash_flows.html">contract_cash_flows</a></span><span class="op">(</span><span class="va">policy</span>, premium <span class="op">=</span> <span class="st">"net"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">ledger</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">component_id</span>, <span class="va">event</span>, <span class="va">t</span>, <span class="va">cf</span>, <span class="va">probability</span>, <span class="va">discount</span>, <span class="va">pv</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 7</span></span></span>
+<span><span class="co">#&gt;   component_id     event              t     cf probability discount     pv</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> insurance        death_interval     1 <span style="text-decoration: underline;">10</span>000          0.2    0.962  <span style="text-decoration: underline;">1</span>923.</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> insurance        death_interval     2 <span style="text-decoration: underline;">10</span>000          0.2    0.925  <span style="text-decoration: underline;">1</span>849.</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> insurance        death_interval     3 <span style="text-decoration: underline;">10</span>000          0.3    0.889  <span style="text-decoration: underline;">2</span>667.</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> premium_schedule survival           0 -<span style="color: #BB0000; text-decoration: underline;">2</span><span style="color: #BB0000;">771.</span>         1      1     -<span style="color: #BB0000; text-decoration: underline;">2</span><span style="color: #BB0000;">771.</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> premium_schedule survival           1 -<span style="color: #BB0000; text-decoration: underline;">2</span><span style="color: #BB0000;">771.</span>         0.8    0.962 -<span style="color: #BB0000; text-decoration: underline;">2</span><span style="color: #BB0000;">131.</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> premium_schedule survival           2 -<span style="color: #BB0000; text-decoration: underline;">2</span><span style="color: #BB0000;">771.</span>         0.6    0.925 -<span style="color: #BB0000; text-decoration: underline;">1</span><span style="color: #BB0000;">537.</span></span></span></code></pre></div>
+<p>The insurance rows use the probability of dying <strong>inside each
+year, seen from issue</strong>, <span class="math inline">({\ell_{60+t-1}-\ell_{60+t}})/{\ell_{60}}</span>,
+and not the annual rate <span class="math inline">q_{60+t-1}</span>.
+Their sum is the value given by the classic function.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  by_hand <span class="op">=</span> <span class="fl">10000</span> <span class="op">*</span> <span class="op">(</span><span class="fl">0.2</span> <span class="op">/</span> <span class="fl">1.04</span> <span class="op">+</span> <span class="fl">0.2</span> <span class="op">/</span> <span class="fl">1.04</span><span class="op">^</span><span class="fl">2</span> <span class="op">+</span> <span class="fl">0.3</span> <span class="op">/</span> <span class="fl">1.04</span><span class="op">^</span><span class="fl">3</span><span class="op">)</span>,</span>
+<span>  ledger <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">ledger</span><span class="op">$</span><span class="va">pv</span><span class="op">[</span><span class="va">ledger</span><span class="op">$</span><span class="va">component_id</span> <span class="op">==</span> <span class="st">"insurance"</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>  classic <span class="op">=</span> <span class="fu"><a href="../reference/insurance_x.html">insurance_x</a></span><span class="op">(</span><span class="va">policy</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt;  by_hand   ledger  classic </span></span>
+<span><span class="co">#&gt; 6439.178 6439.178 6439.178</span></span></code></pre></div>
+<p>Because the premium is the net premium, the contributions of the
+whole contract add up to zero.</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">ledger</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/plot_contingent_cash_flow.html">plot_contingent_cash_flow</a></span><span class="op">(</span>view <span class="op">=</span> <span class="st">"expected"</span>, by_component <span class="op">=</span> <span class="cn">TRUE</span>, currency <span class="op">=</span> <span class="st">"$"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="life-contingencies_files/figure-html/ledger-plot-1.png" class="r-plt" alt="Expected benefits above the axis and expected premiums below it, in separate panels." width="672"></p>
+<p>A life annuity is added in the same way. The benefit is an
+<strong>annual</strong> amount, so with monthly payments each date
+receives one twelfth.</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">pension</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/life_contract.html">life_contract</a></span><span class="op">(</span><span class="va">small</span>, x <span class="op">=</span> <span class="fl">60</span>, i <span class="op">=</span> <span class="fl">0.04</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/add_annuity.html">add_annuity</a></span><span class="op">(</span>benefit <span class="op">=</span> <span class="fl">1200</span>, n <span class="op">=</span> <span class="fl">3</span>, k <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  ledger <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="fu"><a href="../reference/contract_cash_flows.html">contract_cash_flows</a></span><span class="op">(</span><span class="va">pension</span><span class="op">)</span>, <span class="st">"apv_total"</span><span class="op">)</span>,</span>
+<span>  contract <span class="op">=</span> <span class="fu"><a href="../reference/annuity_x.html">annuity_x</a></span><span class="op">(</span><span class="va">pension</span><span class="op">)</span>,</span>
+<span>  classic <span class="op">=</span> <span class="fl">1200</span> <span class="op">*</span> <span class="fu"><a href="../reference/annuity_x.html">annuity_x</a></span><span class="op">(</span><span class="va">small</span>, x <span class="op">=</span> <span class="fl">60</span>, i <span class="op">=</span> <span class="fl">0.04</span>, n <span class="op">=</span> <span class="fl">3</span>, k <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt;   ledger contract  classic </span></span>
+<span><span class="co">#&gt; 2306.698 2306.698 2306.698</span></span></code></pre></div>
+<p>With the contract, <code><a href="../reference/annuity_x.html">annuity_x()</a></code> values the stored amount
+of money. With a life table, it gives the factor of one unit per
+year.</p>
+<p>If the life table is open and a payment needs mortality after its
+last age, the ledger marks that row as unknown and gives no total. See
+<code><a href="../reference/mortality_horizon.html">?mortality_horizon</a></code>.</p>
+</div>
+<div class="section level2">
 <h2 id="moving-to-a-benchmark-life-table">Moving to a benchmark life table<a class="anchor" aria-label="anchor" href="#moving-to-a-benchmark-life-table"></a>
 </h2>
 <p>The small table above was useful because every quantity could be
@@ -717,7 +784,7 @@ with larger tables.</p>
 <p><code>tidyactuarial</code> includes <code>soa08lt</code>, a tidy
 version of the SOA Illustrative Life Table intended for reproducible
 actuarial examples and benchmark calculations.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"soa08lt"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">soa08lt</span> <span class="op">|&gt;</span></span>
@@ -744,7 +811,7 @@ actuarial examples and benchmark calculations.</p>
 <p>For example, a whole-life annuity-due and a whole-life insurance at
 age 65 can be valued without changing the mathematical language of the
 previous sections.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  quantity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    <span class="st">"Whole-life annuity-due"</span>,</span>

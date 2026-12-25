@@ -11,7 +11,7 @@ work directly with the output of km_lifetable."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">tidyactuarial</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -118,6 +118,12 @@ that drops at each observed event time.</p>
 <p>The confidence band uses <code>geom_stepribbon</code> logic: the data is
 internally expanded so that a ribbon-fill follows the step pattern rather
 than interpolating linearly between event times.</p>
+<p>The curve starts at survival 1 and stays there until the first recorded time.
+It starts at time 0, or at the earliest entry time when
+<code><a href="km_lifetable.html">km_lifetable</a></code> was given late entries only. That stretch has no
+confidence band: the limits of <code><a href="km_lifetable.html">km_lifetable</a></code> are <code>NA</code>
+wherever the estimate is exactly 1 or 0, and they are not filled in here.
+Nothing is added if the first recorded time is not after the start.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

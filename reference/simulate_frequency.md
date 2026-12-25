@@ -15,7 +15,11 @@ simulate_frequency(x, n_sim = 1000L, seed = NULL)
 
 - x:
 
-  A \[frequency_spec()\] or \[empirical_frequency()\] specification.
+  A
+  [`frequency_spec()`](https://julianfajardo1908.github.io/tidyactuarial/reference/frequency_spec.md)
+  or
+  [`empirical_frequency()`](https://julianfajardo1908.github.io/tidyactuarial/reference/empirical_frequency.md)
+  specification.
 
 - n_sim:
 
@@ -28,7 +32,7 @@ simulate_frequency(x, n_sim = 1000L, seed = NULL)
 
 ## Value
 
-A tibble with \`simulation\` and \`claim_count\` columns.
+A tibble with `simulation` and `claim_count` columns.
 
 ## Details
 

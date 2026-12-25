@@ -53,7 +53,9 @@ bond_book_value(
 
 - y:
 
-  Optional numeric scalar. Annual yield rate value.
+  Optional numeric scalar. Annual yield rate value. A
+  [`financial_contract`](https://julianfajardo1908.github.io/tidyactuarial/reference/financial_contract.md)
+  is also accepted.
 
 - y_type:
 

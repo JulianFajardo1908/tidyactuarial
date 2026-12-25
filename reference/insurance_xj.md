@@ -140,13 +140,13 @@ conditional on active status at issue.
 
 The selected probabilities must be finite, in \[0,1\], with cause
 probability no greater than total decrement. Ages must be consecutive
-annual ages. Optional \`q_total\` is checked against \`p_total\`;
-redundant cohort counts are not the valuation basis. \`q_total\` itself
-can be selected to value all exits. Original log accumulation and
-cumulative log survival retain representable values despite overflowing
-annual equivalent rates or underflowing intermediate survival. Scalar
-inputs recycle to a common positive scenario length; \`cause\` and
-\`type\` select one model per call.
+annual ages. Optional `q_total` is checked against `p_total`; redundant
+cohort counts are not the valuation basis. `q_total` itself can be
+selected to value all exits. Original log accumulation and cumulative
+log survival retain representable values despite overflowing annual
+equivalent rates or underflowing intermediate survival. Scalar inputs
+recycle to a common positive scenario length; `cause` and `type` select
+one model per call.
 
 This function follows the compact actuarial notation used throughout
 `tidyactuarial`: `md` is a multiple decrement table, `x` is age at
@@ -160,6 +160,9 @@ is the deferment period.
 for cause-specific decrement probabilities,
 [`lt_tau`](https://julianfajardo1908.github.io/tidyactuarial/reference/lt_tau.md)
 to build a single-decrement life table for the total decrement.
+
+[`mortality_horizon`](https://julianfajardo1908.github.io/tidyactuarial/reference/mortality_horizon.md)
+for the treatment of open and closed life tables.
 
 ## Examples
 

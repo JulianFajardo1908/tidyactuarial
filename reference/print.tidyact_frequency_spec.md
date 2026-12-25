@@ -13,7 +13,7 @@ print(x, ...)
 
 - x:
 
-  A \`tidyact_frequency_spec\` object.
+  A `tidyact_frequency_spec` object.
 
 - ...:
 

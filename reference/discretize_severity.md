@@ -72,6 +72,19 @@ The metadata records:
 
 - the actual probability above `to`;
 
+- `omitted_mean`, the part \\E\[(X-t_0)\_+\]\\ of the mean above \\t_0
+  =\\ `to` that the grid cannot represent (`Inf` if the mean diverges,
+  `NA` if it is not available). TVaR and stop-loss premiums of the
+  discretized model are those of the capped loss, so with a heavy tail
+  compare this amount with the mean before using them;
+
+- `omitted_mean_ratio`, that amount divided by \\E\[X\]\\, also shown
+  when the object is printed. It is `NA` if the mean is infinite or not
+  available. It measures only the effect of the upper limit, not the
+  total error of the discretization: `"upper"`, `"lower"` and
+  `"rounding"` also move probability inside the grid, and no method
+  preserves the variance;
+
 - the explicit tail treatment;
 
 - the original distribution identifier; and
@@ -178,6 +191,7 @@ dx
 #>   values: 0, 100, 200, 300, ...
 #>   probs: 0.001585779, 0.008905010, 0.016251719, 0.022119521, ...
 #> Support: lattice [0, 21600]
+#> Mean omitted above 21600: 9.821e-06 (4.91e-07% of the original mean)
 
 # Inspect the resulting lattice probabilities.
 tibble::tibble(
@@ -212,6 +226,7 @@ discretize_severity(
 #>   values: 0, 250, 500, 750, ...
 #>   probs: 0.007190985, 0.047786257, 0.075222937, 0.088183534, ...
 #> Support: lattice [0, 10000]
+#> Mean omitted above 10000: 0.5448 (0.0272% of the original mean)
 
 # The discretization choices remain auditable.
 dx$metadata$discretization
@@ -232,6 +247,12 @@ dx$metadata$discretization
 #> 
 #> $actual_tail_probability
 #> [1] 9.404758e-09
+#> 
+#> $omitted_mean
+#> [1] 9.820898e-06
+#> 
+#> $omitted_mean_ratio
+#> [1] 4.910449e-09
 #> 
 #> $tail_handling
 #> [1] "assigned_to_upper_grid_point"

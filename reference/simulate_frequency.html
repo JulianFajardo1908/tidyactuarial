@@ -13,7 +13,7 @@ total unless the model itself is specified at portfolio level."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">tidyactuarial</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -66,7 +66,7 @@ total unless the model itself is specified at portfolio level.</p>
 
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>A [frequency_spec()] or [empirical_frequency()] specification.</p></dd>
+<dd><p>A <code><a href="frequency_spec.html">frequency_spec()</a></code> or <code><a href="empirical_frequency.html">empirical_frequency()</a></code> specification.</p></dd>
 
 
 <dt id="arg-n-sim">n_sim<a class="anchor" aria-label="anchor" href="#arg-n-sim"></a></dt>
@@ -80,13 +80,13 @@ random-number state is restored after the call.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A tibble with `simulation` and `claim_count` columns.</p>
+    <p>A tibble with <code>simulation</code> and <code>claim_count</code> columns.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>A missing RNG provider is an error, not a reason to silently
-  approximate the model. For an empirical frequency, the draws follow the
-  observed mass function exactly.</p>
+approximate the model. For an empirical frequency, the draws follow the
+observed mass function exactly.</p>
     </div>
 
     <div class="section level2">

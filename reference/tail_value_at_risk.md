@@ -27,7 +27,7 @@ tail_value_at_risk(x, level = 0.95, value = NULL)
 
 ## Value
 
-A tibble with \`level\`, \`tail_value_at_risk\`, and \`method\`.
+A tibble with `level`, `tail_value_at_risk`, and `method`.
 
 ## Details
 

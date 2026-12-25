@@ -17,8 +17,8 @@ value_at_risk(x, level = 0.95, value = NULL)
 
   A vector of observed losses, a tibble of simulations, a severity
   specification with an exact quantile, or an
-  \[aggregate_distribution()\] result. A zero-payment specification is
-  also accepted.
+  [`aggregate_distribution()`](https://julianfajardo1908.github.io/tidyactuarial/reference/aggregate_distribution.md)
+  result. A zero-payment specification is also accepted.
 
 - level:
 
@@ -27,12 +27,12 @@ value_at_risk(x, level = 0.95, value = NULL)
 - value:
 
   Optional character name of a loss column in a data frame. By default,
-  \`aggregate_loss\`, \`claim_amount\`, \`claim_count\`, \`loss\`, or
-  \`payment\` is selected (in that order).
+  `aggregate_loss`, `claim_amount`, `claim_count`, `loss`, or `payment`
+  is selected (in that order).
 
 ## Value
 
-A tibble with \`level\`, \`value_at_risk\`, and \`method\`.
+A tibble with `level`, `value_at_risk`, and `method`.
 
 ## Details
 
@@ -41,7 +41,7 @@ never renormalized away. Quantiles in its uncomputed tail are rejected.
 For sampled losses the definition is empirical, not a model-based claim.
 FFT count truncation can omit probability at small losses as well as
 large losses. If the omitted count mass could move the selected quantile
-to a smaller amount, VaR is rejected; recompute with a smaller \`tol\`.
+to a smaller amount, VaR is rejected; recompute with a smaller `tol`.
 
 ## Examples
 

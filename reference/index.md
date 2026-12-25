@@ -5,6 +5,8 @@
 Accumulation, discounting, equivalent rates, equations of value,
 cash-flow valuation, and internal rates of return.
 
+- [`financial_contract()`](https://julianfajardo1908.github.io/tidyactuarial/reference/financial_contract.md)
+  : Financial assumptions shared by several valuations
 - [`accumulation_factor()`](https://julianfajardo1908.github.io/tidyactuarial/reference/accumulation_factor.md)
   : Accumulation factor under conventional or time-varying interest
 - [`discount_factor()`](https://julianfajardo1908.github.io/tidyactuarial/reference/discount_factor.md)
@@ -34,6 +36,8 @@ cash-flow valuation, and internal rates of return.
 
 Level and varying annuities, amortization schedules, and loan repayment.
 
+- [`payment_units`](https://julianfajardo1908.github.io/tidyactuarial/reference/payment_units.md)
+  : Payment units of annuities and premiums
 - [`a_angle()`](https://julianfajardo1908.github.io/tidyactuarial/reference/a_angle.md)
   : Level annuity factor a-angle-n
 - [`s_angle()`](https://julianfajardo1908.github.io/tidyactuarial/reference/s_angle.md)
@@ -126,6 +130,10 @@ survival probabilities, life expectancy, and commutation functions.
   : Expected future lifetime from an annual life table
 - [`commutation_table()`](https://julianfajardo1908.github.io/tidyactuarial/reference/commutation_table.md)
   : Build an annual commutation table (discrete ages)
+- [`mortality_horizon`](https://julianfajardo1908.github.io/tidyactuarial/reference/mortality_horizon.md)
+  : Open life tables and the mortality horizon
+- [`contract_transition`](https://julianfajardo1908.github.io/tidyactuarial/reference/contract_transition.md)
+  : Contracts with insurance: transition from version 0.2.2
 
 ## Single-Life Contingencies
 
@@ -136,8 +144,12 @@ workflows for a single life.
   : Create a life-contingency contract specification
 - [`add_insurance()`](https://julianfajardo1908.github.io/tidyactuarial/reference/add_insurance.md)
   : Add an insurance benefit specification to a life contract
+- [`add_annuity()`](https://julianfajardo1908.github.io/tidyactuarial/reference/add_annuity.md)
+  : Add a life-annuity benefit to a life contract
 - [`add_premium_schedule()`](https://julianfajardo1908.github.io/tidyactuarial/reference/add_premium_schedule.md)
   : Add a contingent premium-payment schedule to a life contract
+- [`contract_cash_flows()`](https://julianfajardo1908.github.io/tidyactuarial/reference/contract_cash_flows.md)
+  : Payments of a life contract, one row per possible payment
 - [`annuity_x()`](https://julianfajardo1908.github.io/tidyactuarial/reference/annuity_x.md)
   : Actuarial present value of a life annuity
 - [`insurance_x()`](https://julianfajardo1908.github.io/tidyactuarial/reference/insurance_x.md)
@@ -264,6 +276,8 @@ simulation, and risk measures.
   : Tail Value at Risk (Expected Shortfall)
 - [`stop_loss_premium()`](https://julianfajardo1908.github.io/tidyactuarial/reference/stop_loss_premium.md)
   : Net stop-loss premium
+- [`risk_premium()`](https://julianfajardo1908.github.io/tidyactuarial/reference/risk_premium.md)
+  : Premium principles for a collective risk
 - [`print(`*`<tidyact_aggregate_distribution>`*`)`](https://julianfajardo1908.github.io/tidyactuarial/reference/print.tidyact_aggregate_distribution.md)
   : Print an aggregate loss distribution
 - [`print(`*`<tidyact_collective_risk_spec>`*`)`](https://julianfajardo1908.github.io/tidyactuarial/reference/print.tidyact_collective_risk_spec.md)

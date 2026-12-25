@@ -86,6 +86,9 @@ for life expectancy,
 [`lifetable`](https://julianfajardo1908.github.io/tidyactuarial/reference/lifetable.md)
 for building the life table input.
 
+[`mortality_horizon`](https://julianfajardo1908.github.io/tidyactuarial/reference/mortality_horizon.md)
+for the treatment of open and closed life tables.
+
 ## Examples
 
 ``` r

@@ -9,7 +9,7 @@ actuarial risk models."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">tidyactuarial</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -61,8 +61,8 @@ actuarial risk models.</p>
 
 <dl><dt id="arg-dist">dist<a class="anchor" aria-label="anchor" href="#arg-dist"></a></dt>
 <dd><p>Character scalar identifying the frequency distribution.
-Currently supported values are `"poisson"`, `"binomial"`,
-`"negative_binomial"`, `"geometric"`, and `"custom"`.</p></dd>
+Currently supported values are <code>"poisson"</code>, <code>"binomial"</code>,
+<code>"negative_binomial"</code>, <code>"geometric"</code>, and <code>"custom"</code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -71,8 +71,8 @@ Currently supported values are `"poisson"`, `"binomial"`,
 
 <dt id="arg-custom">custom<a class="anchor" aria-label="anchor" href="#arg-custom"></a></dt>
 <dd><p>Optional named list defining a custom count distribution.
-Used only when `dist = "custom"`. At minimum, the list must contain
-`pmf`, a probability mass function.</p></dd>
+Used only when <code>dist = "custom"</code>. At minimum, the list must contain
+<code>pmf</code>, a probability mass function.</p></dd>
 
 
 <dt id="arg-label">label<a class="anchor" aria-label="anchor" href="#arg-label"></a></dt>
@@ -81,17 +81,17 @@ Used only when `dist = "custom"`. At minimum, the list must contain
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>An object with classes `"tidyact_frequency_spec"` and
-  `"tidyact_distribution_spec"`.</p>
+    <p>An object with classes <code>"tidyact_frequency_spec"</code> and
+<code>"tidyact_distribution_spec"</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>A frequency specification represents a nonnegative integer-valued random
 variable. The constructor stores the probabilistic model only; it does not
 simulate observations, estimate parameters, or calculate aggregate losses.</p>
-<p>Built-in parameterizations follow `stats`: Poisson uses `lambda`, binomial
-uses `size` and `prob`, negative binomial uses `size` and `prob`, and
-geometric uses `prob` with support beginning at zero.</p>
+<p>Built-in parameterizations follow <code>stats</code>: Poisson uses <code>lambda</code>, binomial
+uses <code>size</code> and <code>prob</code>, negative binomial uses <code>size</code> and <code>prob</code>, and
+geometric uses <code>prob</code> with support beginning at zero.</p>
     </div>
 
     <div class="section level2">

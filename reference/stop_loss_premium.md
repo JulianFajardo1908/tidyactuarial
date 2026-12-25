@@ -24,19 +24,20 @@ stop_loss_premium(x, retention = 0, value = NULL)
 
 - value:
 
-  Optional name of a loss column when \`x\` is a data frame.
+  Optional name of a loss column when `x` is a data frame.
 
 ## Value
 
-A tibble with \`retention\`, \`premium\`, and \`method\`.
+A tibble with `retention`, `premium`, and `method`.
 
 ## Details
 
 Closed forms are available for exponential, gamma, lognormal, Weibull,
-and Pareto II severity. Burr XII, log-logistic, and bounded custom
-distributions with a survival provider use explicitly identified
-numerical integration of the survival function. Finite discrete models
-and observations are summed exactly over their mass distributions. For
+Pareto II, Burr XII and log-logistic severity; the last two use the
+incomplete beta function. Bounded custom distributions with a survival
+provider use explicitly identified numerical integration of the survival
+function, with relative error control. Finite discrete models and
+observations are summed exactly over their mass distributions. For
 Panjer and convolution grids the omitted tail contributes exactly
 E\[S\] - sum(s f(s)) - d \* P(S \> L) when d does not exceed the largest
 retained loss L; otherwise a missing tail forbids an exact stop-loss
@@ -45,9 +46,11 @@ subtraction carries a rounding error of order sqrt(n) \* eps \*
 (E\[S\] + d) on an n-point grid; a premium it would perturb by more than
 a relative 1e-6, typically for d at or near L, is refused. The Pareto II
 premium is infinite when shape \<= 1. Per-loss exponential severities
-transformed by \[apply_coverage()\] use closed forms for ordinary and
-franchise deductibles, including unlimited coverage. This avoids
-numerical integration over very large limits.
+transformed by
+[`apply_coverage`](https://julianfajardo1908.github.io/tidyactuarial/reference/apply_coverage.md)
+use closed forms for ordinary and franchise deductibles, including
+unlimited coverage. This avoids numerical integration over very large
+limits.
 
 ## Examples
 

@@ -13,7 +13,7 @@ print(x, ...)
 
 - x:
 
-  A \`tidyact_convolution_spec\` object.
+  A `tidyact_convolution_spec` object.
 
 - ...:
 

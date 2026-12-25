@@ -34,7 +34,9 @@ amort_schedule(
 
 - i:
 
-  Numeric scalar. Annual interest-rate input.
+  Numeric scalar. Annual interest-rate input. A
+  [`financial_contract`](https://julianfajardo1908.github.io/tidyactuarial/reference/financial_contract.md)
+  is also accepted.
 
 - i_type:
 
@@ -73,7 +75,9 @@ amort_schedule(
 
 - adjust:
 
-  Character string. One of `"none"`, `"term"`, or `"payment"`.
+  Character string. One of `"none"` (default), `"term"`, or `"payment"`.
+  The first two give the same schedule and shorten the term; `"payment"`
+  keeps the term and lowers the payment. See Details.
 
 - tol:
 
@@ -147,15 +151,17 @@ schedule period using `k`.
 
 Adjustment policies after extra principal payments:
 
-- `"none"`: keep the original payment and contractual term, unless the
-  loan is fully repaid early.
+- `"none"` (default): the regular payment is not recalculated. Extra
+  principal therefore repays the loan earlier: the term is shortened,
+  not kept.
 
-- `"term"`: keep the regular payment and shorten the term. No special
-  logic is needed: the loop exits naturally when the outstanding balance
-  reaches zero.
+- `"term"`: the same schedule as `"none"`. It states explicitly that the
+  payment is kept and the term is shortened; only the label in the
+  `adjust` column differs.
 
 - `"payment"`: keep the remaining contractual term and recalculate the
-  regular payment after each period.
+  regular payment after each period, so extra principal lowers the later
+  payments.
 
 The original log accumulation rate determines the effective period rate
 and the level payment, avoiding cancellation near zero and saturation of

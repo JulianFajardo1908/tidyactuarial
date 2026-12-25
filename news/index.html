@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">tidyactuarial</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -43,7 +43,69 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.2.2" id="tidyactuarial-022">tidyactuarial 0.2.2<a class="anchor" aria-label="anchor" href="#tidyactuarial-022"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.3.0" id="tidyactuarial-030">tidyactuarial 0.3.0<a class="anchor" aria-label="anchor" href="#tidyactuarial-030"></a></h2>
+<div class="section level3">
+<h3 id="corrections-0-3-0">Corrections<a class="anchor" aria-label="anchor" href="#corrections-0-3-0"></a></h3>
+<ul><li>
+<code><a href="../reference/insurance_xy.html">insurance_xy()</a></code> no longer replaces an explicit <code>i_type = "effective"</code> or <code>m = 1</code> by the values stored in a <code><a href="../reference/life_contract.html">life_contract()</a></code>. Explicit arguments now take precedence, as in <code><a href="../reference/insurance_x.html">insurance_x()</a></code> and <code><a href="../reference/annuity_xy.html">annuity_xy()</a></code>.</li>
+<li>
+<code><a href="../reference/apv_life_flow.html">apv_life_flow()</a></code> states whether it valued the whole flow. New attributes <code>apv_total</code> (<code>NA</code> when a contribution is unknown), <code>apv_known</code>, <code>is_complete</code> and <code>n_missing</code>; a warning is given for incomplete flows. The historical attribute <code>apv</code> keeps its meaning (sum of known contributions). Contributions that are zero whatever the unknown mortality is (a zero payment, or a joint status with a known extinction) are now 0 instead of <code>NA</code>.</li>
+<li>
+<code><a href="../reference/insurance_variable_k.html">insurance_variable_k()</a></code> accepts terms that include the last year of a table that records its closure (<code>px = 0</code> or <code>qx = 1</code>), which it used to refuse.</li>
+<li>New opt-in rule for open life tables, <code>options(tidyactuarial.mortality_horizon = "strict")</code>. Under it mortality after the last age is never inferred, and recorded terminal probabilities are used by every function. The default results do not change. See <code><a href="../reference/mortality_horizon.html">?mortality_horizon</a></code>.</li>
+<li>When that option is not set, life functions warn if a result depends on mortality after the last age of an open table, which each function closes or truncates by its own historical convention. No number changes. Results inside the observed ages, and tables that record their closure, such as <code>soa08lt</code>, give no warning. Setting the option to <code>"compatible"</code> accepts the conventions silently.</li>
+<li>Documentation: <code>bonds_sample</code>, <code>cash_flows_sample</code> and the other sample data sets are documented once instead of twice; literal Markdown was removed from 30 help topics; a condition that ran off the page in <code><a href="../reference/accrued_interest.html">accrued_interest()</a></code> was reworded.</li>
+<li>The help of <code><a href="../reference/amort_schedule.html">amort_schedule()</a></code> states that <code>adjust = "none"</code> (the default) and <code>"term"</code> give the same schedule: the payment is kept and extra principal shortens the term. Calculations and defaults do not change.</li>
+<li>
+<code><a href="../reference/solve_value.html">solve_value()</a></code> no longer fails when <code>args</code> contains no numeric value.</li>
+<li>Every function reads a <code><a href="../reference/life_contract.html">life_contract()</a></code> in the same way. After editing <code>contract$i</code>, <code><a href="../reference/insurance_x.html">insurance_x()</a></code> kept the previous rate while <code><a href="../reference/annuity_x.html">annuity_x()</a></code> used the new one; now the edited value counts everywhere. Contracts saved by versions that used the names <code>mortality_table</code>, <code>age</code> and <code>rate</code> are valued by all functions.</li>
+<li>
+<code><a href="../reference/premium_x.html">premium_x()</a></code> and <code><a href="../reference/premium_xy.html">premium_xy()</a></code> stop when the net premium is not finite, instead of returning <code>Inf</code>.</li>
+<li>
+<code>aggregate_distribution(method = "panjer")</code> works when the probability of no claims underflows (about 745 expected claims in a Poisson model); it used to stop with an unrelated error. On a finite support it reports lost probability as an error, not as a tail.</li>
+<li>
+<code><a href="../reference/aggregate_distribution.html">aggregate_distribution()</a></code> keeps the lattice point equal to <code>max_loss</code> in the Panjer and analytic methods when the quotient by the step is rounded down, as with 0.3 and 0.1. The other two methods already kept it.</li>
+<li>
+<code><a href="../reference/stop_loss_premium.html">stop_loss_premium()</a></code> and <code><a href="../reference/tail_value_at_risk.html">tail_value_at_risk()</a></code> use a closed form for Burr XII and log-logistic losses. The previous integral had an absolute tolerance of 1e-8, so small premiums, far retentions or small units of money could be wrong in every digit. Bounded custom losses are integrated with relative tolerance.</li>
+<li>Variances in <code><a href="../reference/distribution_moments.html">distribution_moments()</a></code>, <code><a href="../reference/aggregate_moments.html">aggregate_moments()</a></code> and <code><a href="../reference/risk_premium.html">risk_premium()</a></code> no longer come from subtracting the squared mean in the usual families. For a binomial count with 1e8 trials the old difference returned 25 times the variance.</li>
+<li>
+<code><a href="../reference/value_at_risk.html">value_at_risk()</a></code> on observed losses returns the k-th of n observations at level k / n for every n; rounding sometimes gave the next one.</li>
+<li>
+<code><a href="../reference/discretize_severity.html">discretize_severity()</a></code> records in its metadata <code>omitted_mean</code>, the part of the mean above the last grid point, and <code>omitted_mean_ratio</code>, that part relative to the original mean. Printing the result shows both. They measure the effect of the upper limit, not the total error of the discretization.</li>
+<li>
+<code><a href="../reference/simulate_insurance_x.html">simulate_insurance_x()</a></code> and <code><a href="../reference/simulate_annuity_x.html">simulate_annuity_x()</a></code> accept for whole life a table that records its closure with <code>qx = 1</code> or <code>px = 0</code>, such as <code>soa08lt</code>, as <code><a href="../reference/insurance_x.html">insurance_x()</a></code> already did. Open tables are still refused.</li>
+<li>
+<code><a href="../reference/annuity_xy.html">annuity_xy()</a></code> returns 0 when the three amounts of <code>benefit</code> are zero and <code>n</code> is finite, instead of an error about the horizon.</li>
+<li>The error of <code>add_insurance(type = "pure_endowment")</code> for one life says how to write that benefit with <code><a href="../reference/add_annuity.html">add_annuity()</a></code>.</li>
+<li>
+<code><a href="../reference/plot_km.html">plot_km()</a></code> draws the initial stretch with survival 1, from time 0 or from the earliest entry of a study with late entries only. The confidence band does not change: it has no limits where the estimate is 1.</li>
+<li>
+<code><a href="../reference/plot_contingent_cash_flow.html">plot_contingent_cash_flow()</a></code>: payments of different events on the same date, as in the last year of an endowment, are drawn side by side instead of one over another; a sum that is only part of a valuation is no longer called “Total APV” if the metadata show it; a nonzero balance is never printed as an exact zero; the note on vertical scales appears only with several measures.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="behavior-change-0-3-0">Behavior change<a class="anchor" aria-label="anchor" href="#behavior-change-0-3-0"></a></h3>
+<ul><li>
+<code><a href="../reference/insurance_x.html">insurance_x()</a></code> and <code><a href="../reference/insurance_xy.html">insurance_xy()</a></code> now read the insurance stored in a <code><a href="../reference/life_contract.html">life_contract()</a></code> by <code><a href="../reference/add_insurance.html">add_insurance()</a></code>. They used to ignore it and return the value of a whole-life insurance of 1, so <code>contract |&gt; add_insurance("term", n = 2, benefit = 100) |&gt; insurance_x()</code> now gives another, correct number. Contracts without an insurance and calls without a contract do not change, and arguments written in the call still win. A variable benefit or a pure endowment, which these functions cannot value, stops with the function to use. A message says so once per session, and <code>options(tidyactuarial.contract_benefits = "ignored")</code> restores the previous result while old scripts are updated. See <code><a href="../reference/contract_transition.html">?contract_transition</a></code>.</li>
+<li>
+<code><a href="../reference/simulate_insurance_x.html">simulate_insurance_x()</a></code> and <code><a href="../reference/simulate_annuity_x.html">simulate_annuity_x()</a></code> read the stored benefit in the same way, and stop if it is deferred. They used to simulate a whole-life benefit of 1.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-features-0-3-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-3-0"></a></h3>
+<ul><li>
+<code><a href="../reference/financial_contract.html">financial_contract()</a></code> states an interest law, constant or with one rate per interval of years, and optionally the term, frequency, deferment and timing shared by several calculations. Present and future values, annuities, loans, bond prices and equivalent rates accept it through the pipe or as their rate argument. All existing calls and defaults are unchanged. A constant rate can also be given to <code><a href="../reference/life_contract.html">life_contract()</a></code> in its argument <code>i</code>.</li>
+<li>
+<code><a href="../reference/add_annuity.html">add_annuity()</a></code> stores a life annuity in a <code><a href="../reference/life_contract.html">life_contract()</a></code>; <code><a href="../reference/annuity_x.html">annuity_x()</a></code>, <code><a href="../reference/annuity_xy.html">annuity_xy()</a></code> and <code><a href="../reference/annuity_multi.html">annuity_multi()</a></code> value its <code>benefit</code>, in money, when they receive the contract; with a life table they keep returning the factor of one unit per year. <code><a href="../reference/add_insurance.html">add_insurance()</a></code> and <code><a href="../reference/add_annuity.html">add_annuity()</a></code> take an optional <code>id</code>, so that a contract can hold several benefits; functions that value one benefit select it with <code>component</code>. Net premiums and reserves require <code>component</code> if there is any other benefit.</li>
+<li>
+<code><a href="../reference/contract_cash_flows.html">contract_cash_flows()</a></code> lists every payment of a contract with its event, probability, discount and contribution to the present value, and marks the probabilities that an open life table does not determine. It reports apart the value of the benefits, the premium factor, the value of the premiums and the net value, which is <code>NA</code> until the premiums have an amount.</li>
+<li>
+<code><a href="../reference/plot_contingent_cash_flow.html">plot_contingent_cash_flow()</a></code> accepts a contract or its payments and can separate components with <code>by_component = TRUE</code>. <code><a href="../reference/plot_cash_flow.html">plot_cash_flow()</a></code> recognizes bond and loan tables without naming their columns.</li>
+<li>
+<code><a href="../reference/risk_premium.html">risk_premium()</a></code> applies the net, expected value, variance and standard deviation principles to a collective risk model.</li>
+<li>New topic <code><a href="../reference/payment_units.html">?payment_units</a></code> on amounts per payment and per year.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.2.2" id="tidyactuarial-022">tidyactuarial 0.2.2<a class="anchor" aria-label="anchor" href="#tidyactuarial-022"></a></h2><p class="text-muted">CRAN release: 2026-12-20</p>
 <div class="section level3">
 <h3 id="bug-fixes-0-2-2">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-2-2"></a></h3>
 <ul><li>

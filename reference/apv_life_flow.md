@@ -89,8 +89,8 @@ apv_life_flow(
 
 A tibble with one row per payment and columns: `t`, `cf`, `surv_prob`,
 `discount`, `expected_cf`, `pv`, and `pv_cum`. If `date` was provided, a
-`date` column is included. The total APV is stored as
-`attr(result, "apv")`. The `contingency` attribute identifies
+`date` column is included. The APV and its completeness are stored as
+attributes; see Details. The `contingency` attribute identifies
 `"survival"` or `"weighted"` (reversionary benefit fraction) for
 [`plot_contingent_cash_flow()`](https://julianfajardo1908.github.io/tidyactuarial/reference/plot_contingent_cash_flow.md).
 
@@ -127,15 +127,31 @@ Discounting uses the log accumulation rate from the original interest
 specification. A displayed discount factor may be zero or infinite even
 when its monetary APV contribution is representable.
 
-Unknown mortality intervals produce missing contributions, unless
-survival has already reached zero. Missing numeric payment times and
-cash flows are retained as missing rows. Cumulative APV follows input
-row order and remains missing after a missing contribution. For
-compatibility, the `apv` attribute is the sum of nonmissing
-contributions (zero if none are known), so it is a subtotal when any
-contribution is missing, not a complete contract valuation. Calendar
-times use actual elapsed days divided by 365.25; all dates must be
-finite and nonmissing. Payments at the same time remain separate rows.
+**Complete and partial valuations.** Unknown mortality intervals produce
+missing contributions. A contribution is known to be zero when the
+payment is zero, when survival has already reached zero, or, for several
+lives, when a known extinction settles the status. Missing numeric
+payment times and cash flows are retained as missing rows. Cumulative
+APV follows input row order and remains missing after a missing
+contribution.
+
+The attributes state what was valued:
+
+- `apv_total`: APV of the whole flow, or `NA` if any contribution is
+  unknown;
+
+- `apv_known`: sum of the known contributions;
+
+- `is_complete` and `n_missing`: completeness and number of unknown
+  contributions;
+
+- `apv`: historical attribute, equal to `apv_known`. It is a subtotal
+  when `is_complete` is `FALSE`, and zero if no contribution is known. A
+  warning is given in that case.
+
+Calendar times use actual elapsed days divided by 365.25; all dates must
+be finite and nonmissing. Payments at the same time remain separate
+rows.
 
 ## Examples
 
@@ -173,4 +189,14 @@ apv_life_flow(
 #> 1     1   100     0.952    0.952        95.2  90.6   90.6
 #> 2     2   100     0.905    0.907        90.5  82.1  173. 
 #> 3     3   100     0.859    0.864        85.9  74.2  247. 
+
+# An open table: the payment at time 8 cannot be valued
+open <- data.frame(x = 60:65, lx = c(1000, 990, 975, 955, 930, 900))
+flow <- suppressWarnings(
+  apv_life_flow(open, ages = 60, t = c(4, 8), cf = c(100, 100), i = 0.05)
+)
+attr(flow, "apv_known")
+#> [1] 76.51133
+attr(flow, "apv_total")
+#> [1] NA
 ```

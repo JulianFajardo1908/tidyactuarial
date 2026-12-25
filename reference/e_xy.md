@@ -117,7 +117,7 @@ with annual `lx` ratios within `1e-10`; unknown probabilities may be
 `NA`. The age tolerance `tol` does not relax this mortality consistency
 threshold.
 
-\*\*Key identity\*\* (Finan, Example 57.4):
+**Key identity** (Finan, Example 57.4):
 \$\$\mathring{e}\_{\overline{xy}} = \mathring{e}\_x + \mathring{e}\_y -
 \mathring{e}\_{xy}.\$\$
 
@@ -132,6 +132,9 @@ for two-life survival probabilities,
 [`annuity_xy`](https://julianfajardo1908.github.io/tidyactuarial/reference/annuity_xy.md)
 for two-life annuity APVs.
 
+[`mortality_horizon`](https://julianfajardo1908.github.io/tidyactuarial/reference/mortality_horizon.md)
+for the treatment of open and closed life tables.
+
 ## Examples
 
 ``` r
@@ -142,24 +145,31 @@ lt <- data.frame(
 
 # Curtate joint-life expectancy (Finan, Sec. 56.4)
 e_xy(lt, x = 60, y = 62, type = "curtate", status = "joint")
+#> Warning: A life expectancy of two lives depends on mortality after the last age of an open life table, which is unknown. The value uses the historical convention of the function, which counts no survivors beyond the end of the table. Close the table with `lifetable(..., close = TRUE)`, extend it, or request a finite term inside the observed ages. See `?mortality_horizon`.
 #> [1] 3.601538
 
 # Curtate last-survivor expectancy (Finan, Sec. 57)
 e_xy(lt, x = 60, y = 62, type = "curtate", status = "last")
+#> Warning: A life expectancy of two lives depends on mortality after the last age of an open life table, which is unknown. The value uses the historical convention of the function, which counts no survivors beyond the end of the table. Close the table with `lifetable(..., close = TRUE)`, extend it, or request a finite term inside the observed ages. See `?mortality_horizon`.
 #> [1] 5.746923
 
 # Verify identity (Finan, Example 57.4):
 # e_{xy-bar} = e_x + e_y - e_xy
 e_joint <- e_xy(lt, x = 60, y = 62, type = "curtate", status = "joint")
+#> Warning: A life expectancy of two lives depends on mortality after the last age of an open life table, which is unknown. The value uses the historical convention of the function, which counts no survivors beyond the end of the table. Close the table with `lifetable(..., close = TRUE)`, extend it, or request a finite term inside the observed ages. See `?mortality_horizon`.
 e_last  <- e_xy(lt, x = 60, y = 62, type = "curtate", status = "last")
+#> Warning: A life expectancy of two lives depends on mortality after the last age of an open life table, which is unknown. The value uses the historical convention of the function, which counts no survivors beyond the end of the table. Close the table with `lifetable(..., close = TRUE)`, extend it, or request a finite term inside the observed ages. See `?mortality_horizon`.
 e_x_val <- e_x(lt, x = 60, type = "curtate")
+#> Warning: A life expectancy depends on mortality after the last age of an open life table, which is unknown. The value uses the historical convention of the function, which counts no survivors beyond the end of the table. Close the table with `lifetable(..., close = TRUE)`, extend it, or request a finite term inside the observed ages. See `?mortality_horizon`.
 e_y_val <- e_x(lt, x = 62, type = "curtate")
+#> Warning: A life expectancy depends on mortality after the last age of an open life table, which is unknown. The value uses the historical convention of the function, which counts no survivors beyond the end of the table. Close the table with `lifetable(..., close = TRUE)`, extend it, or request a finite term inside the observed ages. See `?mortality_horizon`.
 c(last_surv = e_last, sum_minus_joint = e_x_val + e_y_val - e_joint)
 #>       last_surv sum_minus_joint 
 #>        5.746923        5.746923 
 
 # Complete joint-life expectancy under UDD
 e_xy(lt, x = 60, y = 62, type = "complete", frac = "UDD", status = "joint")
+#> Warning: A life expectancy of two lives depends on mortality after the last age of an open life table, which is unknown. The value uses the historical convention of the function, which counts no survivors beyond the end of the table. Close the table with `lifetable(..., close = TRUE)`, extend it, or request a finite term inside the observed ages. See `?mortality_horizon`.
 #> [1] 3.691013
 
 # Temporary: 3-year curtate joint-life
@@ -168,6 +178,7 @@ e_xy(lt, x = 60, y = 62, t = 3, type = "curtate", status = "joint")
 
 # Tidy output
 e_xy(lt, x = 60, y = 62, type = "curtate", status = "joint", tidy = TRUE)
+#> Warning: A life expectancy of two lives depends on mortality after the last age of an open life table, which is unknown. The value uses the historical convention of the function, which counts no survivors beyond the end of the table. Close the table with `lifetable(..., close = TRUE)`, extend it, or request a finite term inside the observed ages. See `?mortality_horizon`.
 #> # A tibble: 1 × 7
 #>       x     y     t type    frac  cohort    ex
 #>   <int> <int> <dbl> <chr>   <chr> <chr>  <dbl>

@@ -81,3 +81,8 @@ established table-horizon convention, including open tables. This is
 truncation, not inference about survival beyond observed ages; extend
 the table before evaluating a longer horizon. Interval tables with
 nonannual widths from `km_lifetable` require annual conversion first.
+
+## See also
+
+[`mortality_horizon`](https://julianfajardo1908.github.io/tidyactuarial/reference/mortality_horizon.md)
+for the treatment of open and closed life tables.

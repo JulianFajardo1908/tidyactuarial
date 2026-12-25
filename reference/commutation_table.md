@@ -70,6 +70,11 @@ metadata. The horizon is therefore different from the truncated integral
 in `e_x`. Reverse cumulative sums are used to obtain \\N_x\\, \\S_x\\,
 \\M_x\\, and \\R_x\\.
 
+## See also
+
+[`mortality_horizon`](https://julianfajardo1908.github.io/tidyactuarial/reference/mortality_horizon.md)
+for the treatment of open and closed life tables.
+
 ## Examples
 
 ``` r
@@ -82,6 +87,7 @@ commutation_table(
   lt = lt,
   i = 0.05
 )
+#> Warning: A commutation table depends on mortality after the last age of an open life table, which is unknown. The value uses the historical convention of the function, which counts no survivors beyond the end of the table. Close the table with `lifetable(..., close = TRUE)`, extend it, or request a finite term inside the observed ages. See `?mortality_horizon`.
 #> # A tibble: 6 × 10
 #>       x     lx    dx     v    Dx     Nx     Sx     Cx    Mx     Rx
 #>   <int>  <dbl> <dbl> <dbl> <dbl>  <dbl>  <dbl>  <dbl> <dbl>  <dbl>
@@ -98,6 +104,7 @@ commutation_table(
   i_type = "nominal_interest",
   m = 12
 )
+#> Warning: A commutation table depends on mortality after the last age of an open life table, which is unknown. The value uses the historical convention of the function, which counts no survivors beyond the end of the table. Close the table with `lifetable(..., close = TRUE)`, extend it, or request a finite term inside the observed ages. See `?mortality_horizon`.
 #> # A tibble: 6 × 10
 #>       x     lx    dx     v    Dx     Nx     Sx     Cx    Mx     Rx
 #>   <int>  <dbl> <dbl> <dbl> <dbl>  <dbl>  <dbl>  <dbl> <dbl>  <dbl>

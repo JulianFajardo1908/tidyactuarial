@@ -35,7 +35,9 @@ annuity_arith(
 
 - i:
 
-  Numeric vector of interest-rate values.
+  Numeric vector of interest-rate values. A
+  [`financial_contract`](https://julianfajardo1908.github.io/tidyactuarial/reference/financial_contract.md)
+  is also accepted.
 
 - i_type:
 
@@ -148,6 +150,7 @@ across different factors, or payments already outside the numeric range.
 Other annuities:
 [`a_angle()`](https://julianfajardo1908.github.io/tidyactuarial/reference/a_angle.md),
 [`annuity_geom()`](https://julianfajardo1908.github.io/tidyactuarial/reference/annuity_geom.md),
+[`payment_units`](https://julianfajardo1908.github.io/tidyactuarial/reference/payment_units.md),
 [`s_angle()`](https://julianfajardo1908.github.io/tidyactuarial/reference/s_angle.md)
 
 ## Examples

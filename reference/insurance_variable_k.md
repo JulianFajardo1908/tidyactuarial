@@ -122,21 +122,25 @@ Fractional mortality is interpolated under the selected assumption.
 Death masses are evaluated directly from annual survivor decrements and
 stable fractional formulas, avoiding subtraction of rounded survival
 probabilities. The table must have consecutive annual ages and
-nonincreasing finite \`lx\`, with positive exposure at issue and support
-through \`x + h + n\`. No extra terminal death year is invented. A zero
-annual survival under CF or Balducci uses the limiting mass at the
-beginning of that annual interval, consistently with the package's
-fractional survival convention.
+nonincreasing finite `lx`, with positive exposure at issue and support
+through `x + h + n`. A terminal `px = 0` or `qx = 1` (or any recorded
+terminal probability) makes the year after the last age observed
+mortality, as in
+[`insurance_x()`](https://julianfajardo1908.github.io/tidyactuarial/reference/insurance_x.md);
+without it no extra terminal death year is invented. A zero annual
+survival under CF or Balducci uses the limiting mass at the beginning of
+that annual interval, consistently with the package's fractional
+survival convention.
 
 This values one policy per call. A benefit vector is a sequence of
 payments, not a vector of policy scenarios; signed benefits are
 supported. Functional benefits are evaluated at times relative to the
-start of coverage, excluding \`h\`; discounting and death probabilities
-use absolute times including \`h\`. The payment is at the end of the
+start of coverage, excluding `h`; discounting and death probabilities
+use absolute times including `h`. The payment is at the end of the
 subperiod of death, not at the exact death time. Full contractual
-amounts are used, without division by \`k\`. \`i_effective\` is
-diagnostic and may round to -1 or Inf for an extreme valid original
-rate; valuation retains the original log accumulation rate.
+amounts are used, without division by `k`. `i_effective` is diagnostic
+and may round to -1 or Inf for an extreme valid original rate; valuation
+retains the original log accumulation rate.
 
 ## See also
 
@@ -147,15 +151,22 @@ for life annuity APVs,
 [`t_px`](https://julianfajardo1908.github.io/tidyactuarial/reference/t_px.md)
 for survival probabilities.
 
+[`mortality_horizon`](https://julianfajardo1908.github.io/tidyactuarial/reference/mortality_horizon.md)
+for the treatment of open and closed life tables.
+
 Other life-contingencies:
+[`add_annuity()`](https://julianfajardo1908.github.io/tidyactuarial/reference/add_annuity.md),
 [`add_insurance()`](https://julianfajardo1908.github.io/tidyactuarial/reference/add_insurance.md),
 [`add_premium_schedule()`](https://julianfajardo1908.github.io/tidyactuarial/reference/add_premium_schedule.md),
 [`annuity_multi()`](https://julianfajardo1908.github.io/tidyactuarial/reference/annuity_multi.md),
 [`annuity_x()`](https://julianfajardo1908.github.io/tidyactuarial/reference/annuity_x.md),
 [`annuity_xy()`](https://julianfajardo1908.github.io/tidyactuarial/reference/annuity_xy.md),
+[`contract_cash_flows()`](https://julianfajardo1908.github.io/tidyactuarial/reference/contract_cash_flows.md),
+[`contract_transition`](https://julianfajardo1908.github.io/tidyactuarial/reference/contract_transition.md),
 [`insurance_x()`](https://julianfajardo1908.github.io/tidyactuarial/reference/insurance_x.md),
 [`insurance_xy()`](https://julianfajardo1908.github.io/tidyactuarial/reference/insurance_xy.md),
 [`life_contract()`](https://julianfajardo1908.github.io/tidyactuarial/reference/life_contract.md),
+[`mortality_horizon`](https://julianfajardo1908.github.io/tidyactuarial/reference/mortality_horizon.md),
 [`premium_gross()`](https://julianfajardo1908.github.io/tidyactuarial/reference/premium_gross.md),
 [`premium_x()`](https://julianfajardo1908.github.io/tidyactuarial/reference/premium_x.md),
 [`premium_xy()`](https://julianfajardo1908.github.io/tidyactuarial/reference/premium_xy.md),

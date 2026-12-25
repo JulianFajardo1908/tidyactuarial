@@ -13,7 +13,7 @@ print(x, ...)
 
 - x:
 
-  A \`tidyact_payment_spec\` object.
+  A `tidyact_payment_spec` object.
 
 - ...:
 
@@ -21,4 +21,4 @@ print(x, ...)
 
 ## Value
 
-\`x\`, invisibly.
+`x`, invisibly.

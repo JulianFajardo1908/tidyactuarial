@@ -9,7 +9,7 @@ lives using compact actuarial notation."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">tidyactuarial</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,7 +67,8 @@ lives using compact actuarial notation.</p>
 <span>  timing <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"immediate"</span>, <span class="st">"due"</span><span class="op">)</span>,</span>
 <span>  woolhouse <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"first"</span>, <span class="st">"second"</span><span class="op">)</span>,</span>
 <span>  frac <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"UDD"</span>, <span class="st">"CF"</span>, <span class="st">"CML"</span>, <span class="st">"Balducci"</span><span class="op">)</span>,</span>
-<span>  status <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"joint"</span>, <span class="st">"last"</span><span class="op">)</span></span>
+<span>  status <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"joint"</span>, <span class="st">"last"</span><span class="op">)</span>,</span>
+<span>  component <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -79,7 +80,9 @@ lives using compact actuarial notation.</p>
 <dd><p>A life table object (data frame or tibble) with column <code>x</code>
 and at least one of <code>lx</code>, <code>px</code>, or <code>qx</code>. For different
 mortality assumptions by life, pass a list of life tables of the same
-length as <code>ages</code>, for example <code>list(lt_male, lt_female)</code>.</p></dd>
+length as <code>ages</code>, for example <code>list(lt_male, lt_female)</code>. A
+<code><a href="life_contract.html">life_contract</a></code> supplies tables, ages, rate, status and the
+terms of its annuity.</p></dd>
 
 
 <dt id="arg-ages">ages<a class="anchor" aria-label="anchor" href="#arg-ages"></a></dt>
@@ -156,20 +159,26 @@ If neither selector is supplied, uses joint-life. Supply only one of
 <code>status</code> and <code>cohort</code>. Omit <code>status</code> for reversionary
 payments, which are determined by <code>alpha</code>.</p></dd>
 
+
+<dt id="arg-component">component<a class="anchor" aria-label="anchor" href="#arg-component"></a></dt>
+<dd><p>Name of the annuity benefit to value when a contract holds
+several.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A single numeric value representing the APV.</p>
+    <p>A single numeric value representing the APV.
+A <code><a href="life_contract.html">life_contract</a></code> that stores an annuity is valued in money: the
+result is its <code>benefit</code> times the factor.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>This implementation supports up to three lives, which covers the most common
 practical multi-life arrangements.</p>
 <p>Supports status-based annuities (joint-life / last-survivor) and a
-joint-and-survivor style annuity (`"reversionary"`) that pays 1 while all
+joint-and-survivor style annuity (<code>"reversionary"</code>) that pays 1 while all
 lives are alive and then pays a fraction \(\alpha\) while at least one life
 remains alive.</p>
-
 <p>This function follows the compact actuarial notation used throughout
 <code>tidyactuarial</code>: <code>i</code> is the interest rate, <code>i_type</code> is the
 interest-rate type, <code>m</code> is the conversion frequency for nominal rates,
@@ -177,9 +186,9 @@ interest-rate type, <code>m</code> is the conversion frequency for nominal rates
 payment frequency.</p>
 <p>Under the assumption of independent future lifetimes, the survival
 probability for the status is calculated as:</p><ul><li><p><strong>Joint-life (first-death):</strong>
-    \({}_t p_{x_1 x_2 \dots x_n} = \prod_{j=1}^n {}_t p_{x_j}\)</p></li>
+\({}_t p_{x_1 x_2 \dots x_n} = \prod_{j=1}^n {}_t p_{x_j}\)</p></li>
 <li><p><strong>Last-survivor:</strong>
-    \({}_t p_{\overline{x_1 x_2 \dots x_n}} = 1 - \prod_{j=1}^n (1 - {}_t p_{x_j})\)</p></li>
+\({}_t p_{\overline{x_1 x_2 \dots x_n}} = 1 - \prod_{j=1}^n (1 - {}_t p_{x_j})\)</p></li>
 </ul><p>For <code>annuity = "reversionary"</code>, the APV is a weighted combination of
 the two statuses:
 $$APV = APV(\text{joint-life}) +
@@ -211,16 +220,22 @@ The calculation does not extrapolate unobserved lives.</p>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="annuity_x.html">annuity_x</a></code> for single-life annuities,
-  <code><a href="t_px.html">t_px</a></code> for survival probabilities.</p>
+<code><a href="t_px.html">t_px</a></code> for survival probabilities.</p>
+<p><code><a href="mortality_horizon.html">mortality_horizon</a></code> for the treatment of open and
+closed life tables.</p>
 <p>Other life-contingencies:
+<code><a href="add_annuity.html">add_annuity()</a></code>,
 <code><a href="add_insurance.html">add_insurance()</a></code>,
 <code><a href="add_premium_schedule.html">add_premium_schedule()</a></code>,
 <code><a href="annuity_x.html">annuity_x()</a></code>,
 <code><a href="annuity_xy.html">annuity_xy()</a></code>,
+<code><a href="contract_cash_flows.html">contract_cash_flows()</a></code>,
+<code><a href="contract_transition.html">contract_transition</a></code>,
 <code><a href="insurance_variable_k.html">insurance_variable_k()</a></code>,
 <code><a href="insurance_x.html">insurance_x()</a></code>,
 <code><a href="insurance_xy.html">insurance_xy()</a></code>,
 <code><a href="life_contract.html">life_contract()</a></code>,
+<code><a href="mortality_horizon.html">mortality_horizon</a></code>,
 <code><a href="premium_gross.html">premium_gross()</a></code>,
 <code><a href="premium_x.html">premium_x()</a></code>,
 <code><a href="premium_xy.html">premium_xy()</a></code>,

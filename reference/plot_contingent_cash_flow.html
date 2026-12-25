@@ -13,7 +13,7 @@ mortality, dates or interest, or an explicitly specified event table."></head><b
 
     <a class="navbar-brand me-2" href="../index.html">tidyactuarial</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -71,7 +71,8 @@ mortality, dates or interest, or an explicitly specified event table.</p>
 <span>  currency <span class="op">=</span> <span class="st">""</span>,</span>
 <span>  col_inflow <span class="op">=</span> <span class="st">"#1B9E77"</span>,</span>
 <span>  col_outflow <span class="op">=</span> <span class="st">"#D95F02"</span>,</span>
-<span>  date_labels <span class="op">=</span> <span class="st">"%Y-%m-%d"</span></span>
+<span>  date_labels <span class="op">=</span> <span class="st">"%Y-%m-%d"</span>,</span>
+<span>  by_component <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -81,7 +82,8 @@ mortality, dates or interest, or an explicitly specified event table.</p>
 
 <dl><dt id="arg--data">.data<a class="anchor" aria-label="anchor" href="#arg--data"></a></dt>
 <dd><p>A nonempty data frame or tibble. Supply an <code><a href="apv_life_flow.html">apv_life_flow()</a></code>
-result, or columns <code>t</code>, <code>cf</code>, <code>probability</code>, <code>discount</code> and <code>event</code>.
+result, a <code><a href="contract_cash_flows.html">contract_cash_flows()</a></code> result, a <code><a href="life_contract.html">life_contract()</a></code> whose payments are all
+resolved, or columns <code>t</code>, <code>cf</code>, <code>probability</code>, <code>discount</code> and <code>event</code>.
 Optional <code>date</code> supplies the horizontal calendar axis. Optional
 <code>expected_cf</code> and <code>pv</code> are reused after consistency checks.</p></dd>
 
@@ -118,7 +120,8 @@ as in <code><a href="plot_cash_flow.html">plot_cash_flow()</a></code>. Probabili
 
 
 <dt id="arg-currency">currency<a class="anchor" aria-label="anchor" href="#arg-currency"></a></dt>
-<dd><p>Monetary prefix; never applied to probabilities or weights.</p></dd>
+<dd><p>Monetary prefix; never applied to probabilities, weights or
+premium factors.</p></dd>
 
 
 <dt id="arg-col-inflow-col-outflow">col_inflow, col_outflow<a class="anchor" aria-label="anchor" href="#arg-col-inflow-col-outflow"></a></dt>
@@ -128,13 +131,21 @@ as in <code><a href="plot_cash_flow.html">plot_cash_flow()</a></code>. Probabili
 <dt id="arg-date-labels">date_labels<a class="anchor" aria-label="anchor" href="#arg-date-labels"></a></dt>
 <dd><p>Calendar label format for <code><a href="https://ggplot2.tidyverse.org/reference/scale_date.html" class="external-link">ggplot2::scale_x_date()</a></code>.</p></dd>
 
+
+<dt id="arg-by-component">by_component<a class="anchor" aria-label="anchor" href="#arg-by-component"></a></dt>
+<dd><p>Logical. Draw each <code>component_id</code> of
+<code><a href="contract_cash_flows.html">contract_cash_flows()</a></code> in its own column of panels. The unnamed components
+are titled "Insurance", "Annuity" and "Premiums"; an <code>id</code> is shown as written.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An editable <code>ggplot2</code> object. Its tibble <code>data</code> has one row per
 payment per selected measure: <code>row</code>, <code>t</code>, <code>x</code>, <code>event</code>, <code>measure</code>, <code>value</code>,
-<code>plot_value</code> and <code>label</code>. <code>value</code> retains original units; extreme monetary
-panels use scaled <code>plot_value</code> with the power of ten in the panel title.</p>
+<code>plot_value</code>, <code>label</code> and <code>x_plot</code>. <code>value</code> retains original units; extreme
+monetary panels use scaled <code>plot_value</code> with the power of ten in the panel
+title. <code>x_plot</code> is the drawn position, equal to <code>x</code> unless several rows share
+a date.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -150,9 +161,11 @@ time of death. Continuous death-time benefits require a different model.</p>
 <p>In explicit event tables, <code>event</code> contains <code>"survival"</code>, <code>"death_interval"</code>
 or <code>"certain"</code> (the last requires probability one). Interval probabilities
 must be supplied; the plot never differences arbitrary rows of a stream.
-Rows may represent different events at the same date; probabilities are
-never added or netted. Coincident stems can overlap; points identify their
-endpoints and no payment date is moved. Negative amounts denote outflows.</p>
+Rows may represent different events at the same date, as the death benefit and
+the survival benefit in the last year of an endowment. They are never added or
+netted: their stems are drawn side by side around the common date, from left to
+right in the order of the rows, and the caption says so. Only the drawing moves; <code>t</code> and <code>x</code> keep the payment date.
+Negative amounts denote outflows.</p>
 <p>For new <code><a href="apv_life_flow.html">apv_life_flow()</a></code> results, contingency metadata distinguishes binary
 survival from a reversionary expected benefit fraction. For the latter,
 <code>surv_prob</code> is \(P(\text{all alive})+\alpha P(\text{some but not all alive})\),
@@ -160,16 +173,28 @@ not generally a probability: the second panel is labeled <strong>Expected benefi
 fraction</strong>. Results lacking metadata use the conservative label <strong>Payment
 weight</strong>; no event is inferred from column names alone. Explicit tables can
 use <code>event = "weighted"</code> for such finite multipliers as well.</p>
-<p><code><a href="life_contract.html">life_contract()</a></code> stores a specification, and <code><a href="insurance_x.html">insurance_x()</a></code>/<code><a href="annuity_x.html">annuity_x()</a></code>
-return aggregate values rather than payment schedules. These objects cannot
-be plotted directly: supply an explicit payment table instead. The plot
-does not expand contracts or reevaluate actuarial assumptions.</p>
+<p>A <code><a href="life_contract.html">life_contract()</a></code> with benefits is listed by <code><a href="contract_cash_flows.html">contract_cash_flows()</a></code> and
+then plotted; the plot itself computes no probability or discount.
+<code><a href="insurance_x.html">insurance_x()</a></code>/<code><a href="annuity_x.html">annuity_x()</a></code> return aggregate values, not payments, and
+cannot be plotted. Monetary payments and unresolved premiums, which are
+factors per unit of annual premium, never share a plot: resolve them with
+<code>contract_cash_flows(premium = "net")</code> or with an amount, or keep only some
+components. Premiums alone are drawn as factors: the panels and the subtitle
+say so, without currency or cash-flow colors. An explicit table can do the
+same with a column <code>unit</code> equal to <code>"factor"</code>. Tables with unknown
+probabilities are refused.</p>
+<p><strong>Subtitle.</strong> It says "Total APV" unless the attributes of
+<code><a href="contract_cash_flows.html">contract_cash_flows()</a></code> or <code><a href="apv_life_flow.html">apv_life_flow()</a></code> show that the rows are only a
+part: some probability was unknown, some component was left out, or the sum
+differs from the recorded total. Tables that lost those attributes cannot be
+recognized. A total that is only the rounding left by amounts that balance is
+reported as such, with its computed value, and never as an exact zero.</p>
 <p>All required numeric values must be finite, with nonnegative <code>t</code> and
 <code>discount</code>, and probabilities in \([0,1]\) for binary events. Missing or
 inconsistent rows are rejected, never silently removed. Supplied expected
 amounts and PVs must agree with the identities to relative tolerance 1e-10;
-they are retained, not replaced. The plot ignores cached APV/cumulative
-attributes and sums the displayed contributions. Calendar dates and stored
+they are retained, not replaced. The plot always sums the displayed
+contributions; cached attributes only decide how that sum is named. Calendar dates and stored
 <code>t</code> are retained; in particular <code><a href="apv_life_flow.html">apv_life_flow()</a></code> uses actual days/365.25.
 All rows must share a valuation origin and monetary unit.</p>
     </div>
@@ -198,6 +223,14 @@ All rows must share a valuation origin and monetary unit.</p>
 <span class="r-in"><span><span class="va">death_flows</span> <span class="op">|&gt;</span> <span class="fu">plot_contingent_cash_flow</span><span class="op">(</span>view <span class="op">=</span> <span class="st">"pv"</span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Term insurance: contributions to APV"</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="plot_contingent_cash_flow-3.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># From the contract to the plot</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="life_contract.html">life_contract</a></span><span class="op">(</span><span class="va">lt</span>, x <span class="op">=</span> <span class="fl">60</span>, i <span class="op">=</span> <span class="fl">0.04</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="add_insurance.html">add_insurance</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"endowment"</span>, n <span class="op">=</span> <span class="fl">3</span>, benefit <span class="op">=</span> <span class="fl">10000</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="add_premium_schedule.html">add_premium_schedule</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="contract_cash_flows.html">contract_cash_flows</a></span><span class="op">(</span>premium <span class="op">=</span> <span class="st">"net"</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu">plot_contingent_cash_flow</span><span class="op">(</span>view <span class="op">=</span> <span class="st">"expected"</span>, by_component <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="plot_contingent_cash_flow-4.png" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

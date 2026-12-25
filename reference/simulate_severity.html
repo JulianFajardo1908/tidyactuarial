@@ -11,7 +11,7 @@ claim amount, not an aggregate or a fitted severity estimate."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">tidyactuarial</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -63,7 +63,7 @@ claim amount, not an aggregate or a fitted severity estimate.</p>
 
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>A [severity_spec()], [empirical_severity()], or compatible payment
+<dd><p>A <code><a href="severity_spec.html">severity_spec()</a></code>, <code><a href="empirical_severity.html">empirical_severity()</a></code>, or compatible payment
 severity specification.</p></dd>
 
 
@@ -78,13 +78,13 @@ state when supplied.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A tibble with `simulation` and `claim_amount` columns.</p>
+    <p>A tibble with <code>simulation</code> and <code>claim_amount</code> columns.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>A missing RNG provider produces an explicit error. Zero severities
-  are retained; no implicit conversion from per-loss to per-payment basis
-  takes place.</p>
+are retained; no implicit conversion from per-loss to per-payment basis
+takes place.</p>
     </div>
 
     <div class="section level2">

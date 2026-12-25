@@ -13,7 +13,7 @@ monetary amount."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">tidyactuarial</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,7 +67,7 @@ monetary amount.</p>
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
 <dd><p>A vector of observed losses, a tibble of simulations, a severity
-specification with an exact quantile, or an [aggregate_distribution()]
+specification with an exact quantile, or an <code><a href="aggregate_distribution.html">aggregate_distribution()</a></code>
 result. A zero-payment specification is also accepted.</p></dd>
 
 
@@ -77,22 +77,22 @@ result. A zero-payment specification is also accepted.</p></dd>
 
 <dt id="arg-value">value<a class="anchor" aria-label="anchor" href="#arg-value"></a></dt>
 <dd><p>Optional character name of a loss column in a data frame.
-By default, `aggregate_loss`, `claim_amount`, `claim_count`, `loss`, or
-`payment` is selected (in that order).</p></dd>
+By default, <code>aggregate_loss</code>, <code>claim_amount</code>, <code>claim_count</code>, <code>loss</code>, or
+<code>payment</code> is selected (in that order).</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A tibble with `level`, `value_at_risk`, and `method`.</p>
+    <p>A tibble with <code>level</code>, <code>value_at_risk</code>, and <code>method</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The tail probability retained by an aggregate-distribution object
-  is never renormalized away. Quantiles in its uncomputed tail are rejected.
-  For sampled losses the definition is empirical, not a model-based claim.
-  FFT count truncation can omit probability at small losses as well as
-  large losses. If the omitted count mass could move the selected quantile
-  to a smaller amount, VaR is rejected; recompute with a smaller `tol`.</p>
+is never renormalized away. Quantiles in its uncomputed tail are rejected.
+For sampled losses the definition is empirical, not a model-based claim.
+FFT count truncation can omit probability at small losses as well as
+large losses. If the omitted count mass could move the selected quantile
+to a smaller amount, VaR is rejected; recompute with a smaller <code>tol</code>.</p>
     </div>
 
     <div class="section level2">

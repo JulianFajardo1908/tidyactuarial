@@ -11,7 +11,7 @@ independent future lifetimes and using compact actuarial notation."></head><body
 
     <a class="navbar-brand me-2" href="../index.html">tidyactuarial</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,7 +69,8 @@ independent future lifetimes and using compact actuarial notation.</p>
 <span>  benefit <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  <span class="va">frac</span>,</span>
 <span>  tidy <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  <span class="va">...</span></span>
+<span>  <span class="va">...</span>,</span>
+<span>  component <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -146,6 +147,11 @@ probabilities. One of <code>"UDD"</code>, <code>"CF"</code>, <code>"CML"</code>,
 <code>rate_type</code>, <code>insurance_type</code>, <code>cohort</code>,
 <code>term_years</code>, <code>deferment_years</code>, and <code>output</code>.</p></dd>
 
+
+<dt id="arg-component">component<a class="anchor" aria-label="anchor" href="#arg-component"></a></dt>
+<dd><p>Name of the insurance benefit to value when a contract holds
+several.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -220,14 +226,18 @@ conditional on that status surviving to <code>h</code>, and
     <div class="dont-index"><p><code><a href="annuity_xy.html">annuity_xy</a></code>, <code><a href="premium_xy.html">premium_xy</a></code>,
   <code><a href="insurance_x.html">insurance_x</a></code>, <code><a href="t_pxy.html">t_pxy</a></code></p>
 <p>Other life-contingencies:
+<code><a href="add_annuity.html">add_annuity()</a></code>,
 <code><a href="add_insurance.html">add_insurance()</a></code>,
 <code><a href="add_premium_schedule.html">add_premium_schedule()</a></code>,
 <code><a href="annuity_multi.html">annuity_multi()</a></code>,
 <code><a href="annuity_x.html">annuity_x()</a></code>,
 <code><a href="annuity_xy.html">annuity_xy()</a></code>,
+<code><a href="contract_cash_flows.html">contract_cash_flows()</a></code>,
+<code><a href="contract_transition.html">contract_transition</a></code>,
 <code><a href="insurance_variable_k.html">insurance_variable_k()</a></code>,
 <code><a href="insurance_x.html">insurance_x()</a></code>,
 <code><a href="life_contract.html">life_contract()</a></code>,
+<code><a href="mortality_horizon.html">mortality_horizon</a></code>,
 <code><a href="premium_gross.html">premium_gross()</a></code>,
 <code><a href="premium_x.html">premium_x()</a></code>,
 <code><a href="premium_xy.html">premium_xy()</a></code>,

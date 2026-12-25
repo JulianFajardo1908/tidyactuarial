@@ -35,7 +35,9 @@ amort_schedule_general(
 - i:
 
   Numeric vector of interest-rate inputs. It must have length 1 or `n`.
-  A scalar is recycled over all periods.
+  A scalar is recycled over all periods. A
+  [`financial_contract`](https://julianfajardo1908.github.io/tidyactuarial/reference/financial_contract.md)
+  is also accepted.
 
 - i_type:
 

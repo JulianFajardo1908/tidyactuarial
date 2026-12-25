@@ -17,7 +17,7 @@ aggregate-loss functions."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">tidyactuarial</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -118,6 +118,16 @@ Must satisfy <code>0 &lt; tail_prob &lt; 1</code>.</p></dd>
 <li><p>whether <code>to</code> was supplied or selected from <code>tail_prob</code>;</p></li>
 <li><p>the requested <code>tail_prob</code> when applicable;</p></li>
 <li><p>the actual probability above <code>to</code>;</p></li>
+<li><p><code>omitted_mean</code>, the part \(E[(X-t_0)_+]\) of the mean above \(t_0 =\)
+<code>to</code> that the grid cannot represent (<code>Inf</code> if the mean diverges, <code>NA</code> if it
+is not available). TVaR and stop-loss premiums of the discretized model are
+those of the capped loss, so with a heavy tail compare this amount with the
+mean before using them;</p></li>
+<li><p><code>omitted_mean_ratio</code>, that amount divided by \(E[X]\), also shown when the
+object is printed. It is <code>NA</code> if the mean is infinite or not available. It
+measures only the effect of the upper limit, not the total error of the
+discretization: <code>"upper"</code>, <code>"lower"</code> and <code>"rounding"</code> also move probability
+inside the grid, and no method preserves the variance;</p></li>
 <li><p>the explicit tail treatment;</p></li>
 <li><p>the original distribution identifier; and</p></li>
 <li><p>the source of the limited mean for the unbiased method.</p></li>
@@ -232,6 +242,7 @@ in <code>support</code>.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   values: 0, 100, 200, 300, ...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   probs: 0.001585779, 0.008905010, 0.016251719, 0.022119521, ...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Support: lattice [0, 21600]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mean omitted above 21600: 9.821e-06 (4.91e-07% of the original mean)</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Inspect the resulting lattice probabilities.</span></span></span>
 <span class="r-in"><span><span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span></span>
@@ -266,6 +277,7 @@ in <code>support</code>.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   values: 0, 250, 500, 750, ...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   probs: 0.007190985, 0.047786257, 0.075222937, 0.088183534, ...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Support: lattice [0, 10000]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mean omitted above 10000: 0.5448 (0.0272% of the original mean)</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The discretization choices remain auditable.</span></span></span>
 <span class="r-in"><span><span class="va">dx</span><span class="op">$</span><span class="va">metadata</span><span class="op">$</span><span class="va">discretization</span></span></span>
@@ -286,6 +298,12 @@ in <code>support</code>.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $actual_tail_probability</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 9.404758e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $omitted_mean</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 9.820898e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $omitted_mean_ratio</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 4.910449e-09</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $tail_handling</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "assigned_to_upper_grid_point"</span>

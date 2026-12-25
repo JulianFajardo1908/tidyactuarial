@@ -17,7 +17,8 @@ insurance_x(
   type = c("whole", "term", "endowment"),
   benefit = 1,
   tidy = FALSE,
-  ...
+  ...,
+  component = NULL
 )
 ```
 
@@ -76,6 +77,10 @@ insurance_x(
   Transitional compatibility for older calls using `mortality_table`,
   `age`, `rate`, `rate_type`, `term_years`, `deferral_years`,
   `insurance_type`, and `output`.
+
+- component:
+
+  Name of the insurance benefit to value when a contract holds several.
 
 ## Value
 
@@ -154,15 +159,22 @@ specifications and are not implied by this annual contract.
 [`t_Ex`](https://julianfajardo1908.github.io/tidyactuarial/reference/t_Ex.md),
 [`insurance_xy`](https://julianfajardo1908.github.io/tidyactuarial/reference/insurance_xy.md)
 
+[`mortality_horizon`](https://julianfajardo1908.github.io/tidyactuarial/reference/mortality_horizon.md)
+for the treatment of open and closed life tables.
+
 Other life-contingencies:
+[`add_annuity()`](https://julianfajardo1908.github.io/tidyactuarial/reference/add_annuity.md),
 [`add_insurance()`](https://julianfajardo1908.github.io/tidyactuarial/reference/add_insurance.md),
 [`add_premium_schedule()`](https://julianfajardo1908.github.io/tidyactuarial/reference/add_premium_schedule.md),
 [`annuity_multi()`](https://julianfajardo1908.github.io/tidyactuarial/reference/annuity_multi.md),
 [`annuity_x()`](https://julianfajardo1908.github.io/tidyactuarial/reference/annuity_x.md),
 [`annuity_xy()`](https://julianfajardo1908.github.io/tidyactuarial/reference/annuity_xy.md),
+[`contract_cash_flows()`](https://julianfajardo1908.github.io/tidyactuarial/reference/contract_cash_flows.md),
+[`contract_transition`](https://julianfajardo1908.github.io/tidyactuarial/reference/contract_transition.md),
 [`insurance_variable_k()`](https://julianfajardo1908.github.io/tidyactuarial/reference/insurance_variable_k.md),
 [`insurance_xy()`](https://julianfajardo1908.github.io/tidyactuarial/reference/insurance_xy.md),
 [`life_contract()`](https://julianfajardo1908.github.io/tidyactuarial/reference/life_contract.md),
+[`mortality_horizon`](https://julianfajardo1908.github.io/tidyactuarial/reference/mortality_horizon.md),
 [`premium_gross()`](https://julianfajardo1908.github.io/tidyactuarial/reference/premium_gross.md),
 [`premium_x()`](https://julianfajardo1908.github.io/tidyactuarial/reference/premium_x.md),
 [`premium_xy()`](https://julianfajardo1908.github.io/tidyactuarial/reference/premium_xy.md),
@@ -186,6 +198,7 @@ insurance_x(
   i = 0.06,
   type = "whole"
 )
+#> Warning: This insurance depends on mortality after the last age of an open life table, which is unknown. The value uses the historical convention of the function, which counts no survivors beyond the end of the table. Close the table with `lifetable(..., close = TRUE)`, extend it, or request a finite term inside the observed ages. See `?mortality_horizon`.
 #> [1] 0.7162609
 
 # 5-year term insurance
@@ -216,6 +229,7 @@ insurance_x(
   h = 2,
   type = "whole"
 )
+#> Warning: This insurance depends on mortality after the last age of an open life table, which is unknown. The value uses the historical convention of the function, which counts no survivors beyond the end of the table. Close the table with `lifetable(..., close = TRUE)`, extend it, or request a finite term inside the observed ages. See `?mortality_horizon`.
 #> [1] 0.693477
 
 # Tidy output

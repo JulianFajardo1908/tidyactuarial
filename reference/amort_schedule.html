@@ -11,7 +11,7 @@ either the remaining term or the remaining payment amount."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">tidyactuarial</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,7 +83,8 @@ either the remaining term or the remaining payment amount.</p>
 
 
 <dt id="arg-i">i<a class="anchor" aria-label="anchor" href="#arg-i"></a></dt>
-<dd><p>Numeric scalar. Annual interest-rate input.</p></dd>
+<dd><p>Numeric scalar. Annual interest-rate input.
+A <code><a href="financial_contract.html">financial_contract</a></code> is also accepted.</p></dd>
 
 
 <dt id="arg-i-type">i_type<a class="anchor" aria-label="anchor" href="#arg-i-type"></a></dt>
@@ -118,8 +119,10 @@ If <code>NULL</code>, it is computed from the loan data.</p></dd>
 
 
 <dt id="arg-adjust">adjust<a class="anchor" aria-label="anchor" href="#arg-adjust"></a></dt>
-<dd><p>Character string. One of <code>"none"</code>, <code>"term"</code>, or
-<code>"payment"</code>.</p></dd>
+<dd><p>Character string. One of <code>"none"</code> (default),
+<code>"term"</code>, or <code>"payment"</code>. The first two give the same schedule and
+shorten the term; <code>"payment"</code> keeps the term and lowers the payment.
+See Details.</p></dd>
 
 
 <dt id="arg-tol">tol<a class="anchor" aria-label="anchor" href="#arg-tol"></a></dt>
@@ -177,13 +180,15 @@ zero-balance detection.</p></dd>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The annual rate is converted internally to an effective rate per schedule
 period using <code>k</code>.</p>
-<p>Adjustment policies after extra principal payments:</p><ul><li><p><code>"none"</code>: keep the original payment and contractual term,
-        unless the loan is fully repaid early.</p></li>
-<li><p><code>"term"</code>: keep the regular payment and shorten the term.
-        No special logic is needed: the loop exits naturally when the
-        outstanding balance reaches zero.</p></li>
+<p>Adjustment policies after extra principal payments:</p><ul><li><p><code>"none"</code> (default): the regular payment is not recalculated.
+        Extra principal therefore repays the loan earlier: the term is
+        shortened, not kept.</p></li>
+<li><p><code>"term"</code>: the same schedule as <code>"none"</code>. It states
+        explicitly that the payment is kept and the term is shortened; only
+        the label in the <code>adjust</code> column differs.</p></li>
 <li><p><code>"payment"</code>: keep the remaining contractual term and
-        recalculate the regular payment after each period.</p></li>
+        recalculate the regular payment after each period, so extra principal
+        lowers the later payments.</p></li>
 </ul><p>The original log accumulation rate determines the effective period rate
 and the level payment, avoiding cancellation near zero and saturation of
 the annual equivalent. The periodic rate must remain finite and greater

@@ -11,7 +11,7 @@ last-survivor (second death)."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">tidyactuarial</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -134,9 +134,9 @@ selector is supplied. Appended to preserve existing positional calls.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>Numeric vector, or tibble if <code>tidy = TRUE</code>. The tibble
-  retains its existing columns, including <code>cohort</code>: <code>"first"</code>
-  for joint-life and <code>"last"</code> for last survivor, also when the
-  selection is made using <code>status</code>.</p>
+retains its existing columns, including <code>cohort</code>: <code>"first"</code>
+for joint-life and <code>"last"</code> for last survivor, also when the
+selection is made using <code>status</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -165,7 +165,7 @@ nonnegative, nonincreasing <code>lx</code>. Observed <code>px</code>/<code>qx</c
 be probabilities consistent with annual <code>lx</code> ratios within
 <code>1e-10</code>; unknown probabilities may be <code>NA</code>. The age tolerance
 <code>tol</code> does not relax this mortality consistency threshold.</p>
-<p>**Key identity** (Finan, Example 57.4):
+<p><strong>Key identity</strong> (Finan, Example 57.4):
 $$\mathring{e}_{\overline{xy}} = \mathring{e}_x + \mathring{e}_y
   - \mathring{e}_{xy}.$$</p>
 <p>This can be used to cross-validate results.</p>
@@ -173,8 +173,10 @@ $$\mathring{e}_{\overline{xy}} = \mathring{e}_x + \mathring{e}_y
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="e_x.html">e_x</a></code> for single-life expectancy,
-  <code><a href="t_pxy.html">t_pxy</a></code> for two-life survival probabilities,
-  <code><a href="annuity_xy.html">annuity_xy</a></code> for two-life annuity APVs.</p></div>
+<code><a href="t_pxy.html">t_pxy</a></code> for two-life survival probabilities,
+<code><a href="annuity_xy.html">annuity_xy</a></code> for two-life annuity APVs.</p>
+<p><code><a href="mortality_horizon.html">mortality_horizon</a></code> for the treatment of open and
+closed life tables.</p></div>
     </div>
 
     <div class="section level2">
@@ -186,24 +188,31 @@ $$\mathring{e}_{\overline{xy}} = \mathring{e}_x + \mathring{e}_y
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Curtate joint-life expectancy (Finan, Sec. 56.4)</span></span></span>
 <span class="r-in"><span><span class="fu">e_xy</span><span class="op">(</span><span class="va">lt</span>, x <span class="op">=</span> <span class="fl">60</span>, y <span class="op">=</span> <span class="fl">62</span>, type <span class="op">=</span> <span class="st">"curtate"</span>, status <span class="op">=</span> <span class="st">"joint"</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>A life expectancy of two lives depends on mortality after the last age of an open life table, which is unknown. The value uses the historical convention of the function, which counts no survivors beyond the end of the table. Close the table with `lifetable(..., close = TRUE)`, extend it, or request a finite term inside the observed ages. See `?mortality_horizon`.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 3.601538</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Curtate last-survivor expectancy (Finan, Sec. 57)</span></span></span>
 <span class="r-in"><span><span class="fu">e_xy</span><span class="op">(</span><span class="va">lt</span>, x <span class="op">=</span> <span class="fl">60</span>, y <span class="op">=</span> <span class="fl">62</span>, type <span class="op">=</span> <span class="st">"curtate"</span>, status <span class="op">=</span> <span class="st">"last"</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>A life expectancy of two lives depends on mortality after the last age of an open life table, which is unknown. The value uses the historical convention of the function, which counts no survivors beyond the end of the table. Close the table with `lifetable(..., close = TRUE)`, extend it, or request a finite term inside the observed ages. See `?mortality_horizon`.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5.746923</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Verify identity (Finan, Example 57.4):</span></span></span>
 <span class="r-in"><span><span class="co"># e_{xy-bar} = e_x + e_y - e_xy</span></span></span>
 <span class="r-in"><span><span class="va">e_joint</span> <span class="op">&lt;-</span> <span class="fu">e_xy</span><span class="op">(</span><span class="va">lt</span>, x <span class="op">=</span> <span class="fl">60</span>, y <span class="op">=</span> <span class="fl">62</span>, type <span class="op">=</span> <span class="st">"curtate"</span>, status <span class="op">=</span> <span class="st">"joint"</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>A life expectancy of two lives depends on mortality after the last age of an open life table, which is unknown. The value uses the historical convention of the function, which counts no survivors beyond the end of the table. Close the table with `lifetable(..., close = TRUE)`, extend it, or request a finite term inside the observed ages. See `?mortality_horizon`.</span>
 <span class="r-in"><span><span class="va">e_last</span>  <span class="op">&lt;-</span> <span class="fu">e_xy</span><span class="op">(</span><span class="va">lt</span>, x <span class="op">=</span> <span class="fl">60</span>, y <span class="op">=</span> <span class="fl">62</span>, type <span class="op">=</span> <span class="st">"curtate"</span>, status <span class="op">=</span> <span class="st">"last"</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>A life expectancy of two lives depends on mortality after the last age of an open life table, which is unknown. The value uses the historical convention of the function, which counts no survivors beyond the end of the table. Close the table with `lifetable(..., close = TRUE)`, extend it, or request a finite term inside the observed ages. See `?mortality_horizon`.</span>
 <span class="r-in"><span><span class="va">e_x_val</span> <span class="op">&lt;-</span> <span class="fu"><a href="e_x.html">e_x</a></span><span class="op">(</span><span class="va">lt</span>, x <span class="op">=</span> <span class="fl">60</span>, type <span class="op">=</span> <span class="st">"curtate"</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>A life expectancy depends on mortality after the last age of an open life table, which is unknown. The value uses the historical convention of the function, which counts no survivors beyond the end of the table. Close the table with `lifetable(..., close = TRUE)`, extend it, or request a finite term inside the observed ages. See `?mortality_horizon`.</span>
 <span class="r-in"><span><span class="va">e_y_val</span> <span class="op">&lt;-</span> <span class="fu"><a href="e_x.html">e_x</a></span><span class="op">(</span><span class="va">lt</span>, x <span class="op">=</span> <span class="fl">62</span>, type <span class="op">=</span> <span class="st">"curtate"</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>A life expectancy depends on mortality after the last age of an open life table, which is unknown. The value uses the historical convention of the function, which counts no survivors beyond the end of the table. Close the table with `lifetable(..., close = TRUE)`, extend it, or request a finite term inside the observed ages. See `?mortality_horizon`.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>last_surv <span class="op">=</span> <span class="va">e_last</span>, sum_minus_joint <span class="op">=</span> <span class="va">e_x_val</span> <span class="op">+</span> <span class="va">e_y_val</span> <span class="op">-</span> <span class="va">e_joint</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       last_surv sum_minus_joint </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        5.746923        5.746923 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Complete joint-life expectancy under UDD</span></span></span>
 <span class="r-in"><span><span class="fu">e_xy</span><span class="op">(</span><span class="va">lt</span>, x <span class="op">=</span> <span class="fl">60</span>, y <span class="op">=</span> <span class="fl">62</span>, type <span class="op">=</span> <span class="st">"complete"</span>, frac <span class="op">=</span> <span class="st">"UDD"</span>, status <span class="op">=</span> <span class="st">"joint"</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>A life expectancy of two lives depends on mortality after the last age of an open life table, which is unknown. The value uses the historical convention of the function, which counts no survivors beyond the end of the table. Close the table with `lifetable(..., close = TRUE)`, extend it, or request a finite term inside the observed ages. See `?mortality_horizon`.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 3.691013</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Temporary: 3-year curtate joint-life</span></span></span>
@@ -212,6 +221,7 @@ $$\mathring{e}_{\overline{xy}} = \mathring{e}_x + \mathring{e}_y
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Tidy output</span></span></span>
 <span class="r-in"><span><span class="fu">e_xy</span><span class="op">(</span><span class="va">lt</span>, x <span class="op">=</span> <span class="fl">60</span>, y <span class="op">=</span> <span class="fl">62</span>, type <span class="op">=</span> <span class="st">"curtate"</span>, status <span class="op">=</span> <span class="st">"joint"</span>, tidy <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>A life expectancy of two lives depends on mortality after the last age of an open life table, which is unknown. The value uses the historical convention of the function, which counts no survivors beyond the end of the table. Close the table with `lifetable(..., close = TRUE)`, extend it, or request a finite term inside the observed ages. See `?mortality_horizon`.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 7</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       x     y     t type    frac  cohort    ex</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>

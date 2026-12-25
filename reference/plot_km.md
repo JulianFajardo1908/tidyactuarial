@@ -76,6 +76,16 @@ The confidence band uses `geom_stepribbon` logic: the data is internally
 expanded so that a ribbon-fill follows the step pattern rather than
 interpolating linearly between event times.
 
+The curve starts at survival 1 and stays there until the first recorded
+time. It starts at time 0, or at the earliest entry time when
+[`km_lifetable`](https://julianfajardo1908.github.io/tidyactuarial/reference/km_lifetable.md)
+was given late entries only. That stretch has no confidence band: the
+limits of
+[`km_lifetable`](https://julianfajardo1908.github.io/tidyactuarial/reference/km_lifetable.md)
+are `NA` wherever the estimate is exactly 1 or 0, and they are not
+filled in here. Nothing is added if the first recorded time is not after
+the start.
+
 ## See also
 
 [`km_lifetable`](https://julianfajardo1908.github.io/tidyactuarial/reference/km_lifetable.md)

@@ -14,8 +14,8 @@ frequency_spec(dist, ..., custom = NULL, label = NULL)
 - dist:
 
   Character scalar identifying the frequency distribution. Currently
-  supported values are \`"poisson"\`, \`"binomial"\`,
-  \`"negative_binomial"\`, \`"geometric"\`, and \`"custom"\`.
+  supported values are `"poisson"`, `"binomial"`, `"negative_binomial"`,
+  `"geometric"`, and `"custom"`.
 
 - ...:
 
@@ -24,7 +24,7 @@ frequency_spec(dist, ..., custom = NULL, label = NULL)
 - custom:
 
   Optional named list defining a custom count distribution. Used only
-  when \`dist = "custom"\`. At minimum, the list must contain \`pmf\`, a
+  when `dist = "custom"`. At minimum, the list must contain `pmf`, a
   probability mass function.
 
 - label:
@@ -33,8 +33,8 @@ frequency_spec(dist, ..., custom = NULL, label = NULL)
 
 ## Value
 
-An object with classes \`"tidyact_frequency_spec"\` and
-\`"tidyact_distribution_spec"\`.
+An object with classes `"tidyact_frequency_spec"` and
+`"tidyact_distribution_spec"`.
 
 ## Details
 
@@ -43,9 +43,9 @@ variable. The constructor stores the probabilistic model only; it does
 not simulate observations, estimate parameters, or calculate aggregate
 losses.
 
-Built-in parameterizations follow \`stats\`: Poisson uses \`lambda\`,
-binomial uses \`size\` and \`prob\`, negative binomial uses \`size\` and
-\`prob\`, and geometric uses \`prob\` with support beginning at zero.
+Built-in parameterizations follow `stats`: Poisson uses `lambda`,
+binomial uses `size` and `prob`, negative binomial uses `size` and
+`prob`, and geometric uses `prob` with support beginning at zero.
 
 ## Examples
 

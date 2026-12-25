@@ -17,7 +17,7 @@ died_within_horizon = FALSE, not an observed death at that duration."></head><bo
 
     <a class="navbar-brand me-2" href="../index.html">tidyactuarial</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -86,7 +86,10 @@ are censored: <code>Kx = n</code> is a placeholder and
 
 
 <dl><dt id="arg-lt">lt<a class="anchor" aria-label="anchor" href="#arg-lt"></a></dt>
-<dd><p>A life table or a <code>tidyact_life_contract</code>.</p></dd>
+<dd><p>A life table or a <code>tidyact_life_contract</code>. Whole-life
+simulation needs a table that records its closure: a final <code>lx = 0</code>,
+<code>qx = 1</code> or <code>px = 0</code>. Unlike <code><a href="insurance_x.html">insurance_x</a></code>, it never
+closes an open table by assumption.</p></dd>
 
 
 <dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
@@ -150,15 +153,19 @@ are censored: <code>Kx = n</code> is a placeholder and
     <div class="dont-index"><p>Other simulation:
 <code><a href="simulate_annuity_x.html">simulate_annuity_x()</a></code></p>
 <p>Other life-contingencies:
+<code><a href="add_annuity.html">add_annuity()</a></code>,
 <code><a href="add_insurance.html">add_insurance()</a></code>,
 <code><a href="add_premium_schedule.html">add_premium_schedule()</a></code>,
 <code><a href="annuity_multi.html">annuity_multi()</a></code>,
 <code><a href="annuity_x.html">annuity_x()</a></code>,
 <code><a href="annuity_xy.html">annuity_xy()</a></code>,
+<code><a href="contract_cash_flows.html">contract_cash_flows()</a></code>,
+<code><a href="contract_transition.html">contract_transition</a></code>,
 <code><a href="insurance_variable_k.html">insurance_variable_k()</a></code>,
 <code><a href="insurance_x.html">insurance_x()</a></code>,
 <code><a href="insurance_xy.html">insurance_xy()</a></code>,
 <code><a href="life_contract.html">life_contract()</a></code>,
+<code><a href="mortality_horizon.html">mortality_horizon</a></code>,
 <code><a href="premium_gross.html">premium_gross()</a></code>,
 <code><a href="premium_x.html">premium_x()</a></code>,
 <code><a href="premium_xy.html">premium_xy()</a></code>,

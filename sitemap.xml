@@ -17,6 +17,7 @@
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/a_angle.html</loc></url>
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/accrued_interest.html</loc></url>
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/accumulation_factor.html</loc></url>
+<url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/add_annuity.html</loc></url>
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/add_insurance.html</loc></url>
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/add_premium_schedule.html</loc></url>
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/aggregate_distribution.html</loc></url>
@@ -42,6 +43,8 @@
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/cash_flows_sample.html</loc></url>
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/collective_risk_spec.html</loc></url>
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/commutation_table.html</loc></url>
+<url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/contract_cash_flows.html</loc></url>
+<url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/contract_transition.html</loc></url>
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/convexity_cash_flow.html</loc></url>
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/coverage_spec.html</loc></url>
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/discount_factor.html</loc></url>
@@ -73,6 +76,7 @@
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/e_xy.html</loc></url>
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/empirical_frequency.html</loc></url>
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/empirical_severity.html</loc></url>
+<url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/financial_contract.html</loc></url>
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/forward_curve.html</loc></url>
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/forward_rate.html</loc></url>
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/frequency_spec.html</loc></url>
@@ -101,6 +105,7 @@
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/mc_reserve.html</loc></url>
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/md_table.html</loc></url>
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/mortality_colombia_tables.html</loc></url>
+<url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/mortality_horizon.html</loc></url>
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/mortality_law_table.html</loc></url>
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/mortality_regions.html</loc></url>
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/mortality_regions_mx.html</loc></url>
@@ -108,6 +113,7 @@
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/mortality_world_sample_2023.html</loc></url>
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/multiple_decrement_sample.html</loc></url>
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/par_rate.html</loc></url>
+<url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/payment_units.html</loc></url>
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/pet_lifetables.html</loc></url>
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/plot_cash_flow.html</loc></url>
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/plot_contingent_cash_flow.html</loc></url>
@@ -128,6 +134,7 @@
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/pv_flow.html</loc></url>
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/reserve_x.html</loc></url>
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/reserve_xy.html</loc></url>
+<url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/risk_premium.html</loc></url>
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/s_angle.html</loc></url>
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/severity_spec.html</loc></url>
 <url><loc>https://julianfajardo1908.github.io/tidyactuarial/reference/simulate_aggregate.html</loc></url>

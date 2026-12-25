@@ -54,10 +54,10 @@ accrued_interest(
 
 - next_coupon:
 
-  `Date` of the immediately following coupon date. Settlement must
-  satisfy `previous_coupon <= settlement < next_coupon`. At a coupon
-  date, supply that date as `previous_coupon` to obtain zero accrued
-  interest.
+  `Date` of the immediately following coupon date. Settlement must fall
+  on or after `previous_coupon` and strictly before `next_coupon`. At a
+  coupon date, supply that date as `previous_coupon` to obtain zero
+  accrued interest.
 
 - k:
 

@@ -9,7 +9,7 @@ rates for the same conversion frequency m."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">tidyactuarial</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,8 @@ Must be one of <code>"effective"</code>, <code>"nominal_interest"</code>,
 
 
 <dt id="arg-i">i<a class="anchor" aria-label="anchor" href="#arg-i"></a></dt>
-<dd><p>Numeric scalar giving the interest-rate value.</p></dd>
+<dd><p>Numeric scalar giving the interest-rate value.
+A <code><a href="financial_contract.html">financial_contract</a></code> is also accepted.</p></dd>
 
 
 <dt id="arg-m">m<a class="anchor" aria-label="anchor" href="#arg-m"></a></dt>
@@ -98,7 +99,11 @@ rates.</p></dd>
 <dd><p>Equivalent rate value.</p></dd>
 
 
-</dl></div>
+</dl><p>For a <code><a href="financial_contract.html">financial_contract</a></code> with rates by interval, there is one
+block for each interval and one for the constant law equivalent over all of
+them, identified by the first columns <code>scope</code>, <code>start</code> and
+<code>end</code>.</p>
+    </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Internally, the supplied rate is first converted to the annual effective

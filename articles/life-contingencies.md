@@ -594,6 +594,92 @@ the contract itself.
 The pipe is not used to hide the mathematics. It records the contract in
 the same order in which the actuary specifies it.
 
+## Seeing every payment of the contract
+
+An actuarial present value is a sum of contributions.
+[`contract_cash_flows()`](https://julianfajardo1908.github.io/tidyactuarial/reference/contract_cash_flows.md)
+shows them, one row per possible payment, so that the value can be
+checked by hand. Consider a small table with
+\ell\_{60},\ldots,\ell\_{64} = 1000, 800, 600, 300, 0.
+
+``` r
+
+small <- tibble(x = 60:64, lx = c(1000, 800, 600, 300, 0))
+
+policy <- life_contract(small, x = 60, i = 0.04) |>
+  add_insurance(type = "term", n = 3, benefit = 10000) |>
+  add_premium_schedule()
+
+ledger <- contract_cash_flows(policy, premium = "net")
+
+ledger |>
+  select(component_id, event, t, cf, probability, discount, pv)
+#> # A tibble: 6 × 7
+#>   component_id     event              t     cf probability discount     pv
+#>   <chr>            <chr>          <dbl>  <dbl>       <dbl>    <dbl>  <dbl>
+#> 1 insurance        death_interval     1 10000          0.2    0.962  1923.
+#> 2 insurance        death_interval     2 10000          0.2    0.925  1849.
+#> 3 insurance        death_interval     3 10000          0.3    0.889  2667.
+#> 4 premium_schedule survival           0 -2771.         1      1     -2771.
+#> 5 premium_schedule survival           1 -2771.         0.8    0.962 -2131.
+#> 6 premium_schedule survival           2 -2771.         0.6    0.925 -1537.
+```
+
+The insurance rows use the probability of dying **inside each year, seen
+from issue**, ({\ell\_{60+t-1}-\ell\_{60+t}})/{\ell\_{60}}, and not the
+annual rate q\_{60+t-1}. Their sum is the value given by the classic
+function.
+
+``` r
+
+c(
+  by_hand = 10000 * (0.2 / 1.04 + 0.2 / 1.04^2 + 0.3 / 1.04^3),
+  ledger = sum(ledger$pv[ledger$component_id == "insurance"]),
+  classic = insurance_x(policy)
+)
+#>  by_hand   ledger  classic 
+#> 6439.178 6439.178 6439.178
+```
+
+Because the premium is the net premium, the contributions of the whole
+contract add up to zero.
+
+``` r
+
+ledger |>
+  plot_contingent_cash_flow(view = "expected", by_component = TRUE, currency = "$")
+```
+
+![Expected benefits above the axis and expected premiums below it, in
+separate
+panels.](life-contingencies_files/figure-html/ledger-plot-1.png)
+
+A life annuity is added in the same way. The benefit is an **annual**
+amount, so with monthly payments each date receives one twelfth.
+
+``` r
+
+pension <- life_contract(small, x = 60, i = 0.04) |>
+  add_annuity(benefit = 1200, n = 3, k = 12)
+
+c(
+  ledger = attr(contract_cash_flows(pension), "apv_total"),
+  contract = annuity_x(pension),
+  classic = 1200 * annuity_x(small, x = 60, i = 0.04, n = 3, k = 12)
+)
+#>   ledger contract  classic 
+#> 2306.698 2306.698 2306.698
+```
+
+With the contract,
+[`annuity_x()`](https://julianfajardo1908.github.io/tidyactuarial/reference/annuity_x.md)
+values the stored amount of money. With a life table, it gives the
+factor of one unit per year.
+
+If the life table is open and a payment needs mortality after its last
+age, the ledger marks that row as unknown and gives no total. See
+[`?mortality_horizon`](https://julianfajardo1908.github.io/tidyactuarial/reference/mortality_horizon.md).
+
 ## Moving to a benchmark life table
 
 The small table above was useful because every quantity could be

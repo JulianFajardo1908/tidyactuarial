@@ -23,7 +23,8 @@ plot_contingent_cash_flow(
   currency = "",
   col_inflow = "#1B9E77",
   col_outflow = "#D95F02",
-  date_labels = "%Y-%m-%d"
+  date_labels = "%Y-%m-%d",
+  by_component = FALSE
 )
 ```
 
@@ -33,9 +34,14 @@ plot_contingent_cash_flow(
 
   A nonempty data frame or tibble. Supply an
   [`apv_life_flow()`](https://julianfajardo1908.github.io/tidyactuarial/reference/apv_life_flow.md)
-  result, or columns `t`, `cf`, `probability`, `discount` and `event`.
-  Optional `date` supplies the horizontal calendar axis. Optional
-  `expected_cf` and `pv` are reused after consistency checks.
+  result, a
+  [`contract_cash_flows()`](https://julianfajardo1908.github.io/tidyactuarial/reference/contract_cash_flows.md)
+  result, a
+  [`life_contract()`](https://julianfajardo1908.github.io/tidyactuarial/reference/life_contract.md)
+  whose payments are all resolved, or columns `t`, `cf`, `probability`,
+  `discount` and `event`. Optional `date` supplies the horizontal
+  calendar axis. Optional `expected_cf` and `pv` are reused after
+  consistency checks.
 
 - view:
 
@@ -71,7 +77,8 @@ plot_contingent_cash_flow(
 
 - currency:
 
-  Monetary prefix; never applied to probabilities or weights.
+  Monetary prefix; never applied to probabilities, weights or premium
+  factors.
 
 - col_inflow, col_outflow:
 
@@ -82,13 +89,21 @@ plot_contingent_cash_flow(
   Calendar label format for
   [`ggplot2::scale_x_date()`](https://ggplot2.tidyverse.org/reference/scale_date.html).
 
+- by_component:
+
+  Logical. Draw each `component_id` of
+  [`contract_cash_flows()`](https://julianfajardo1908.github.io/tidyactuarial/reference/contract_cash_flows.md)
+  in its own column of panels. The unnamed components are titled
+  "Insurance", "Annuity" and "Premiums"; an `id` is shown as written.
+
 ## Value
 
 An editable `ggplot2` object. Its tibble `data` has one row per payment
 per selected measure: `row`, `t`, `x`, `event`, `measure`, `value`,
-`plot_value` and `label`. `value` retains original units; extreme
-monetary panels use scaled `plot_value` with the power of ten in the
-panel title.
+`plot_value`, `label` and `x_plot`. `value` retains original units;
+extreme monetary panels use scaled `plot_value` with the power of ten in
+the panel title. `x_plot` is the drawn position, equal to `x` unless
+several rows share a date.
 
 ## Details
 
@@ -107,9 +122,11 @@ In explicit event tables, `event` contains `"survival"`,
 `"death_interval"` or `"certain"` (the last requires probability one).
 Interval probabilities must be supplied; the plot never differences
 arbitrary rows of a stream. Rows may represent different events at the
-same date; probabilities are never added or netted. Coincident stems can
-overlap; points identify their endpoints and no payment date is moved.
-Negative amounts denote outflows.
+same date, as the death benefit and the survival benefit in the last
+year of an endowment. They are never added or netted: their stems are
+drawn side by side around the common date, from left to right in the
+order of the rows, and the caption says so. Only the drawing moves; `t`
+and `x` keep the payment date. Negative amounts denote outflows.
 
 For new
 [`apv_life_flow()`](https://julianfajardo1908.github.io/tidyactuarial/reference/apv_life_flow.md)
@@ -122,20 +139,38 @@ fraction**. Results lacking metadata use the conservative label
 Explicit tables can use `event = "weighted"` for such finite multipliers
 as well.
 
+A
 [`life_contract()`](https://julianfajardo1908.github.io/tidyactuarial/reference/life_contract.md)
-stores a specification, and
+with benefits is listed by
+[`contract_cash_flows()`](https://julianfajardo1908.github.io/tidyactuarial/reference/contract_cash_flows.md)
+and then plotted; the plot itself computes no probability or discount.
 [`insurance_x()`](https://julianfajardo1908.github.io/tidyactuarial/reference/insurance_x.md)/[`annuity_x()`](https://julianfajardo1908.github.io/tidyactuarial/reference/annuity_x.md)
-return aggregate values rather than payment schedules. These objects
-cannot be plotted directly: supply an explicit payment table instead.
-The plot does not expand contracts or reevaluate actuarial assumptions.
+return aggregate values, not payments, and cannot be plotted. Monetary
+payments and unresolved premiums, which are factors per unit of annual
+premium, never share a plot: resolve them with
+`contract_cash_flows(premium = "net")` or with an amount, or keep only
+some components. Premiums alone are drawn as factors: the panels and the
+subtitle say so, without currency or cash-flow colors. An explicit table
+can do the same with a column `unit` equal to `"factor"`. Tables with
+unknown probabilities are refused.
+
+**Subtitle.** It says "Total APV" unless the attributes of
+[`contract_cash_flows()`](https://julianfajardo1908.github.io/tidyactuarial/reference/contract_cash_flows.md)
+or
+[`apv_life_flow()`](https://julianfajardo1908.github.io/tidyactuarial/reference/apv_life_flow.md)
+show that the rows are only a part: some probability was unknown, some
+component was left out, or the sum differs from the recorded total.
+Tables that lost those attributes cannot be recognized. A total that is
+only the rounding left by amounts that balance is reported as such, with
+its computed value, and never as an exact zero.
 
 All required numeric values must be finite, with nonnegative `t` and
 `discount`, and probabilities in \\\[0,1\]\\ for binary events. Missing
 or inconsistent rows are rejected, never silently removed. Supplied
 expected amounts and PVs must agree with the identities to relative
-tolerance 1e-10; they are retained, not replaced. The plot ignores
-cached APV/cumulative attributes and sums the displayed contributions.
-Calendar dates and stored `t` are retained; in particular
+tolerance 1e-10; they are retained, not replaced. The plot always sums
+the displayed contributions; cached attributes only decide how that sum
+is named. Calendar dates and stored `t` are retained; in particular
 [`apv_life_flow()`](https://julianfajardo1908.github.io/tidyactuarial/reference/apv_life_flow.md)
 uses actual days/365.25. All rows must share a valuation origin and
 monetary unit.
@@ -167,4 +202,12 @@ death_flows |> plot_contingent_cash_flow(currency = "$")
 
 death_flows |> plot_contingent_cash_flow(view = "pv") +
   ggplot2::labs(title = "Term insurance: contributions to APV")
+
+
+# From the contract to the plot
+life_contract(lt, x = 60, i = 0.04) |>
+  add_insurance(type = "endowment", n = 3, benefit = 10000) |>
+  add_premium_schedule() |>
+  contract_cash_flows(premium = "net") |>
+  plot_contingent_cash_flow(view = "expected", by_component = TRUE)
 ```

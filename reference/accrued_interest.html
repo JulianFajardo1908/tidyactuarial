@@ -11,7 +11,7 @@ This is a day-count calculation, not a yield-based bond valuation."></head><body
 
     <a class="navbar-brand me-2" href="../index.html">tidyactuarial</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -103,8 +103,8 @@ excludes this date from the elapsed interval.</p></dd>
 
 <dt id="arg-next-coupon">next_coupon<a class="anchor" aria-label="anchor" href="#arg-next-coupon"></a></dt>
 <dd><p><code>Date</code> of the immediately following coupon date.
-Settlement must satisfy <code>previous_coupon &lt;= settlement &lt; next_coupon</code>.
-At a coupon date, supply that date as <code>previous_coupon</code> to obtain zero
+Settlement must fall on or after <code>previous_coupon</code> and strictly before
+<code>next_coupon</code>. At a coupon date, supply that date as <code>previous_coupon</code> to obtain zero
 accrued interest.</p></dd>
 
 

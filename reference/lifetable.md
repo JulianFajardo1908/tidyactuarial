@@ -1,8 +1,7 @@
 # Build an annual life table (tidy tibble) from lx, qx, px, or mx
 
-Creates an annual life table with \*\*integer, consecutive ages\*\* and
-returns a \*\*tibble\*\* (tidyverse-friendly) with class
-\`"lifetable"\`.
+Creates an annual life table with **integer, consecutive ages** and
+returns a **tibble** (tidyverse-friendly) with class `"lifetable"`.
 
 ## Usage
 
@@ -28,8 +27,8 @@ lifetable(
 
 - x:
 
-  Numeric vector of ages. Must be \*\*integer\*\* and
-  \*\*consecutive\*\* (annual table), e.g. `0:110`.
+  Numeric vector of ages. Must be **integer** and **consecutive**
+  (annual table), e.g. `0:110`.
 
 - lx:
 

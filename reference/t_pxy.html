@@ -11,7 +11,7 @@ status."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">tidyactuarial</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,10 +102,10 @@ the two tables' assumptions.</p></dd>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Independence is assumed throughout (Finan, Sections 56–57).</p>
-<p>**Joint-life status** (Finan, Section 56): the status survives as long as
+<p><strong>Joint-life status</strong> (Finan, Section 56): the status survives as long as
 <em>both</em> lives are alive.
 $${}_tp_{xy} = {}_tp_x \cdot {}_tp_y.$$</p>
-<p>**Last-survivor status** (Finan, Section 57): the status survives as long
+<p><strong>Last-survivor status</strong> (Finan, Section 57): the status survives as long
 as <em>at least one</em> life is alive.
 $${}_tp_{\overline{xy}} = {}_tp_x + {}_tp_y - {}_tp_x \cdot {}_tp_y.$$</p>
 <p>Individual survival probabilities \({}_tp_x\) and \({}_tp_y\) use
@@ -116,7 +116,7 @@ from one. Last-survivor survival is evaluated as
 \(\max(p_x,p_y)+(1-\max(p_x,p_y))\min(p_x,p_y)\).
 Tables must have unique consecutive annual integer ages and finite,
 nonnegative, nonincreasing <code>lx</code>. Supplied <code>px</code>/<code>qx</code> must
-lie in [0,1] and agree with each other and observed annual <code>lx</code>
+lie in <code>[0,1]</code> and agree with each other and observed annual <code>lx</code>
 ratios within <code>1e-10</code>; unknown probabilities may be <code>NA</code>.
 Ages must fit R's integer range and durations must be finite.
 The established <code>t_px</code> horizon and zero-duration conventions apply;
@@ -125,9 +125,11 @@ survival beyond the last recorded age is a truncation, not extrapolation.</p>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="t_px.html">t_px</a></code> for single-life survival,
-  <code><a href="e_xy.html">e_xy</a></code> for joint-life expectancy,
-  <code><a href="annuity_xy.html">annuity_xy</a></code> for two-life annuity APVs,
-  <code><a href="insurance_xy.html">insurance_xy</a></code> for two-life insurance APVs.</p></div>
+<code><a href="e_xy.html">e_xy</a></code> for joint-life expectancy,
+<code><a href="annuity_xy.html">annuity_xy</a></code> for two-life annuity APVs,
+<code><a href="insurance_xy.html">insurance_xy</a></code> for two-life insurance APVs.</p>
+<p><code><a href="mortality_horizon.html">mortality_horizon</a></code> for the treatment of open and
+closed life tables.</p></div>
     </div>
 
     <div class="section level2">

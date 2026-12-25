@@ -18,7 +18,8 @@ annuity_x(
   timing = c("immediate", "due"),
   woolhouse = c("none", "first", "second"),
   frac = NULL,
-  tidy = FALSE
+  tidy = FALSE,
+  component = NULL
 )
 ```
 
@@ -97,10 +98,20 @@ annuity_x(
   Logical. If `FALSE`, returns a numeric APV. If `TRUE`, returns one
   tibble row per scenario with intermediate quantities.
 
+- component:
+
+  Name of the annuity benefit to value when a contract holds several.
+
 ## Value
 
 If `tidy = FALSE`, a numeric vector of actuarial present values, of
 length one for a single scenario.
+
+A
+[`life_contract`](https://julianfajardo1908.github.io/tidyactuarial/reference/life_contract.md)
+that stores an annuity is valued in money: the result is its `benefit`
+times the factor, and the tibble adds the columns `benefit` and
+`unit_apv`.
 
 If `tidy = TRUE`, a tibble with one row per scenario, the main input
 values, equivalent interest rate, deferment factor, pure endowment
@@ -196,15 +207,22 @@ while the zero-term pure endowment factor is one.
 [`t_px`](https://julianfajardo1908.github.io/tidyactuarial/reference/t_px.md),
 [`t_Ex`](https://julianfajardo1908.github.io/tidyactuarial/reference/t_Ex.md)
 
+[`mortality_horizon`](https://julianfajardo1908.github.io/tidyactuarial/reference/mortality_horizon.md)
+for the treatment of open and closed life tables.
+
 Other life-contingencies:
+[`add_annuity()`](https://julianfajardo1908.github.io/tidyactuarial/reference/add_annuity.md),
 [`add_insurance()`](https://julianfajardo1908.github.io/tidyactuarial/reference/add_insurance.md),
 [`add_premium_schedule()`](https://julianfajardo1908.github.io/tidyactuarial/reference/add_premium_schedule.md),
 [`annuity_multi()`](https://julianfajardo1908.github.io/tidyactuarial/reference/annuity_multi.md),
 [`annuity_xy()`](https://julianfajardo1908.github.io/tidyactuarial/reference/annuity_xy.md),
+[`contract_cash_flows()`](https://julianfajardo1908.github.io/tidyactuarial/reference/contract_cash_flows.md),
+[`contract_transition`](https://julianfajardo1908.github.io/tidyactuarial/reference/contract_transition.md),
 [`insurance_variable_k()`](https://julianfajardo1908.github.io/tidyactuarial/reference/insurance_variable_k.md),
 [`insurance_x()`](https://julianfajardo1908.github.io/tidyactuarial/reference/insurance_x.md),
 [`insurance_xy()`](https://julianfajardo1908.github.io/tidyactuarial/reference/insurance_xy.md),
 [`life_contract()`](https://julianfajardo1908.github.io/tidyactuarial/reference/life_contract.md),
+[`mortality_horizon`](https://julianfajardo1908.github.io/tidyactuarial/reference/mortality_horizon.md),
 [`premium_gross()`](https://julianfajardo1908.github.io/tidyactuarial/reference/premium_gross.md),
 [`premium_x()`](https://julianfajardo1908.github.io/tidyactuarial/reference/premium_x.md),
 [`premium_xy()`](https://julianfajardo1908.github.io/tidyactuarial/reference/premium_xy.md),
@@ -228,6 +246,7 @@ annuity_x(
   i = 0.06,
   timing = "immediate"
 )
+#> Warning: This annuity depends on mortality after the last age of an open life table, which is unknown. The value uses the historical convention of the function, which counts no survivors beyond the end of the table. Close the table with `lifetable(..., close = TRUE)`, extend it, or request a finite term inside the observed ages. See `?mortality_horizon`.
 #> [1] 4.012725
 
 # Annual annuity-due
@@ -237,6 +256,7 @@ annuity_x(
   i = 0.06,
   timing = "due"
 )
+#> Warning: This annuity depends on mortality after the last age of an open life table, which is unknown. The value uses the historical convention of the function, which counts no survivors beyond the end of the table. Close the table with `lifetable(..., close = TRUE)`, extend it, or request a finite term inside the observed ages. See `?mortality_horizon`.
 #> [1] 5.012725
 
 # Temporary annuity
@@ -257,6 +277,7 @@ annuity_x(
   h = 2,
   timing = "due"
 )
+#> Warning: This annuity depends on mortality after the last age of an open life table, which is unknown. The value uses the historical convention of the function, which counts no survivors beyond the end of the table. Close the table with `lifetable(..., close = TRUE)`, extend it, or request a finite term inside the observed ages. See `?mortality_horizon`.
 #> [1] 3.078762
 
 # Tidy output

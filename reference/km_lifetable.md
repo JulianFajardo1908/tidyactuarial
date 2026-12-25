@@ -71,20 +71,20 @@ A list with two tibbles:
 
 ## Details
 
-The resulting life table is intended for \*experience-based\*
-(empirical) life tables in actuarial/demographic contexts (e.g., cohort
-studies, population indicators). It is not a replacement for
-graduated/regulatory tables when smoothing, extrapolation, or
-product-specific selection effects are required.
+The resulting life table is intended for *experience-based* (empirical)
+life tables in actuarial/demographic contexts (e.g., cohort studies,
+population indicators). It is not a replacement for graduated/regulatory
+tables when smoothing, extrapolation, or product-specific selection
+effects are required.
 
-\*\*Kaplan–Meier estimator.\*\* At each observed event time \\t_j\\:
+**Kaplan–Meier estimator.** At each observed event time \\t_j\\:
 \$\$\hat S(t) = \prod\_{t_j \le t} \left(1 - \frac{d_j}{n_j}\right)\$\$
 where \\n_j\\ is the risk set size and \\d_j\\ is the number of events.
 Greenwood's variance: \$\$\widehat{\mathrm{Var}}(\hat S(t)) = \hat
 S(t)^2 \sum\_{t_j \le t} \frac{d_j}{n_j(n_j - d_j)}.\$\$ Pointwise
 confidence intervals use the log(-log) transformation.
 
-\*\*Life table mapping.\*\* For each interval \\\[x, x + \Delta)\\:
+**Life table mapping.** For each interval \\\[x, x + \Delta)\\:
 \$\$\ell_x = \text{radix} \cdot \hat S(x), \quad d_x = \ell_x -
 \ell\_{x+\Delta}, \quad q_x = d_x / \ell_x.\$\$
 
