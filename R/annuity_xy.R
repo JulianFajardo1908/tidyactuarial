@@ -699,7 +699,8 @@ annuity_xy <- function(
 
   available_term <- max(0, horizon - h)
 
-  if (strict && is.infinite(n)) {
+  if (strict && is.infinite(n) &&
+      (is.null(benefit) || any(unlist(benefit[c("both", "x_only", "y_only")]) != 0))) {
     closed <- c(lt_x$lx[nrow(lt_x)] == 0, lt_y$lx[nrow(lt_y)] == 0)
     joint_only <- if (is.null(benefit)) status == "joint" else
       benefit$x_only == 0 && benefit$y_only == 0
@@ -709,7 +710,12 @@ annuity_xy <- function(
     }
   }
 
-  term_used <- if (is.infinite(n)) {
+  no_payment <- !is.null(benefit) && all(unlist(benefit[c("both", "x_only", "y_only")]) == 0)
+
+  term_used <- if (no_payment) {
+    # Amounts of zero are worth zero over any term and any mortality.
+    0
+  } else if (is.infinite(n)) {
     available_term
   } else {
     if (n > available_term + 1e-10) {

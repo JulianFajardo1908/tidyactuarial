@@ -21,7 +21,9 @@ differ between functions:
 are restricted to the observed ages;
 \item \code{\link[=insurance_xy]{insurance_xy()}}, \code{\link[=premium_xy]{premium_xy()}}, \code{\link[=reserve_xy]{reserve_xy()}} and
 \code{\link[=insurance_variable_k]{insurance_variable_k()}} refuse to go beyond the observed ages;
-\item \code{\link[=apv_life_flow]{apv_life_flow()}} returns missing contributions for unknown intervals.
+\item \code{\link[=apv_life_flow]{apv_life_flow()}} returns missing contributions for unknown intervals;
+\item \code{\link[=simulate_insurance_x]{simulate_insurance_x()}} and \code{\link[=simulate_annuity_x]{simulate_annuity_x()}} refuse a whole-life
+simulation on an open table and use a recorded terminal probability.
 }
 
 Setting \code{options(tidyactuarial.mortality_horizon = "strict")} replaces them

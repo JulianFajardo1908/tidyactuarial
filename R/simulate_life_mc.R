@@ -6,7 +6,9 @@
 #' fractional-age assumption.
 #'
 #' @param lt A life table or a \code{tidyact_life_contract}. A life table must
-#'   contain columns \code{x} and \code{lx}.
+#'   contain columns \code{x} and \code{lx}. Whole-life simulation needs a table
+#'   that records its closure: a final \code{lx = 0}, \code{qx = 1} or
+#'   \code{px = 0}.
 #' @param x Integer actuarial age. Optional for a life contract.
 #' @param i Numeric scalar interest-rate input.
 #' @param i_type Interest-rate convention.
@@ -346,7 +348,10 @@ simulate_annuity_x <- function(
 #' are censored: \code{Kx = n} is a placeholder and
 #' \code{died_within_horizon = FALSE}, not an observed death at that duration.
 #'
-#' @param lt A life table or a \code{tidyact_life_contract}.
+#' @param lt A life table or a \code{tidyact_life_contract}. Whole-life
+#'   simulation needs a table that records its closure: a final \code{lx = 0},
+#'   \code{qx = 1} or \code{px = 0}. Unlike \code{\link{insurance_x}}, it never
+#'   closes an open table by assumption.
 #' @param x Integer actuarial age.
 #' @param i Numeric scalar interest-rate input.
 #' @param i_type Interest-rate convention.
@@ -895,6 +900,10 @@ simulate_insurance_x <- function(
     )
   }
 
+  # A terminal `qx = 1` or `px = 0` records the same extinction as `lx = 0`.
+  ending <- .mortality_horizon(lt)
+  if (ending$closed) lt <- ending$table
+
   ages <- as.integer(round(lt$x))
   lx <- as.numeric(lt$lx)
 
@@ -943,7 +952,8 @@ simulate_insurance_x <- function(
   if (is.infinite(n) && tail(lx_path, 1L) > 0) {
     stop(
       "Whole-life simulation requires the life table to end with ",
-      "`lx = 0` at or after age `x`.",
+      "`lx = 0`, `qx = 1` or `px = 0` at or after age `x`. Close an open table ",
+      "with `lifetable(..., close = TRUE)` or simulate a finite term.",
       call. = FALSE
     )
   }

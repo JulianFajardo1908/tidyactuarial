@@ -21,7 +21,10 @@ simulate_insurance_x(
 )
 }
 \arguments{
-\item{lt}{A life table or a \code{tidyact_life_contract}.}
+\item{lt}{A life table or a \code{tidyact_life_contract}. Whole-life
+simulation needs a table that records its closure: a final \code{lx = 0},
+\code{qx = 1} or \code{px = 0}. Unlike \code{\link{insurance_x}}, it never
+closes an open table by assumption.}
 
 \item{x}{Integer actuarial age.}
 

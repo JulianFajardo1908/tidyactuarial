@@ -27,26 +27,28 @@
 #' * `cf`: signed amount if the event occurs;
 #' * `probability`: probability of the event seen from issue;
 #' * `discount`, `expected_cf`, `pv`;
-#' * `known`: whether the life tables determine the probability;
+#' * `known`: whether the life tables determine the probability. An amount of
+#'   zero contributes zero even if the probability is unknown;
 #' * `unit`: `"currency"`, or `"premium factor"` for unresolved premiums.
 #'
 #' The tibble carries attributes that keep four results apart:
 #'
-#' * `apv_benefits`: value of the listed benefits, `NA` if a probability is
-#'   unknown;
+#' * `apv_benefits`: value of the listed benefits, `NA` if a probability that
+#'   they need is unknown;
 #' * `premium_factor`: value of one unit of annual premium, a factor and not an
 #'   amount;
 #' * `apv_premiums`: value of the premiums once they have an amount, `NA`
 #'   before; `premium_status` is `"none"`, `"factor"` (no amount yet), `"net"`
 #'   or `"given"`, and `premium` is the annual amount used;
 #' * `apv_total`: signed sum of benefits and premiums. It is `NA` while the
-#'   premiums are factors or a probability is unknown.
+#'   premiums are factors or a probability that it needs is unknown.
 #'
 #' `is_complete` is `TRUE` only for the net valuation of the whole contract:
-#' every probability known, every premium with an amount and no component left
-#' out (`omitted` names those excluded with `component`). `components` has the
-#' value of each component, `apv_known` the sum of the known monetary rows,
-#' `n_missing` the number of unknown ones, and `perspective` the sign used.
+#' every contribution known, a finite total, every premium with an amount and no
+#' component left out (`omitted` names those excluded with `component`).
+#' `components` has the value of each component, `apv_known` the sum of the known
+#' monetary rows, `n_missing` the number of nonzero amounts with unknown
+#' probability, and `perspective` the sign used.
 #'
 #' @details
 #' For a contract with interest force \eqn{\delta}, each row contributes
@@ -73,6 +75,17 @@
 #' settles the joint status even if the other table ends the year before. The classic functions assume by
 #' default that nobody survives the year after the last age; see
 #' [mortality_horizon].
+#'
+#' **Payments that cannot occur.** A benefit whose amounts are all zero, or that
+#' starts after a certain extinction, is worth zero. Such a component may have no
+#' rows; it stays in `components` with value zero.
+#'
+#' **Numerical limits.** Totals add amounts of opposite sign in double precision:
+#' their rounding error is about 1e-16 times the sum of the absolute
+#' contributions, so a balanced contract can show a tiny nonzero total.
+#' Contributions too large to be represented cancel only if they share exactly
+#' the same probability and discount; otherwise the total is not finite and a
+#' warning says so.
 #'
 #' **Units.** With `premium = NULL` the premium rows hold `1 / k`, their value
 #' is the premium annuity factor, and they are excluded from the monetary total.
@@ -160,7 +173,8 @@ contract_cash_flows <- function(
   is_premium <- out$component_type == "premium_schedule"
   # Discount and probability are combined before losing range.
   weight <- out$log_probability - growth * out$t
-  weight[out$log_probability == -Inf] <- -Inf
+  # An amount of zero is worth zero whatever the probability, known or not.
+  weight[out$log_probability == -Inf | out$cf == 0] <- -Inf
 
   # Value of one unit of annual premium, before any amount is applied.
   premium_factor <- .cash_flow_sum(out$cf[is_premium], weight[is_premium])
@@ -169,6 +183,11 @@ contract_cash_flows <- function(
     if (net) {
       factor <- premium_factor
       benefits <- .cash_flow_sum(out$cf[!is_premium], weight[!is_premium])
+      # Benefits worth zero need no premium, even if the exact factor is unknown.
+      if (is.na(factor) && benefits %in% 0) {
+        paid <- is_premium & !is.na(weight)
+        factor <- .cash_flow_sum(out$cf[paid], weight[paid])
+      }
       if (is.na(factor) || is.na(benefits)) {
         stop("The net premium needs every payment probability, but the life table is open. ",
              "Close the table or use finite terms. See `?mortality_horizon`.", call. = FALSE)
@@ -189,6 +208,7 @@ contract_cash_flows <- function(
     }
     premium_used <- premium
     out$cf[is_premium] <- out$cf[is_premium] * premium
+    weight[out$cf == 0] <- -Inf
   }
   resolved <- !is_premium | !is.null(premium)
   sign <- if (perspective == "insured") 1 else -1
@@ -198,6 +218,7 @@ contract_cash_flows <- function(
   probability <- exp(out$log_probability)
   pv <- .cash_flow_value(out$cf, weight)
   known <- !is.na(out$log_probability)
+  unknown <- is.na(weight)
   out <- tibble::tibble(
     component_id = out$component_id,
     component_type = out$component_type,
@@ -210,24 +231,27 @@ contract_cash_flows <- function(
     cf = out$cf,
     probability = probability,
     discount = exp(-growth * out$t),
-    expected_cf = out$cf * probability,
+    expected_cf = ifelse(out$cf == 0, 0, out$cf * probability),
     pv = pv,
     known = known,
     unit = ifelse(resolved, "currency", "premium factor")
   )
 
-  total <- function(rows) if (all(known[rows])) sum(pv[rows]) else NA_real_
+  total <- function(rows) {
+    if (any(unknown[rows])) NA_real_ else .cash_flow_sum(out$cf[rows], weight[rows])
+  }
   ids <- names(kept)
   attr(out, "components") <- tibble::tibble(
     component_id = ids,
     component_type = unname(vapply(kept, function(part) part$kind, "")),
-    unit = vapply(ids, function(id) out$unit[match(id, out$component_id)], "",
-                  USE.NAMES = FALSE),
+    unit = unname(vapply(kept, function(part) {
+      if (part$kind == "premium_schedule" && is.null(premium)) "premium factor" else "currency"
+    }, "")),
     apv = vapply(ids, function(id) total(out$component_id == id), 0, USE.NAMES = FALSE),
-    n_missing = vapply(ids, function(id) sum(!known[out$component_id == id]), 0L,
+    n_missing = vapply(ids, function(id) sum(unknown[out$component_id == id]), 0L,
                        USE.NAMES = FALSE)
   )
-  missing_rows <- sum(!known)
+  missing_rows <- sum(unknown)
   unpriced <- any(!resolved)
   omitted <- setdiff(names(parts), ids)
   attr(out, "apv_benefits") <- if (any(!is_premium)) total(!is_premium) else NA_real_
@@ -235,9 +259,11 @@ contract_cash_flows <- function(
   attr(out, "premium_factor") <- if (any(is_premium)) premium_factor else NA_real_
   attr(out, "premium_status") <- if (!any(is_premium)) "none" else
     if (unpriced) "factor" else if (net) "net" else "given"
-  attr(out, "apv_total") <- if (unpriced) NA_real_ else total(resolved)
-  attr(out, "apv_known") <- sum(pv[resolved & known])
-  attr(out, "is_complete") <- missing_rows == 0L && !unpriced && !length(omitted)
+  apv_total <- if (unpriced) NA_real_ else total(resolved)
+  overflow <- !unpriced && missing_rows == 0L && !is.finite(apv_total)
+  attr(out, "apv_total") <- apv_total
+  attr(out, "apv_known") <- .cash_flow_sum(out$cf[resolved & !unknown], weight[resolved & !unknown])
+  attr(out, "is_complete") <- missing_rows == 0L && !unpriced && !length(omitted) && !overflow
   attr(out, "omitted") <- omitted
   attr(out, "n_missing") <- missing_rows
   attr(out, "premium") <- premium_used
@@ -246,6 +272,10 @@ contract_cash_flows <- function(
     warning(missing_rows, " of ", nrow(out), " payments have an unknown probability ",
             "because the life table is open, so their totals are NA. See `?mortality_horizon`.",
             call. = FALSE)
+  }
+  if (overflow) {
+    warning("The total is not finite: contributions beyond the numeric range do not cancel. ",
+            "Use a larger unit of money.", call. = FALSE)
   }
   out
 }
@@ -409,6 +439,9 @@ contract_cash_flows <- function(
     ))
   }
   paid <- Filter(function(z) z != 0, spec$benefit)
+  if (!length(paid)) {
+    return(.payment_rows(numeric(), numeric(), numeric(), "survival", "both", "both"))
+  }
   occupied <- vapply(t, life$state, c(both = 0, x_only = 0, y_only = 0), frac = frac)
   rows <- lapply(names(paid), function(state) {
     .payment_rows(t, rep(paid[[state]] / spec$k, length(t)), unname(occupied[state, ]),

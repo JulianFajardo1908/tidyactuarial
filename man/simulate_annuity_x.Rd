@@ -24,7 +24,9 @@ simulate_annuity_x(
 }
 \arguments{
 \item{lt}{A life table or a \code{tidyact_life_contract}. A life table must
-contain columns \code{x} and \code{lx}.}
+contain columns \code{x} and \code{lx}. Whole-life simulation needs a table
+that records its closure: a final \code{lx = 0}, \code{qx = 1} or
+\code{px = 0}.}
 
 \item{x}{Integer actuarial age. Optional for a life contract.}
 

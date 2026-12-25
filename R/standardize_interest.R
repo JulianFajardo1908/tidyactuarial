@@ -260,6 +260,9 @@ standardize_interest <- function(
 
 # Recover cancellation under an exactly common finite log factor. Keep the
 # ordinary sum when representable; summing raw amounts first can itself overflow.
+# Limits: terms that overflow separately under different log factors are not
+# recovered (Inf or NaN remains), and an ordinary cancellation keeps the rounding
+# error of double precision, about 1e-16 times the sum of the absolute values.
 .cash_flow_sum <- function(amount, log_factor) {
   values <- .cash_flow_value(amount, log_factor)
   total <- sum(values)
@@ -274,5 +277,10 @@ standardize_interest <- function(
       values[idx[1L]] <- .cash_flow_value(net, g)
     }
   }
-  sum(values)
+  total <- sum(values)
+  if (!is.finite(total) && all(is.finite(values))) {
+    # Representable terms whose partial sums overflow: add them in a smaller unit.
+    total <- sum(values * 2^-60) * 2^60
+  }
+  total
 }

@@ -317,11 +317,6 @@ insurance_variable_k <- function(
 
   i_effective <- basis$effective
   mortality <- .life_payment_basis(lt, x, tol, require_lx = TRUE)
-  # A recorded terminal probability makes the last year observed mortality.
-  if (!is.na(.terminal_survival(lt)) && mortality$table$lx[nrow(mortality$table)] > 0) {
-    mortality <- .life_payment_basis(.mortality_horizon(lt)$table, x, tol,
-                                     require_lx = TRUE)
-  }
 
   # --- determine N (total subperiods) ---
   if (is.null(n)) {
@@ -352,6 +347,12 @@ insurance_variable_k <- function(
 
   if (N <= 0L) {
     stop("The total number of subperiods `n * k` must be positive.", call. = FALSE)
+  }
+  # A recorded terminal probability makes the last year observed mortality.
+  if (is.finite(h + n) && as.double(x) + h + n > mortality$omega &&
+      !is.na(.terminal_survival(lt)) && mortality$table$lx[nrow(mortality$table)] > 0) {
+    mortality <- .life_payment_basis(.mortality_horizon(lt)$table, x, tol,
+                                     require_lx = TRUE)
   }
   if (!is.finite(h + n) || as.double(x) + h + n > mortality$omega) {
     stop("Life table horizon does not support the requested insurance term.", call. = FALSE)

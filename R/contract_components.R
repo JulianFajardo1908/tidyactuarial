@@ -23,7 +23,10 @@
 #' @param contract A `tidyact_life_contract` object.
 #' @param type Insurance type. Single-life contracts support `"whole"`,
 #'   `"term"`, `"endowment"`, and `"variable_k"`. Two-life contracts support
-#'   `"whole"`, `"term"`, `"endowment"`, and `"pure_endowment"`.
+#'   `"whole"`, `"term"`, `"endowment"`, and `"pure_endowment"`. For one life, a
+#'   pure endowment of `C` at `n` years is one survival payment:
+#'   `add_annuity(benefit = C, n = 1, h = n - 1)`; its value is also
+#'   `C * t_Ex(...)`.
 #' @param benefit Benefit amount. For standard products, a single nonnegative
 #'   numeric value. For single-life `type = "variable_k"`, a numeric vector or
 #'   a function of time may be supplied.
@@ -88,6 +91,12 @@ add_insurance <- function(
     c("whole", "term", "endowment", "variable_k")
   } else {
     c("whole", "term", "endowment", "pure_endowment")
+  }
+
+  if (is_single && type == "pure_endowment") {
+    stop("`type = 'pure_endowment'` is not supported for a single-life contract. Add the ",
+         "survival payment with `add_annuity(benefit, n = 1, h = n - 1)`, or value it ",
+         "with `t_Ex()`.", call. = FALSE)
   }
 
   if (!type %in% allowed_types) {

@@ -27,7 +27,9 @@
 #'   are restricted to the observed ages;
 #' * [insurance_xy()], [premium_xy()], [reserve_xy()] and
 #'   [insurance_variable_k()] refuse to go beyond the observed ages;
-#' * [apv_life_flow()] returns missing contributions for unknown intervals.
+#' * [apv_life_flow()] returns missing contributions for unknown intervals;
+#' * [simulate_insurance_x()] and [simulate_annuity_x()] refuse a whole-life
+#'   simulation on an open table and use a recorded terminal probability.
 #'
 #' Setting `options(tidyactuarial.mortality_horizon = "strict")` replaces them
 #' by one rule for all these functions:

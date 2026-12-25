@@ -21,7 +21,10 @@ add_insurance(
 
 \item{type}{Insurance type. Single-life contracts support \code{"whole"},
 \code{"term"}, \code{"endowment"}, and \code{"variable_k"}. Two-life contracts support
-\code{"whole"}, \code{"term"}, \code{"endowment"}, and \code{"pure_endowment"}.}
+\code{"whole"}, \code{"term"}, \code{"endowment"}, and \code{"pure_endowment"}. For one life, a
+pure endowment of \code{C} at \code{n} years is one survival payment:
+\code{add_annuity(benefit = C, n = 1, h = n - 1)}; its value is also
+\code{C * t_Ex(...)}.}
 
 \item{benefit}{Benefit amount. For standard products, a single nonnegative
 numeric value. For single-life \code{type = "variable_k"}, a numeric vector or

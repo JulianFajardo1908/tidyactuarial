@@ -39,28 +39,30 @@ on survival;
 \item \code{cf}: signed amount if the event occurs;
 \item \code{probability}: probability of the event seen from issue;
 \item \code{discount}, \code{expected_cf}, \code{pv};
-\item \code{known}: whether the life tables determine the probability;
+\item \code{known}: whether the life tables determine the probability. An amount of
+zero contributes zero even if the probability is unknown;
 \item \code{unit}: \code{"currency"}, or \code{"premium factor"} for unresolved premiums.
 }
 
 The tibble carries attributes that keep four results apart:
 \itemize{
-\item \code{apv_benefits}: value of the listed benefits, \code{NA} if a probability is
-unknown;
+\item \code{apv_benefits}: value of the listed benefits, \code{NA} if a probability that
+they need is unknown;
 \item \code{premium_factor}: value of one unit of annual premium, a factor and not an
 amount;
 \item \code{apv_premiums}: value of the premiums once they have an amount, \code{NA}
 before; \code{premium_status} is \code{"none"}, \code{"factor"} (no amount yet), \code{"net"}
 or \code{"given"}, and \code{premium} is the annual amount used;
 \item \code{apv_total}: signed sum of benefits and premiums. It is \code{NA} while the
-premiums are factors or a probability is unknown.
+premiums are factors or a probability that it needs is unknown.
 }
 
 \code{is_complete} is \code{TRUE} only for the net valuation of the whole contract:
-every probability known, every premium with an amount and no component left
-out (\code{omitted} names those excluded with \code{component}). \code{components} has the
-value of each component, \code{apv_known} the sum of the known monetary rows,
-\code{n_missing} the number of unknown ones, and \code{perspective} the sign used.
+every contribution known, a finite total, every premium with an amount and no
+component left out (\code{omitted} names those excluded with \code{component}).
+\code{components} has the value of each component, \code{apv_known} the sum of the known
+monetary rows, \code{n_missing} the number of nonzero amounts with unknown
+probability, and \code{perspective} the sign used.
 }
 \description{
 Lists the insurance benefits, annuity payments, survival benefits and
@@ -92,6 +94,17 @@ that stands for everything that follows. A certain extinction in one table
 settles the joint status even if the other table ends the year before. The classic functions assume by
 default that nobody survives the year after the last age; see
 \link{mortality_horizon}.
+
+\strong{Payments that cannot occur.} A benefit whose amounts are all zero, or that
+starts after a certain extinction, is worth zero. Such a component may have no
+rows; it stays in \code{components} with value zero.
+
+\strong{Numerical limits.} Totals add amounts of opposite sign in double precision:
+their rounding error is about 1e-16 times the sum of the absolute
+contributions, so a balanced contract can show a tiny nonzero total.
+Contributions too large to be represented cancel only if they share exactly
+the same probability and discount; otherwise the total is not finite and a
+warning says so.
 
 \strong{Units.} With \code{premium = NULL} the premium rows hold \code{1 / k}, their value
 is the premium annuity factor, and they are excluded from the monetary total.
