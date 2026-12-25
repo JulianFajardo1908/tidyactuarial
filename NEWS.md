@@ -23,6 +23,9 @@
   sets are documented once instead of twice; literal Markdown was removed from
   30 help topics; a condition that ran off the page in `accrued_interest()`
   was reworded.
+* The help of `amort_schedule()` states that `adjust = "none"` (the default) and
+  `"term"` give the same schedule: the payment is kept and extra principal
+  shortens the term. Calculations and defaults do not change.
 * `solve_value()` no longer fails when `args` contains no numeric value.
 * Every function reads a `life_contract()` in the same way. After editing
   `contract$i`, `insurance_x()` kept the previous rate while `annuity_x()` used
