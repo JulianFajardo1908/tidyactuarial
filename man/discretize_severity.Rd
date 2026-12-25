@@ -49,6 +49,11 @@ The metadata records:
 is not available). TVaR and stop-loss premiums of the discretized model are
 those of the capped loss, so with a heavy tail compare this amount with the
 mean before using them;
+\item \code{omitted_mean_ratio}, that amount divided by \eqn{E[X]}, also shown when the
+object is printed. It is \code{NA} if the mean is infinite or not available. It
+measures only the effect of the upper limit, not the total error of the
+discretization: \code{"upper"}, \code{"lower"} and \code{"rounding"} also move probability
+inside the grid, and no method preserves the variance;
 \item the explicit tail treatment;
 \item the original distribution identifier; and
 \item the source of the limited mean for the unbiased method.

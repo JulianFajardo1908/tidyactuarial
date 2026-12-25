@@ -43,6 +43,9 @@ The premium covers the aggregate loss of the period of the frequency model.
 It contains no expenses, taxes or profit, and no principle is a solvency
 criterion by itself.
 
+\code{"net"} and \code{"expected_value"} need only \eqn{E[S]}: their premium is finite
+even if the variance is infinite or undefined, and the column \code{variance} then
+reports that moment without affecting them. The same holds for \code{theta = 0}.
 If a required moment is infinite or cannot be represented, the premium is
 \code{Inf} or \code{NA} with the \code{status} of that moment, never a finite number.
 }

@@ -28,6 +28,9 @@
 #' It contains no expenses, taxes or profit, and no principle is a solvency
 #' criterion by itself.
 #'
+#' `"net"` and `"expected_value"` need only \eqn{E[S]}: their premium is finite
+#' even if the variance is infinite or undefined, and the column `variance` then
+#' reports that moment without affecting them. The same holds for `theta = 0`.
 #' If a required moment is infinite or cannot be represented, the premium is
 #' `Inf` or `NA` with the `status` of that moment, never a finite number.
 #'
@@ -73,9 +76,13 @@ risk_premium <- function(x, principle = "net", theta = 0) {
   theta[principle == "net"] <- 0
 
   mean <- aggregate_moments(x, 1, "raw")
-  variance <- aggregate_moments(x, 2, "central")
   # A zero loading does not need the variance to exist.
   spread <- principle %in% c("variance", "standard_deviation") & theta > 0
+  variance <- if (any(spread)) aggregate_moments(x, 2, "central") else tryCatch(
+    # Only reported: a model without a second moment still has these premiums.
+    aggregate_moments(x, 2, "central"),
+    error = function(e) list(value = NA_real_, status = "undefined")
+  )
   loading <- numeric(length(principle))
   proportional <- principle == "expected_value" & theta > 0
   loading[proportional] <- theta[proportional] * mean$value
@@ -86,6 +93,8 @@ risk_premium <- function(x, principle = "net", theta = 0) {
   status[spread & status == "finite"] <- variance$status
   premium <- mean$value + loading
   premium[status == "undefined"] <- NA_real_
+  # Loadings are nonnegative: an infinite mean already settles the premium.
+  premium[status == "infinite"] <- Inf
   status[status == "finite" & !is.finite(premium)] <- "overflow"
 
   tibble::tibble(
