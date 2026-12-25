@@ -116,6 +116,16 @@
 #' - whether `to` was supplied or selected from `tail_prob`;
 #' - the requested `tail_prob` when applicable;
 #' - the actual probability above `to`;
+#' - `omitted_mean`, the part \eqn{E[(X-t_0)_+]} of the mean above \eqn{t_0 =}
+#'   `to` that the grid cannot represent (`Inf` if the mean diverges, `NA` if it
+#'   is not available). TVaR and stop-loss premiums of the discretized model are
+#'   those of the capped loss, so with a heavy tail compare this amount with the
+#'   mean before using them;
+#' - `omitted_mean_ratio`, that amount divided by \eqn{E[X]}, also shown when the
+#'   object is printed. It is `NA` if the mean is infinite or not available. It
+#'   measures only the effect of the upper limit, not the total error of the
+#'   discretization: `"upper"`, `"lower"` and `"rounding"` also move probability
+#'   inside the grid, and no method preserves the variance;
 #' - the explicit tail treatment;
 #' - the original distribution identifier; and
 #' - the source of the limited mean for the unbiased method.
@@ -450,6 +460,8 @@ discretize_severity <- function(
     )
   }
 
+  omitted_mean <- .discretize_omitted_mean(x, to)
+
   positive <- probabilities > 0
 
   if (!any(positive)) {
@@ -493,6 +505,8 @@ discretize_severity <- function(
           cutoff_source = cutoff_source,
           requested_tail_prob = requested_tail_prob,
           actual_tail_probability = actual_tail,
+          omitted_mean = omitted_mean,
+          omitted_mean_ratio = .discretize_omitted_ratio(x, omitted_mean),
           tail_handling = "assigned_to_upper_grid_point",
           source_dist = x$dist,
           limited_mean_source = limited_mean_source
@@ -1115,6 +1129,21 @@ discretize_severity <- function(
     },
     numeric(1)
   )
+}
+
+
+# E[(X - to)+]: the part of the mean that no grid ending at `to` can represent.
+.discretize_omitted_mean <- function(x, to) {
+  tryCatch(.risk_stop_loss_exact(x, to), error = function(e) NA_real_)
+}
+
+
+# The omitted part relative to E[X]; NA when that quotient has no meaning.
+.discretize_omitted_ratio <- function(x, omitted) {
+  if (!is.finite(omitted)) return(NA_real_)
+  mean <- .discretize_omitted_mean(x, 0)
+  if (!is.finite(mean) || mean <= 0) return(NA_real_)
+  omitted / mean
 }
 
 

@@ -47,6 +47,8 @@
 #'   \code{mortality_table}, \code{age_x}, \code{age_y}, \code{rate},
 #'   \code{rate_type}, \code{insurance_type}, \code{cohort},
 #'   \code{term_years}, \code{deferment_years}, and \code{output}.
+#' @param component Name of the insurance benefit to value when a contract holds
+#'   several.
 #'
 #' @details
 #' This function follows the compact actuarial notation used throughout
@@ -170,9 +172,17 @@ insurance_xy <- function(
     benefit = 1,
     frac,
     tidy = FALSE,
-    ...
+    ...,
+    component = NULL
 ) {
+  i_type_missing <- missing(i_type)
+  m_missing <- missing(m)
   dots <- list(...)
+  # Terms written in the call, under their current or previous names.
+  n_missing <- missing(n) && is.null(dots$term_years)
+  h_missing <- missing(h) && is.null(dots$deferment_years)
+  type_missing <- missing(type) && is.null(dots$insurance_type)
+  benefit_missing <- missing(benefit)
   status_missing <- missing(status)
 
   # -------------------------------------------------------------------------
@@ -241,6 +251,7 @@ insurance_xy <- function(
     }
 
     i_type <- dots$rate_type
+    i_type_missing <- FALSE
   }
 
   if (!is.null(dots$insurance_type)) {
@@ -288,45 +299,54 @@ insurance_xy <- function(
     stop("`tidy` must be a logical scalar.", call. = FALSE)
   }
 
-  `%||%` <- function(a, b) {
-    if (!is.null(a)) a else b
-  }
-
   # -------------------------------------------------------------------------
   # Pipe support: allow a tidyact_life_contract as first argument
   # -------------------------------------------------------------------------
 
   if (!missing(lt) && inherits(lt, "tidyact_life_contract")) {
-    contract <- lt
+    contract <- .read_contract(lt)
 
     if (!contract$lives %in% c("joint", "last_survivor")) {
       stop("`insurance_xy()` requires a two-life `life_contract()` object.", call. = FALSE)
     }
 
-    lt <- contract$mortality_table
+    lt <- contract$lt
 
     if (is.null(x)) {
-      x <- contract$x %||% contract$age_x
+      x <- contract$x
     }
 
     if (is.null(y)) {
-      y <- contract$y %||% contract$age_y
+      y <- contract$y
     }
 
     if (is.null(i)) {
-      i <- contract$i %||% contract$rate
+      i <- contract$i
     }
 
-    if (identical(i_type, "effective")) {
-      i_type <- contract$i_type %||% contract$rate_type %||% i_type
+    if (i_type_missing || is.null(i_type)) {
+      i_type <- contract$i_type
     }
 
-    if (identical(m, 1L) || identical(m, 1)) {
-      m <- contract$m %||% m
+    if (m_missing || is.null(m)) {
+      m <- contract$m
     }
 
     if (contract$lives == "last_survivor" && status_missing) {
       status <- "last"
+    }
+
+    spec <- .contract_component(contract, "insurance", component, ignored_before = TRUE)
+    if (!is.null(spec)) {
+      if (spec$type == "pure_endowment" && type_missing) {
+        stop("`insurance_xy()` does not value a pure endowment; use `premium_xy()` or ",
+             "`contract_cash_flows()`.", call. = FALSE)
+      }
+      if (type_missing) type <- spec$type
+      if (n_missing) n <- spec$n
+      if (h_missing) h <- spec$h
+      if (benefit_missing) benefit <- spec$benefit
+      if (missing(frac)) frac <- spec$frac
     }
   }
 
@@ -556,7 +576,7 @@ insurance_xy <- function(
   d_effective <- -expm1(-growth)
   state <- .two_life_insurance_basis(lt_x, lt_y, x, y, status)
   if (type == "whole" && !state$complete)
-    stop("Whole-life insurance requires observed mortality through extinction of the selected status; extend the open table or use an explicit term/endowment.", call. = FALSE)
+    stop("Whole-life insurance requires observed mortality through extinction of the selected status; extend the open table or use an explicit term/endowment. See `?mortality_horizon`.", call. = FALSE)
   log_h <- state$survival(h)
   deferment_factor <- if (log_h == -Inf) 0 else exp(log_h - growth * h)
   annuity_due <- NA_real_

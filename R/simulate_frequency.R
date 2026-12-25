@@ -15,6 +15,7 @@
 #'   observed mass function exactly.
 #' @examples
 #' simulate_frequency(frequency_spec("poisson", lambda = 3), n_sim = 5, seed = 10)
+#' @md
 #' @export
 simulate_frequency <- function(x, n_sim = 1000L, seed = NULL) {
   .collective_validate_frequency(x)

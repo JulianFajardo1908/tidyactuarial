@@ -29,6 +29,7 @@
 #' @param y_effective_per_period Optional numeric scalar. Effective yield per
 #'   coupon period. If supplied, it is used directly.
 #' @param y Optional numeric scalar. Annual yield rate value.
+#'   A \code{\link{financial_contract}} is also accepted.
 #' @param y_type Character string indicating the annual yield type:
 #'   \code{"effective"}, \code{"nominal_interest"}, \code{"nominal_discount"},
 #'   or \code{"force"}.
@@ -107,6 +108,15 @@ bond_price <- function(
     tol = 1e-10,
     check = TRUE
 ) {
+  routed <- .financial_call("y", "y_type", "y_m", "y_effective_per_period")
+  if (!is.null(routed)) {
+    if (is.null(routed$law)) return(do.call(bond_price, routed$args))
+    routed$args$t <- 0
+    book <- .bond_value_by_interval(routed)
+    # Same convention as a constant yield for a bond already at maturity.
+    return(if (book$n == 0) book$R else book$book_value)
+  }
+
   if (is.null(R)) {
     R <- face
   }

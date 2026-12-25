@@ -28,6 +28,11 @@
   b <- marginal(lt_y,y)
   states <- function(t,strict=FALSE) {
     ax<-a(t,strict); by<-b(t,strict)
+    # Extinction of one life settles every state in which it must be alive.
+    if (strict && anyNA(c(ax,by)))
+      return(c(both=if (any(c(ax["s"],by["s"]) == -Inf,na.rm=TRUE)) -Inf else NA_real_,
+        x_only=if (isTRUE(ax["s"] == -Inf)) -Inf else NA_real_,
+        y_only=if (isTRUE(by["s"] == -Inf)) -Inf else NA_real_))
     c(both=unname(ax["s"]+by["s"]),
       x_only=unname(ax["s"]+by["q"]),
       y_only=unname(ax["q"]+by["s"]))

@@ -29,6 +29,7 @@
 #' @param y_effective_per_period Optional numeric scalar. Effective yield per
 #'   coupon period.
 #' @param y Optional numeric scalar. Annual yield rate value.
+#'   A \code{\link{financial_contract}} is also accepted.
 #' @param y_type Character string indicating the annual yield type:
 #'   \code{"effective"}, \code{"nominal_interest"}, \code{"nominal_discount"},
 #'   or \code{"force"}.
@@ -130,6 +131,9 @@ bond_duration <- function(
     tol = 1e-10,
     check = TRUE
 ) {
+  routed <- .financial_call("y", "y_type", "y_m", "y_effective_per_period")
+  if (!is.null(routed)) return(do.call(bond_duration, .constant_law_only(routed)))
+
   if (!is.logical(check) || length(check) != 1L || is.na(check)) {
     stop("`check` must be TRUE or FALSE.", call. = FALSE)
   }

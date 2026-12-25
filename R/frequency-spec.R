@@ -30,6 +30,7 @@
 #' frequency_spec("negative_binomial", size = 2.5, prob = 0.4)
 #' frequency_spec("geometric", prob = 0.25)
 #'
+#' @md
 #' @export
 frequency_spec <- function(dist, ..., custom = NULL, label = NULL) {
   dist <- .frequency_validate_dist(dist)
@@ -94,6 +95,7 @@ frequency_spec <- function(dist, ..., custom = NULL, label = NULL) {
 #' @param ... Additional arguments. Currently ignored.
 #'
 #' @return The input object, invisibly.
+#' @md
 #' @export
 print.tidyact_frequency_spec <- function(x, ...) {
   cat("<tidyact_frequency_spec>\n")

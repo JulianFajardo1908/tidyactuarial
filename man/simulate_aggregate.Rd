@@ -7,8 +7,8 @@
 simulate_aggregate(x, n_sim = 1000L, seed = NULL, max_claims = 1000000L)
 }
 \arguments{
-\item{x}{A [collective_risk_spec()] object. Zero-payment specifications
-produced by [to_payment_basis()] are also accepted.}
+\item{x}{A \code{\link{collective_risk_spec}} object. Zero-payment specifications
+produced by \code{\link{to_payment_basis}} are also accepted.}
 
 \item{n_sim}{Positive integer number of independent realizations.}
 
@@ -19,7 +19,7 @@ invocation. Exceeding this protective allocation limit is an error, not
 a truncation of the frequency distribution.}
 }
 \value{
-A tibble with `simulation`, `claim_count`, and `aggregate_loss`.
+A tibble with \code{simulation}, \code{claim_count}, and \code{aggregate_loss}.
 }
 \description{
 Samples independent realizations of S = X[1] + ... + X[N], drawing

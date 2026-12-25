@@ -40,12 +40,12 @@
 #'
 #' The selected probabilities must be finite, in [0,1], with cause probability
 #' no greater than total decrement. Ages must be consecutive annual ages.
-#' Optional `q_total` is checked against `p_total`; redundant cohort counts
-#' are not the valuation basis. `q_total` itself can be selected to value all
+#' Optional \code{q_total} is checked against \code{p_total}; redundant cohort counts
+#' are not the valuation basis. \code{q_total} itself can be selected to value all
 #' exits. Original log accumulation and cumulative log survival retain
 #' representable values despite overflowing annual equivalent rates or
 #' underflowing intermediate survival. Scalar inputs recycle to a common
-#' positive scenario length; `cause` and `type` select one model per call.
+#' positive scenario length; \code{cause} and \code{type} select one model per call.
 #'
 #' This function follows the compact actuarial notation used throughout
 #' \code{tidyactuarial}: \code{md} is a multiple decrement table, \code{x} is
@@ -115,6 +115,8 @@
 #'   tidy = TRUE
 #' )
 #'
+#' @seealso \code{\link{mortality_horizon}} for the treatment of open and
+#'   closed life tables.
 #' @export
 insurance_xj <- function(
     md,
@@ -257,6 +259,10 @@ insurance_xj <- function(
   if (any(diff(as.double(ages)) != 1))
     stop("`md` must contain consecutive annual ages.", call. = FALSE)
   p_tot <- md$p_total
+  if (type == "whole" && !any(p_tot == 0)) {
+    if (.mortality_strict()) .stop_open_table("Whole-life cause-specific insurance")
+    if (any(benefit != 0)) .warn_open_table("Whole-life cause-specific insurance")
+  }
   q_j   <- md[[cause]]
 
   # --- recycle inputs to common length (scalar recycling only) ---

@@ -22,6 +22,7 @@
 #' @examples
 #' value_at_risk(c(0, 100, 100, 300), level = c(0.5, 0.9))
 #' value_at_risk(severity_spec("exponential", rate = 0.01), level = 0.95)
+#' @md
 #' @export
 value_at_risk <- function(x, level = 0.95, value = NULL) {
   level <- .risk_validate_levels(level)

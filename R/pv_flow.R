@@ -33,6 +33,7 @@
 #'
 #' @param cf Numeric vector of cash flows.
 #' @param i Numeric scalar or numeric vector of interest-rate values.
+#'   A \code{\link{financial_contract}} is also accepted.
 #' @param i_type Character vector indicating the interest-rate type:
 #'   \code{"effective"}, \code{"nominal_interest"},
 #'   \code{"nominal_discount"}, or \code{"force"}.
@@ -114,6 +115,9 @@ pv_flow <- function(
     date = NULL,
     day_count = c("act/365", "act/360")
 ) {
+  routed <- .financial_call()
+  if (!is.null(routed)) return(do.call(pv_flow, .equivalent_force_args(routed)))
+
   day_count <- match.arg(day_count)
 
   if (missing(cf)) {

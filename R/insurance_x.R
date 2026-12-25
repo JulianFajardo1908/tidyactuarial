@@ -37,6 +37,8 @@
 #'   \code{mortality_table}, \code{age}, \code{rate}, \code{rate_type},
 #'   \code{term_years}, \code{deferral_years}, \code{insurance_type}, and
 #'   \code{output}.
+#' @param component Name of the insurance benefit to value when a contract holds
+#'   several.
 #'
 #' @return
 #' If \code{tidy = FALSE}, a numeric vector of actuarial present values,
@@ -150,6 +152,8 @@
 #' insurance_x(lt, x = c(60, 61), i = 0.04, n = c(2, 3),
 #'             type = "term", benefit = c(10000, 20000), tidy = TRUE)
 #'
+#' @seealso \code{\link{mortality_horizon}} for the treatment of open and
+#'   closed life tables.
 #' @export
 insurance_x <- function(
     lt,
@@ -162,9 +166,15 @@ insurance_x <- function(
     type = c("whole", "term", "endowment"),
     benefit = 1,
     tidy = FALSE,
-    ...
+    ...,
+    component = NULL
 ) {
   dots <- list(...)
+  # Terms written in the call, under their current or previous names.
+  n_missing <- missing(n) && is.null(dots$term_years)
+  h_missing <- missing(h) && is.null(dots$deferral_years)
+  type_missing <- missing(type) && is.null(dots$insurance_type)
+  benefit_missing <- missing(benefit)
 
   # -------------------------------------------------------------------------
   # Transitional compatibility with the previous public API
@@ -253,10 +263,6 @@ insurance_x <- function(
     stop("`tidy` must be a logical scalar.", call. = FALSE)
   }
 
-  `%||%` <- function(a, b) {
-    if (!is.null(a)) a else b
-  }
-
   # -------------------------------------------------------------------------
   # Pipe support: allow a tidyact_life_contract as first argument
   # -------------------------------------------------------------------------
@@ -264,7 +270,7 @@ insurance_x <- function(
   if (!missing(lt) &&
       exists(".as_life_contract", mode = "function") &&
       .as_life_contract(lt)) {
-    contract <- lt
+    contract <- .read_contract(lt)
 
     if (!identical(contract$lives, "single")) {
       stop(
@@ -273,22 +279,34 @@ insurance_x <- function(
       )
     }
 
-    lt <- contract$mortality_table
+    lt <- contract$lt
 
     if (missing(x) || is.null(x)) {
-      x <- contract$age %||% contract$x
+      x <- contract$x
     }
 
     if (missing(i) || is.null(i)) {
-      i <- contract$rate %||% contract$i
+      i <- contract$i
     }
 
     if ((missing(i_type) || is.null(i_type)) && is.null(dots$rate_type)) {
-      i_type <- contract$rate_type %||% contract$i_type %||% i_type
+      i_type <- contract$i_type
     }
 
     if (missing(m) || is.null(m)) {
-      m <- contract$m %||% m
+      m <- contract$m
+    }
+
+    spec <- .contract_component(contract, "insurance", component, ignored_before = TRUE)
+    if (!is.null(spec)) {
+      if (spec$type == "variable_k" && type_missing) {
+        stop("The contract has variable benefits; value them with `insurance_variable_k()`, ",
+             "`premium_x()` or `contract_cash_flows()`.", call. = FALSE)
+      }
+      if (type_missing) type <- spec$type
+      if (n_missing) n <- spec$n
+      if (h_missing) h <- spec$h
+      if (benefit_missing && spec$type != "variable_k") benefit <- spec$benefit
     }
   }
 
@@ -447,6 +465,17 @@ insurance_x <- function(
     stop("Column `lx` must contain finite nonnegative values.", call. = FALSE)
   }
 
+  # Historical convention: survivors are zero one year after the last age.
+  # The strict policy accepts that only when the table records it.
+  after_last <- 0
+  if (.mortality_strict()) {
+    horizon <- .mortality_horizon(lt)
+    if (!horizon$closed) {
+      if (type == "whole") .stop_open_table("Whole-life insurance")
+      lt <- horizon$table
+      after_last <- NA_real_
+    }
+  }
   ages <- as.integer(round(lt$x))
   lx <- as.numeric(lt$lx)
   if (any(diff(lx) > 0)) {
@@ -465,7 +494,7 @@ insurance_x <- function(
     }
 
     if (current_age == as.double(omega) + 1) {
-      return(0)
+      return(after_last)
     }
 
     NA_real_
@@ -523,6 +552,18 @@ insurance_x <- function(
       .cash_flow_value(amount, .single_life_log_ratio(deaths, get_lx(origin)) -
                          basis$growth * (offset + r + 1))
     }, numeric(1L)))
+  }
+
+  # Deaths of the year after the last age are needed by a whole-life insurance
+  # and by a term ending then. An endowment ending then pays its benefit at the
+  # same date to the dead and to the survivors, so it needs only that age.
+  after_end <- as.double(omega) + 1
+  start <- as.double(x) + h
+  needs_end <- start <= after_end && (
+    type == "whole" || (type == "term" && n > 0 && start + n == after_end) ||
+      (start == after_end && (type == "endowment" || n > 0)))
+  if (!.mortality_strict() && benefit != 0 && needs_end && .open_life_table(lt)) {
+    .warn_open_table("This insurance")
   }
 
   # -------------------------------------------------------------------------

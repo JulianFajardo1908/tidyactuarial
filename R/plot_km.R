@@ -28,6 +28,13 @@
 #' internally expanded so that a ribbon-fill follows the step pattern rather
 #' than interpolating linearly between event times.
 #'
+#' The curve starts at survival 1 and stays there until the first recorded time.
+#' It starts at time 0, or at the earliest entry time when
+#' \code{\link{km_lifetable}} was given late entries only. That stretch has no
+#' confidence band: the limits of \code{\link{km_lifetable}} are \code{NA}
+#' wherever the estimate is exactly 1 or 0, and they are not filled in here.
+#' Nothing is added if the first recorded time is not after the start.
+#'
 #' @return A \code{ggplot} object that can be further customised with
 #'   additional ggplot2 layers.
 #'
@@ -128,12 +135,22 @@ plot_km <- function(
     )
   }
 
+  # --- initial stretch: S = 1 before the first recorded time ---
+  start <- attr(km, "start", exact = TRUE) %||% 0
+  curve <- km
+  if (km[[time_col]][1L] > start) {
+    first <- km[NA_integer_, , drop = FALSE]
+    first[[time_col]] <- start
+    first[[surv_col]] <- 1
+    curve <- rbind(first, km)
+  }
+
   # --- base plot: step survival curve ---
   p <- ggplot2::ggplot(
     km,
     ggplot2::aes(x = .data[[time_col]], y = .data[[surv_col]])
   ) +
-    ggplot2::geom_step(linewidth = 0.7) +
+    ggplot2::geom_step(data = curve, linewidth = 0.7) +
     ggplot2::labs(
       title = title,
       x     = "Time",

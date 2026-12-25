@@ -10,6 +10,7 @@
 #'
 #' @return Invisibly returns `TRUE` if validation is successful.
 #'
+#' @md
 #' @keywords internal
 .mc_assert_numeric_scalar <- function(x,
                                       arg,
@@ -51,6 +52,7 @@
 #'
 #' @return Invisibly returns `TRUE` if validation is successful.
 #'
+#' @md
 #' @keywords internal
 .mc_assert_positive_integer <- function(x, arg) {
   .mc_assert_numeric_scalar(
@@ -75,6 +77,7 @@
 #'
 #' @return Invisibly returns `TRUE` if validation is successful.
 #'
+#' @md
 #' @keywords internal
 .mc_assert_character_scalar <- function(x, arg) {
   if (!is.character(x) ||
@@ -99,6 +102,7 @@
 #'
 #' @return Invisibly returns `TRUE` if validation is successful.
 #'
+#' @md
 #' @keywords internal
 .mc_assert_column <- function(data, col, arg) {
   if (!is.data.frame(data)) {
@@ -126,6 +130,7 @@
 #'
 #' @return Invisibly returns `TRUE` if validation is successful.
 #'
+#' @md
 #' @keywords internal
 .mc_assert_numeric_column <- function(data, col, arg) {
   .mc_assert_column(data = data, col = col, arg = arg)
@@ -230,6 +235,7 @@
 #'
 #' @return Numeric scalar with the equivalent annual effective interest rate.
 #'
+#' @md
 #' @keywords internal
 .mc_effective_rate <- function(i,
                                i_type = c(
@@ -321,6 +327,7 @@
 #'
 #' @return Numeric scalar with the annual discount factor.
 #'
+#' @md
 #' @keywords internal
 .mc_discount_factor <- function(i,
                                 i_type = c(
@@ -370,6 +377,7 @@
 #'
 #' @return Numeric vector.
 #'
+#' @md
 #' @keywords internal
 .mc_payment_times <- function(from, to, by = 1) {
   if (is.null(from) || is.null(to)) {

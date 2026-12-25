@@ -57,7 +57,8 @@
 #' the moments needed for their definition are infinite. The first cumulant
 #' follows the first raw moment.
 #'
-#' Central moments and cumulants derived from raw moments may suffer from
+#' The variance of the usual families is evaluated directly. Central moments
+#' and cumulants of higher order come from raw moments and may suffer from
 #' cancellation for extremely large parameter values. Such arithmetic is
 #' not silently replaced by a simulated or approximated answer.
 #'
@@ -336,6 +337,13 @@
     return(.distribution_moment_result(centered))
   }
 
+  if (order == 2L) {
+    variance <- .distribution_variance(x)
+    if (!is.null(variance) && is.finite(variance)) {
+      return(.distribution_moment_result(variance))
+    }
+  }
+
   higher <- .distribution_raw_moment(x, order, entry)
   if (higher$status == "infinite") {
     return(.distribution_moment_result(Inf, "infinite"))
@@ -366,10 +374,42 @@
 }
 
 
+# Variance as a product of positive terms, or NULL where the raw moments are
+# used. E[Z^2] - E[Z]^2 loses every digit when the mean is large compared with
+# the standard deviation, as in a portfolio with many expected claims.
+.distribution_variance <- function(x) {
+  p <- x$params
+  if (inherits(x, "tidyact_frequency_spec")) {
+    return(switch(
+      x$dist,
+      poisson = p$lambda,
+      binomial = p$size * p$prob * (1 - p$prob),
+      negative_binomial = p$size * (1 - p$prob) / p$prob^2,
+      geometric = (1 - p$prob) / p$prob^2
+    ))
+  }
+  switch(
+    x$dist,
+    exponential = 1 / p$rate^2,
+    gamma = p$shape / p$rate^2,
+    lognormal = exp(2 * p$meanlog + p$sdlog^2) * expm1(p$sdlog^2),
+    pareto = if (p$shape > 2) {
+      p$scale^2 * p$shape / ((p$shape - 1)^2 * (p$shape - 2))
+    }
+  )
+}
+
+
 # Cumulants ----------------------------------------------------------------
 
 .distribution_cumulant <- function(x, order, entry) {
   if (order == 1L) return(.distribution_raw_moment(x, 1L, entry))
+  if (order == 2L) {
+    # The second cumulant is the variance; it is undefined if that diverges.
+    variance <- .distribution_central_moment(x, 2L, entry)
+    if (variance$status == "infinite") return(.distribution_moment_unavailable())
+    return(variance)
+  }
 
   if (inherits(x, "tidyact_severity_spec") &&
       identical(x$dist, "degenerate")) {

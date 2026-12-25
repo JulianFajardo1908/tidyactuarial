@@ -169,6 +169,7 @@ aggregate_moments <- function(
     results <- raw[order + 1L]
   } else if (identical(type, "central")) {
     central <- .aggregate_central_moment_sequence(
+      x,
       raw,
       max_order = max_order
     )
@@ -555,6 +556,7 @@ aggregate_moments <- function(
 # Central aggregate moments ------------------------------------------------
 
 .aggregate_central_moment_sequence <- function(
+  x,
   raw,
   max_order
 ) {
@@ -637,6 +639,12 @@ aggregate_moments <- function(
       next
     }
 
+    direct <- .aggregate_direct_central(x, n)
+    if (is.finite(direct)) {
+      central[[n + 1L]] <- .aggregate_result(direct)
+      next
+    }
+
     k <- 0:n
     raw_values <- vapply(
       needed,
@@ -673,6 +681,27 @@ aggregate_moments <- function(
   }
 
   central
+}
+
+
+# Central moments as sums of nonnegative terms, or NA where the raw moments are
+# used. Subtracting powers of the mean loses every digit in large portfolios.
+.aggregate_direct_central <- function(x, n) {
+  moment <- function(spec, order, type) {
+    out <- distribution_moments(spec, order, type)
+    if (all(out$status == "finite")) out$value else rep(NA_real_, length(order))
+  }
+  if (n == 2L) {
+    # Var(S) = E[N] Var(X) + Var(N) E[X]^2.
+    return(moment(x$frequency, 1, "raw") * moment(x$severity, 2, "central") +
+             moment(x$frequency, 2, "central") * moment(x$severity, 1, "raw")^2)
+  }
+  if (n %in% 3:4 && identical(x$frequency$dist, "poisson")) {
+    # Cumulants of a compound Poisson: lambda E[X^k].
+    kappa <- x$frequency$params$lambda * moment(x$severity, 2:4, "raw")
+    return(if (n == 3L) kappa[2L] else kappa[3L] + 3 * kappa[1L]^2)
+  }
+  NA_real_
 }
 
 
@@ -808,6 +837,11 @@ aggregate_moments <- function(
         choose(n - 1L, j - 1L) *
         numeric_cumulants[[j]] *
         moments[[n - j + 1L]]
+    }
+
+    if (n == 2L) {
+      direct <- .aggregate_direct_central(x, 2L)
+      if (is.finite(direct)) kappa <- direct
     }
 
     if (!is.finite(kappa)) {

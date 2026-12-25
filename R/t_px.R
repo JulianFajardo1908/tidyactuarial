@@ -50,6 +50,8 @@
 #'
 #' @return Numeric vector of \eqn{{}_t p_x}, or a tibble if
 #'   \code{tidy = TRUE}.
+#' @seealso \code{\link{mortality_horizon}} for the treatment of open and
+#'   closed life tables.
 #' @export
 t_px <- function(
     lt,
@@ -116,6 +118,8 @@ t_px <- function(
       any(abs(lt$x) > .Machine$integer.max) || anyDuplicated(lt$x) ||
       any(diff(sort(round(lt$x))) != 1)))
     stop("`lt` must contain consecutive annual integer ages.", call. = FALSE)
+  strict <- .mortality_strict()
+  if (strict) lt <- .mortality_horizon(lt)$table
   ages <- as.integer(lt$x)
   lx   <- as.numeric(lt$lx)
   omega <- max(ages)
@@ -131,7 +135,11 @@ t_px <- function(
 
   # --- fast path: x + t beyond omega returns 0 ---
   beyond <- (!zero_t) & (x + t > omega + tol)
-  out[beyond] <- 0
+  # Strict policy: leave survival beyond an open table unresolved (NA).
+  if (!strict || isTRUE(lx[which.max(ages)] == 0)) out[beyond] <- 0
+  if (!strict && any(beyond & x %in% ages, na.rm = TRUE) && .open_life_table(lt)) {
+    .warn_open_table("A survival probability")
+  }
 
   # --- remaining cases ---
   todo <- which(is.na(out))

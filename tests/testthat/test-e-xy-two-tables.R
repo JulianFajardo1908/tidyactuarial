@@ -1,4 +1,6 @@
 test_that("two-table curtate expectations equal independent survival ledgers", {
+  old_rule <- options(tidyactuarial.mortality_horizon = "compatible")
+  on.exit(options(old_rule), add = TRUE)
   a <- data.frame(x = 60:63, lx = c(100, 80, 40, 10))
   b <- data.frame(x = 70:75, lx = c(200, 180, 140, 80, 40, 20))
   px <- c(.8, .4, .1, 0, 0)
@@ -21,6 +23,8 @@ test_that("two-table curtate expectations equal independent survival ledgers", {
 })
 
 test_that("complete two-table UDD expectations integrate the original marginals", {
+  old_rule <- options(tidyactuarial.mortality_horizon = "compatible")
+  on.exit(options(old_rule), add = TRUE)
   a <- data.frame(x = 60:63, lx = c(100, 80, 40, 10))
   b <- data.frame(x = 70:75, lx = c(200, 180, 140, 80, 40, 20))
   # Independent piecewise-linear marginals, zero beyond each observed horizon.
@@ -45,6 +49,8 @@ test_that("complete two-table UDD expectations integrate the original marginals"
 })
 
 test_that("unequal-table CF and Balducci expectations match analytic integrals", {
+  old_rule <- options(tidyactuarial.mortality_horizon = "compatible")
+  on.exit(options(old_rule), add = TRUE)
   for (frac in c("CF", "CML", "Balducci")) {
     for (n in c(.7, 2.5, 8)) {
       hx <- min(n, 3); hy <- min(n, 5); hj <- min(hx, hy)
@@ -93,6 +99,8 @@ test_that("status preserves legacy calls and the existing tidy schema", {
 })
 
 test_that("two-table fractional assumptions follow t_pxy inheritance rules", {
+  old_rule <- options(tidyactuarial.mortality_horizon = "compatible")
+  on.exit(options(old_rule), add = TRUE)
   a <- data.frame(x = 60:62, lx = c(100, 80, 20))
   b <- data.frame(x = 70:73, lx = c(100, 70, 30, 10))
   attr(a, "frac") <- "CML"
@@ -111,6 +119,8 @@ test_that("two-table fractional assumptions follow t_pxy inheritance rules", {
 })
 
 test_that("each table is validated and each initial life uses its own marginal", {
+  old_rule <- options(tidyactuarial.mortality_horizon = "compatible")
+  on.exit(options(old_rule), add = TRUE)
   a <- data.frame(x = 60:63, lx = c(100, 80, 40, 10))
   b <- data.frame(x = 70:75, lx = c(200, 180, 140, 80, 40, 0))
   for (status in c("joint", "last")) for (type in c("curtate", "complete")) {

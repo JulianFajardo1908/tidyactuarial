@@ -51,6 +51,8 @@
 #'   \code{mortality_table}, \code{age}, \code{rate}, \code{rate_type},
 #'   \code{insurance_type}, \code{term_years}, \code{premium},
 #'   \code{premium_term_years}, and \code{durations}.
+#' @param component Name of the insurance benefit to value when a contract holds
+#'   several.
 #'
 #' @return
 #' For \code{output = "summary"}, a tibble with at most six columns:
@@ -156,6 +158,8 @@
 #'     output = "summary"
 #'   )
 #'
+#' @seealso \code{\link{mortality_horizon}} for the treatment of open and
+#'   closed life tables.
 #' @export
 reserve_x <- function(
     lt,
@@ -179,7 +183,8 @@ reserve_x <- function(
     output = c("summary", "value", "audit", "table"),
     tidy = NULL,
     check = TRUE,
-    ...
+    ...,
+    component = NULL
 ) {
   lt_missing <- missing(lt)
   x_missing <- missing(x)
@@ -345,7 +350,7 @@ reserve_x <- function(
   if (!lt_missing &&
       exists(".as_life_contract", mode = "function") &&
       .as_life_contract(lt)) {
-    contract <- lt
+    contract <- .read_contract(lt)
 
     if (!identical(contract$lives, "single")) {
       stop(
@@ -355,7 +360,8 @@ reserve_x <- function(
     }
 
     lt <- contract$lt
-    insurance_spec <- contract$insurance
+    insurance_spec <- .contract_component(contract, "insurance", component,
+                                          pays_all = TRUE)
     premium_spec <- contract$premium_schedule
 
     if (x_missing || is.null(x)) {

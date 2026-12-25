@@ -16,6 +16,7 @@
 #' @examples
 #' simulate_severity(severity_spec("exponential", rate = 0.002),
 #'                   n_sim = 5, seed = 20)
+#' @md
 #' @export
 simulate_severity <- function(x, n_sim = 1000L, seed = NULL) {
   .collective_validate_severity(x)

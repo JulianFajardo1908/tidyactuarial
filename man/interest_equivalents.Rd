@@ -15,7 +15,8 @@ interest_equivalents(
 Must be one of \code{"effective"}, \code{"nominal_interest"},
 \code{"nominal_discount"}, or \code{"force"}.}
 
-\item{i}{Numeric scalar giving the interest-rate value.}
+\item{i}{Numeric scalar giving the interest-rate value.
+A \code{\link{financial_contract}} is also accepted.}
 
 \item{m}{Positive integer scalar giving the conversion frequency for nominal
 rates.}
@@ -31,6 +32,10 @@ A tibble with columns:
   \item{description}{Human-readable description.}
   \item{value}{Equivalent rate value.}
 }
+For a \code{\link{financial_contract}} with rates by interval, there is one
+block for each interval and one for the constant law equivalent over all of
+them, identified by the first columns \code{scope}, \code{start} and
+\code{end}.
 }
 \description{
 Converts a single interest-rate specification into equivalent actuarial

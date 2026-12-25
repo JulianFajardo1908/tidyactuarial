@@ -84,6 +84,8 @@
 #'     )
 #' }
 #'
+#' @seealso \code{\link{mortality_horizon}} for the treatment of open and
+#'   closed life tables.
 #' @export
 t_qx <- function(
     lt,

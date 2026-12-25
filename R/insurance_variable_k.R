@@ -64,8 +64,10 @@
 #' masses are evaluated directly from annual survivor decrements and stable
 #' fractional formulas, avoiding subtraction of rounded survival probabilities.
 #' The table must have consecutive annual ages and nonincreasing finite `lx`,
-#' with positive exposure at issue and support through `x + h + n`. No extra
-#' terminal death year is invented. A zero annual survival under CF or Balducci
+#' with positive exposure at issue and support through `x + h + n`. A terminal
+#' `px = 0` or `qx = 1` (or any recorded terminal probability) makes the year
+#' after the last age observed mortality, as in `insurance_x()`; without it no
+#' extra terminal death year is invented. A zero annual survival under CF or Balducci
 #' uses the limiting mass at the beginning of that annual interval, consistently
 #' with the package's fractional survival convention.
 #'
@@ -159,6 +161,9 @@
 #'   tidy = TRUE
 #' )
 #'
+#' @md
+#' @seealso \code{\link{mortality_horizon}} for the treatment of open and
+#'   closed life tables.
 #' @export
 insurance_variable_k <- function(
     lt,
@@ -342,6 +347,12 @@ insurance_variable_k <- function(
 
   if (N <= 0L) {
     stop("The total number of subperiods `n * k` must be positive.", call. = FALSE)
+  }
+  # A recorded terminal probability makes the last year observed mortality.
+  if (is.finite(h + n) && as.double(x) + h + n > mortality$omega &&
+      !is.na(.terminal_survival(lt)) && mortality$table$lx[nrow(mortality$table)] > 0) {
+    mortality <- .life_payment_basis(.mortality_horizon(lt)$table, x, tol,
+                                     require_lx = TRUE)
   }
   if (!is.finite(h + n) || as.double(x) + h + n > mortality$omega) {
     stop("Life table horizon does not support the requested insurance term.", call. = FALSE)

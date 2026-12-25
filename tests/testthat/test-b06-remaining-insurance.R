@@ -106,6 +106,8 @@ test_that("cause insurance validates intervals, probabilities and controls", {
 })
 
 test_that("cause insurance retains underflowing survival and monetary products", {
+  old_rule <- options(tidyactuarial.mortality_horizon = "compatible")
+  on.exit(options(old_rule), add = TRUE)
   md <- data.frame(x = 40:42, p_total = c(1e-200,1e-200,0),
                    q_death = c(0,0,1))
   expect_equal(insurance_xj(md,40,0,"q_death","term",benefit=1e300,n=1,h=2),1e-100)

@@ -120,6 +120,7 @@
 #' plot_km(out$km, time_col = "time", surv_col = "S",
 #'         lower_col = "ci_low", upper_col = "ci_high")
 #'
+#' @md
 #' @export
 km_lifetable <- function(
     time,
@@ -219,6 +220,9 @@ km_lifetable <- function(
     ci_low   = ci_low,
     ci_high  = ci_high
   )
+
+  # Nobody was observed before the earliest entry; plot_km() starts there.
+  if (min(entry) > 0) attr(km_tbl, "start") <- min(entry)
 
   # --- helper: evaluate right-continuous step S_hat(t) vectorized ---
   S_at <- function(t) {

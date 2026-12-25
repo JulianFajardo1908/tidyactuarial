@@ -1,4 +1,24 @@
-# tidyactuarial 0.2.2 candidate
+# tidyactuarial 0.3.0 candidate
+
+New functions `financial_contract()`, `add_annuity()`,
+`contract_cash_flows()` and `risk_premium()`, plus corrections; see NEWS.
+`insurance_x()` and `insurance_xy()` now read the insurance stored in a
+contract, which used to be ignored; an option restores the previous result.
+No exported function was removed.
+
+## Local check (Ubuntu 24.04, R 4.3.3, restricted network)
+
+- testthat: 8978 expectations passed; no failures, warnings or skips.
+- `R CMD check --as-cran` on the built tarball (about 3.5 MB), with
+  `_R_CHECK_CRAN_INCOMING_REMOTE_=false`: 0 errors, 0 warnings, 2 NOTEs
+  (installed size 5.2 MB, of which data 2.6 MB; "unable to verify current
+  time", from the blocked network).
+- To be repeated on Windows with internet before submission. URLs have not
+  been checked.
+
+Prepared for review. No CRAN submission has been made.
+
+# Previous: tidyactuarial 0.2.2 candidate
 
 Bug-fix and data release; see NEWS. Two-life whole-life valuation now
 honours an explicit terminal closure in insurance, annuities, premiums and

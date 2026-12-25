@@ -33,6 +33,8 @@
 #' @param check Logical input-check switch.
 #' @param tol Numeric tolerance.
 #' @param ... Deprecated argument aliases.
+#' @param component Name of the insurance benefit to value when a contract holds
+#'   several.
 #'
 #' @details
 #' The prospective reserve is
@@ -63,6 +65,7 @@
 #'
 #' @seealso [premium_xy()], [annuity_xy()], [insurance_xy()], [reserve_x()]
 #' @family life-contingencies
+#' @md
 #' @export
 reserve_xy <- function(
     lt,
@@ -89,7 +92,8 @@ reserve_xy <- function(
     tidy = NULL,
     check = TRUE,
     tol = 1e-10,
-    ...
+    ...,
+    component = NULL
 ) {
   lt_missing <- missing(lt)
   x_missing <- missing(x)
@@ -224,14 +228,15 @@ reserve_xy <- function(
   if (!lt_missing &&
       exists(".as_life_contract", mode = "function") &&
       .as_life_contract(lt)) {
-    contract_input <- lt
+    contract_input <- .read_contract(lt)
 
     if (!contract_input$lives %in% c("joint", "last_survivor")) {
       stop("`reserve_xy()` requires a two-life contract.", call. = FALSE)
     }
 
     lt <- contract_input$lt
-    insurance_spec <- contract_input$insurance
+    insurance_spec <- .contract_component(contract_input, "insurance", component,
+                                          pays_all = TRUE)
     premium_spec <- contract_input$premium_schedule
 
     if (x_missing || is.null(x)) {

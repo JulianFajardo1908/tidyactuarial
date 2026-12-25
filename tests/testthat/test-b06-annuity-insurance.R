@@ -117,6 +117,8 @@ test_that("single-life inputs fail clearly before integer coercion or valuation"
 })
 
 test_that("terminal ages and truly zero payments do not overflow intermediate arithmetic", {
+  old_rule <- options(tidyactuarial.mortality_horizon = "compatible")
+  on.exit(options(old_rule), add = TRUE)
   lt <- data.frame(x = c(2147483646, 2147483647), lx = c(100, 50))
   expect_equal(insurance_x(lt, 2147483646, 0), 1)
   expect_equal(annuity_x(lt, 2147483646, 0, timing = "due"), 1.5)

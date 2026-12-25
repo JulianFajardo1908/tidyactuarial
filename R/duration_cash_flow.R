@@ -92,6 +92,7 @@
 #'   output = "audit"
 #' )
 #'
+#' @md
 #' @export
 duration_cash_flow <- function(
   cf,

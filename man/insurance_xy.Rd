@@ -18,7 +18,8 @@ insurance_xy(
   benefit = 1,
   frac,
   tidy = FALSE,
-  ...
+  ...,
+  component = NULL
 )
 }
 \arguments{
@@ -63,6 +64,9 @@ probabilities. One of \code{"UDD"}, \code{"CF"}, \code{"CML"}, or
 \code{mortality_table}, \code{age_x}, \code{age_y}, \code{rate},
 \code{rate_type}, \code{insurance_type}, \code{cohort},
 \code{term_years}, \code{deferment_years}, and \code{output}.}
+
+\item{component}{Name of the insurance benefit to value when a contract holds
+several.}
 }
 \value{
 If \code{tidy = FALSE}, a numeric scalar.
@@ -193,14 +197,18 @@ lt |>
   \code{\link{insurance_x}}, \code{\link{t_pxy}}
 
 Other life-contingencies:
+\code{\link[=add_annuity]{add_annuity()}},
 \code{\link[=add_insurance]{add_insurance()}},
 \code{\link[=add_premium_schedule]{add_premium_schedule()}},
 \code{\link[=annuity_multi]{annuity_multi()}},
 \code{\link[=annuity_x]{annuity_x()}},
 \code{\link[=annuity_xy]{annuity_xy()}},
+\code{\link[=contract_cash_flows]{contract_cash_flows()}},
+\code{\link{contract_transition}},
 \code{\link[=insurance_variable_k]{insurance_variable_k()}},
 \code{\link[=insurance_x]{insurance_x()}},
 \code{\link[=life_contract]{life_contract()}},
+\code{\link{mortality_horizon}},
 \code{\link[=premium_gross]{premium_gross()}},
 \code{\link[=premium_x]{premium_x()}},
 \code{\link[=premium_xy]{premium_xy()}},

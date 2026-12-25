@@ -56,6 +56,8 @@
 #'   \code{insurance_type}, \code{term_years}, \code{deferral_years},
 #'   \code{payments_per_year}, \code{premium_timing}, and
 #'   \code{premium_term_years}.
+#' @param component Name of the insurance benefit to value when a contract holds
+#'   several.
 #'
 #' @return
 #' For \code{output = "value"}, a numeric scalar containing the annualized
@@ -171,6 +173,8 @@
 #'   ) |>
 #'   premium_x(output = "summary")
 #'
+#' @seealso \code{\link{mortality_horizon}} for the treatment of open and
+#'   closed life tables.
 #' @export
 premium_x <- function(
     lt,
@@ -191,7 +195,8 @@ premium_x <- function(
     output = c("value", "summary", "audit"),
     tidy = NULL,
     check = TRUE,
-    ...
+    ...,
+    component = NULL
 ) {
   lt_missing <- missing(lt)
   x_missing <- missing(x)
@@ -372,7 +377,7 @@ premium_x <- function(
   if (!lt_missing &&
       exists(".as_life_contract", mode = "function") &&
       .as_life_contract(lt)) {
-    contract <- lt
+    contract <- .read_contract(lt)
 
     if (!identical(contract$lives, "single")) {
       stop(
@@ -382,7 +387,8 @@ premium_x <- function(
     }
 
     lt <- contract$lt
-    insurance_spec <- contract$insurance
+    insurance_spec <- .contract_component(contract, "insurance", component,
+                                          pays_all = TRUE)
     premium_spec <- contract$premium_schedule
 
     if (x_missing || is.null(x)) {
@@ -767,6 +773,10 @@ premium_x <- function(
   }
 
   premium_annualized <- apv_benefits / apv_premium_annuity
+  if (!is.finite(premium_annualized)) {
+    stop("The net premium is not finite: check the benefit amount and the interest rate.",
+         call. = FALSE)
+  }
   premium_per_payment <- premium_annualized / k
 
   equivalence_residual <- premium_annualized *

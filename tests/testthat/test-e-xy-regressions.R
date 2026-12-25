@@ -23,6 +23,8 @@ test_that("complete last-survivor expectation preserves the initial conditioning
 })
 
 test_that("complete two-life expectations satisfy inclusion-exclusion for all fractions", {
+  old_rule <- options(tidyactuarial.mortality_horizon = "compatible")
+  on.exit(options(old_rule), add = TRUE)
   lt <- lifetable(60:65, lx = c(100, 90, 70, 40, 20, 10), close = FALSE)
   for (frac in c("UDD", "CF", "CML", "Balducci")) {
     for (horizon in c(2.5, 5)) {
@@ -53,6 +55,8 @@ test_that("e_xy handles invalid initial lives before returning a zero horizon", 
 })
 
 test_that("complete CF and Balducci results agree with analytic integrals", {
+  old_rule <- options(tidyactuarial.mortality_horizon = "compatible")
+  on.exit(options(old_rule), add = TRUE)
   mu <- 0.2
   lt_cf <- data.frame(x = 60:64, lx = 100 * exp(-mu * (0:4)))
   # Different horizons: joint ends after 3 years, last survivor after 4.

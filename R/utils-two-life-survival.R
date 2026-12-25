@@ -38,6 +38,11 @@
 # Build once per scenario. Observed lx ratios retain small survival which
 # would be lost by forming p = 1-q. The payment basis supplies stable logs.
 .two_life_survival_basis <- function(lt_x, lt_y, x, y) {
+  strict <- .mortality_strict()
+  if (strict) {
+    lt_x <- .mortality_horizon(lt_x)$table
+    lt_y <- .mortality_horizon(lt_y)$table
+  }
   marginal <- function(lt, age) {
     initial <- match(age, lt$x)
     valid <- !is.na(initial) && lt$lx[initial] > 0
@@ -45,7 +50,9 @@
     horizon <- max(lt$x)-as.double(age)
     survival <- function(t, frac) {
       if (t == 0) return(1)
-      if (t > horizon + 1e-10) return(0)
+      if (t > horizon + 1e-10) {
+        return(if (strict && lt$lx[which.max(lt$x)] > 0) NA_real_ else 0)
+      }
       if (!valid) return(t_px(lt,age,t,frac=frac,check=FALSE))
       exp(basis$log_survival(t,frac))
     }
@@ -67,7 +74,12 @@
   ax <- marginal(lt_x,x); by <- marginal(lt_y,y)
   survival <- function(t,frac,status) {
     px <- ax$survival(t,frac); py <- by$survival(t,frac)
-    if (is.na(px) || is.na(py)) return(NA_real_)
+    if (is.na(px) || is.na(py)) {
+      # Known extinction (joint) or certain survival (last) settles the status.
+      settled <- if (status == "joint") 0 else 1
+      if (strict && isTRUE(any(c(px, py) == settled, na.rm = TRUE))) return(settled)
+      return(NA_real_)
+    }
     if (status == "joint") return(px*py)
     hi <- max(px,py); lo <- min(px,py)
     hi + (1-hi)*lo

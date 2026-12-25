@@ -6,7 +6,9 @@
 #' fractional-age assumption.
 #'
 #' @param lt A life table or a \code{tidyact_life_contract}. A life table must
-#'   contain columns \code{x} and \code{lx}.
+#'   contain columns \code{x} and \code{lx}. Whole-life simulation needs a table
+#'   that records its closure: a final \code{lx = 0}, \code{qx = 1} or
+#'   \code{px = 0}.
 #' @param x Integer actuarial age. Optional for a life contract.
 #' @param i Numeric scalar interest-rate input.
 #' @param i_type Interest-rate convention.
@@ -105,6 +107,9 @@ simulate_annuity_x <- function(
   i_type_missing <- missing(i_type)
   n_missing <- missing(n)
   k_missing <- missing(k)
+  timing_missing <- missing(timing)
+  payment_missing <- missing(payment)
+  frac_missing <- missing(frac)
 
   timing <- match.arg(timing)
   frac <- match.arg(frac)
@@ -186,6 +191,18 @@ simulate_annuity_x <- function(
 
   if (lt_missing) {
     stop("`lt` must be provided.", call. = FALSE)
+  }
+
+  spec <- if (.as_life_contract(lt)) .contract_component(lt, "annuity")
+  if (!is.null(spec)) {
+    .simulation_from_issue(spec)
+    if (n_missing && is.null(old[["term_years"]])) n <- spec$n
+    if (k_missing && is.null(old[["payments_per_year"]])) k <- spec$k
+    if (timing_missing) timing <- spec$timing
+    if (payment_missing) payment <- spec$benefit / k
+    if (frac_missing && !is.null(spec$frac)) {
+      frac <- switch(spec$frac, UDD = "udd", CF = "cml", Balducci = "balducci")
+    }
   }
 
   inputs <- .resolve_life_mc_inputs(
@@ -331,7 +348,10 @@ simulate_annuity_x <- function(
 #' are censored: \code{Kx = n} is a placeholder and
 #' \code{died_within_horizon = FALSE}, not an observed death at that duration.
 #'
-#' @param lt A life table or a \code{tidyact_life_contract}.
+#' @param lt A life table or a \code{tidyact_life_contract}. Whole-life
+#'   simulation needs a table that records its closure: a final \code{lx = 0},
+#'   \code{qx = 1} or \code{px = 0}. Unlike \code{\link{insurance_x}}, it never
+#'   closes an open table by assumption.
 #' @param x Integer actuarial age.
 #' @param i Numeric scalar interest-rate input.
 #' @param i_type Interest-rate convention.
@@ -393,6 +413,7 @@ simulate_insurance_x <- function(
   i_type_missing <- missing(i_type)
   type_missing <- missing(type)
   n_missing <- missing(n)
+  benefit_missing <- missing(benefit)
 
   method <- match.arg(method)
   output <- match.arg(output)
@@ -472,6 +493,20 @@ simulate_insurance_x <- function(
 
   if (lt_missing) {
     stop("`lt` must be provided.", call. = FALSE)
+  }
+
+  spec <- if (.as_life_contract(lt)) .contract_component(lt, "insurance", ignored_before = TRUE)
+  if (!is.null(spec)) {
+    .simulation_from_issue(spec)
+    if (type_missing && is.null(old[["insurance_type"]])) {
+      if (spec$type == "variable_k") {
+        stop("Variable benefits are not simulated here; use `contract_cash_flows()`.",
+             call. = FALSE)
+      }
+      type <- spec$type
+    }
+    if (n_missing && is.null(old[["term_years"]])) n <- spec$n
+    if (benefit_missing && spec$type != "variable_k") benefit <- spec$benefit
   }
 
   type <- match.arg(
@@ -668,12 +703,8 @@ simulate_insurance_x <- function(
     i_type = NULL,
     m = NULL
 ) {
-  `%||%` <- function(a, b) {
-    if (!is.null(a)) a else b
-  }
-
   if (inherits(lt, "tidyact_life_contract")) {
-    contract <- lt
+    contract <- .read_contract(lt)
 
     if (!identical(contract$lives, "single")) {
       stop(
@@ -683,18 +714,18 @@ simulate_insurance_x <- function(
       )
     }
 
-    lt <- contract$mortality_table %||% contract$lt
+    lt <- contract$lt
 
     if (is.null(x)) {
-      x <- contract$x %||% contract$age
+      x <- contract$x
     }
 
     if (is.null(i)) {
-      i <- contract$i %||% contract$rate
+      i <- contract$i
     }
 
     if (is.null(i_type)) {
-      i_type <- contract$i_type %||% contract$rate_type
+      i_type <- contract$i_type
     }
 
     if (is.null(m)) {
@@ -869,6 +900,10 @@ simulate_insurance_x <- function(
     )
   }
 
+  # A terminal `qx = 1` or `px = 0` records the same extinction as `lx = 0`.
+  ending <- .mortality_horizon(lt)
+  if (ending$closed) lt <- ending$table
+
   ages <- as.integer(round(lt$x))
   lx <- as.numeric(lt$lx)
 
@@ -917,7 +952,8 @@ simulate_insurance_x <- function(
   if (is.infinite(n) && tail(lx_path, 1L) > 0) {
     stop(
       "Whole-life simulation requires the life table to end with ",
-      "`lx = 0` at or after age `x`.",
+      "`lx = 0`, `qx = 1` or `px = 0` at or after age `x`. Close an open table ",
+      "with `lifetable(..., close = TRUE)` or simulate a finite term.",
       call. = FALSE
     )
   }
@@ -1236,4 +1272,13 @@ simulate_insurance_x <- function(
   if (timing == "immediate") out[positive] <- out[positive]-growth/k
 
   out
+}
+
+# These simulations start at issue; a stored deferment cannot be ignored.
+.simulation_from_issue <- function(spec) {
+  if (spec$h > 0) {
+    stop("This simulation does not support the deferment `h` of the contract; ",
+         "use `simulate_lifetimes()` with `mc_annuity()` or `mc_insurance()`.",
+         call. = FALSE)
+  }
 }

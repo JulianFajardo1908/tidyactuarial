@@ -9,18 +9,21 @@
 #'
 #' Adjustment policies after extra principal payments:
 #' \itemize{
-#'   \item \code{"none"}: keep the original payment and contractual term,
-#'         unless the loan is fully repaid early.
-#'   \item \code{"term"}: keep the regular payment and shorten the term.
-#'         No special logic is needed: the loop exits naturally when the
-#'         outstanding balance reaches zero.
+#'   \item \code{"none"} (default): the regular payment is not recalculated.
+#'         Extra principal therefore repays the loan earlier: the term is
+#'         shortened, not kept.
+#'   \item \code{"term"}: the same schedule as \code{"none"}. It states
+#'         explicitly that the payment is kept and the term is shortened; only
+#'         the label in the \code{adjust} column differs.
 #'   \item \code{"payment"}: keep the remaining contractual term and
-#'         recalculate the regular payment after each period.
+#'         recalculate the regular payment after each period, so extra principal
+#'         lowers the later payments.
 #' }
 #'
 #' @param principal Numeric scalar. Initial outstanding balance.
 #' @param n Positive integer. Number of contractual periods.
 #' @param i Numeric scalar. Annual interest-rate input.
+#'   A \code{\link{financial_contract}} is also accepted.
 #' @param i_type Character string indicating the annual interest-rate type:
 #'   \code{"effective"}, \code{"nominal_interest"}, \code{"nominal_discount"},
 #'   or \code{"force"}.
@@ -36,8 +39,10 @@
 #'     \item an unnamed numeric vector of length \code{n},
 #'     \item a named numeric vector with names interpreted as period numbers.
 #'   }
-#' @param adjust Character string. One of \code{"none"}, \code{"term"}, or
-#'   \code{"payment"}.
+#' @param adjust Character string. One of \code{"none"} (default),
+#'   \code{"term"}, or \code{"payment"}. The first two give the same schedule and
+#'   shorten the term; \code{"payment"} keeps the term and lowers the payment.
+#'   See Details.
 #' @param tol Finite positive numeric tolerance in monetary units for
 #'   zero-balance detection.
 #'
@@ -151,6 +156,15 @@ amort_schedule <- function(
     adjust = c("none", "term", "payment"),
     tol = 1e-8
 ) {
+  routed <- .financial_call()
+  if (!is.null(routed)) {
+    routed <- .loan_periods(routed, "n" %in% names(match.call()) &&
+                              !inherits(n, "tidyact_financial_contract"))
+    return(do.call(amort_schedule, .constant_law_only(
+      routed, " Use `amort_schedule_general()`."
+    )))
+  }
+
   timing <- match.arg(timing)
   adjust <- match.arg(adjust)
 

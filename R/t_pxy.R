@@ -42,7 +42,7 @@
 #' \eqn{\max(p_x,p_y)+(1-\max(p_x,p_y))\min(p_x,p_y)}.
 #' Tables must have unique consecutive annual integer ages and finite,
 #' nonnegative, nonincreasing \code{lx}. Supplied \code{px}/\code{qx} must
-#' lie in [0,1] and agree with each other and observed annual \code{lx}
+#' lie in \code{[0,1]} and agree with each other and observed annual \code{lx}
 #' ratios within \code{1e-10}; unknown probabilities may be \code{NA}.
 #' Ages must fit R's integer range and durations must be finite.
 #' The established \code{t_px} horizon and zero-duration conventions apply;
@@ -104,6 +104,9 @@
 #' qy <- 1 - t_px(lt, x = 62, t = 3)
 #' c(q_joint = q_joint, q_sum = qx + qy - qx * qy)  # should match
 #'
+#' @md
+#' @seealso \code{\link{mortality_horizon}} for the treatment of open and
+#'   closed life tables.
 #' @export
 t_pxy <- function(
     lt,
@@ -187,5 +190,15 @@ t_pxy <- function(
   }
 
   # --- compute marginal survival from observed lx (Finan, Sec. 24) ---
+  if (!.mortality_strict() && x %in% lt_x$x && y %in% lt_y$x) {
+    ends <- rbind(.followed_years(lt_x, x), .followed_years(lt_y, y))
+    closed <- ends[, "closed"] == 1
+    # A certain extinction settles the joint status, whatever the other table.
+    settled <- status == "joint" && any(closed & ends[, "horizon"] <= t)
+    if (any(!closed & ends[, "horizon"] < t) && !settled) {
+      .warn_open_table("A survival probability of two lives")
+    }
+  }
+
   .two_life_survival(lt_x, lt_y, x, y, t, frac_use, status)
 }

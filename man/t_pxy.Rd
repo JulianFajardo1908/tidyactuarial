@@ -9,8 +9,8 @@ t_pxy(lt, x, y, t, frac, status = c("joint", "last"))
 \arguments{
 \item{lt}{Either:
 \itemize{
-  \item a single life table data frame, used for both lives; or
-  \item a list of two life tables \code{list(lt_x, lt_y)}, one for each life.
+\item a single life table data frame, used for both lives; or
+\item a list of two life tables \code{list(lt_x, lt_y)}, one for each life.
 }
 Each life table must contain columns \code{x} and \code{lx}.}
 
@@ -42,11 +42,11 @@ status.
 \details{
 Independence is assumed throughout (Finan, Sections 56--57).
 
-**Joint-life status** (Finan, Section 56): the status survives as long as
+\strong{Joint-life status} (Finan, Section 56): the status survives as long as
 \emph{both} lives are alive.
 \deqn{{}_tp_{xy} = {}_tp_x \cdot {}_tp_y.}
 
-**Last-survivor status** (Finan, Section 57): the status survives as long
+\strong{Last-survivor status} (Finan, Section 57): the status survives as long
 as \emph{at least one} life is alive.
 \deqn{{}_tp_{\overline{xy}} = {}_tp_x + {}_tp_y - {}_tp_x \cdot {}_tp_y.}
 
@@ -58,7 +58,7 @@ from one. Last-survivor survival is evaluated as
 \eqn{\max(p_x,p_y)+(1-\max(p_x,p_y))\min(p_x,p_y)}.
 Tables must have unique consecutive annual integer ages and finite,
 nonnegative, nonincreasing \code{lx}. Supplied \code{px}/\code{qx} must
-lie in [0,1] and agree with each other and observed annual \code{lx}
+lie in \code{[0,1]} and agree with each other and observed annual \code{lx}
 ratios within \code{1e-10}; unknown probabilities may be \code{NA}.
 Ages must fit R's integer range and durations must be finite.
 The established \code{t_px} horizon and zero-duration conventions apply;
@@ -116,7 +116,10 @@ c(q_joint = q_joint, q_sum = qx + qy - qx * qy)  # should match
 }
 \seealso{
 \code{\link{t_px}} for single-life survival,
-  \code{\link{e_xy}} for joint-life expectancy,
-  \code{\link{annuity_xy}} for two-life annuity APVs,
-  \code{\link{insurance_xy}} for two-life insurance APVs.
+\code{\link{e_xy}} for joint-life expectancy,
+\code{\link{annuity_xy}} for two-life annuity APVs,
+\code{\link{insurance_xy}} for two-life insurance APVs.
+
+\code{\link{mortality_horizon}} for the treatment of open and
+closed life tables.
 }

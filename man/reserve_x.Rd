@@ -26,7 +26,8 @@ reserve_x(
   output = c("summary", "value", "audit", "table"),
   tidy = NULL,
   check = TRUE,
-  ...
+  ...,
+  component = NULL
 )
 }
 \arguments{
@@ -94,6 +95,9 @@ schedule, \code{"value"} returns a named numeric vector, and
 \code{mortality_table}, \code{age}, \code{rate}, \code{rate_type},
 \code{insurance_type}, \code{term_years}, \code{premium},
 \code{premium_term_years}, and \code{durations}.}
+
+\item{component}{Name of the insurance benefit to value when a contract holds
+several.}
 }
 \value{
 For \code{output = "summary"}, a tibble with at most six columns:
@@ -209,16 +213,23 @@ life_contract(
   \code{\link{annuity_x}}, \code{\link{life_contract}},
   \code{\link{add_insurance}}, \code{\link{add_premium_schedule}}
 
+\code{\link{mortality_horizon}} for the treatment of open and
+  closed life tables.
+
 Other life-contingencies:
+\code{\link[=add_annuity]{add_annuity()}},
 \code{\link[=add_insurance]{add_insurance()}},
 \code{\link[=add_premium_schedule]{add_premium_schedule()}},
 \code{\link[=annuity_multi]{annuity_multi()}},
 \code{\link[=annuity_x]{annuity_x()}},
 \code{\link[=annuity_xy]{annuity_xy()}},
+\code{\link[=contract_cash_flows]{contract_cash_flows()}},
+\code{\link{contract_transition}},
 \code{\link[=insurance_variable_k]{insurance_variable_k()}},
 \code{\link[=insurance_x]{insurance_x()}},
 \code{\link[=insurance_xy]{insurance_xy()}},
 \code{\link[=life_contract]{life_contract()}},
+\code{\link{mortality_horizon}},
 \code{\link[=premium_gross]{premium_gross()}},
 \code{\link[=premium_x]{premium_x()}},
 \code{\link[=premium_xy]{premium_xy()}},

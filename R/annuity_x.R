@@ -51,10 +51,16 @@
 #'   otherwise \code{"UDD"} is used.
 #' @param tidy Logical. If \code{FALSE}, returns a numeric APV. If \code{TRUE},
 #'   returns one tibble row per scenario with intermediate quantities.
+#' @param component Name of the annuity benefit to value when a contract holds
+#'   several.
 #'
 #' @return
 #' If \code{tidy = FALSE}, a numeric vector of actuarial present values,
 #' of length one for a single scenario.
+#'
+#' A \code{\link{life_contract}} that stores an annuity is valued in money: the
+#' result is its \code{benefit} times the factor, and the tibble adds
+#' the columns \code{benefit} and \code{unit_apv}.
 #'
 #' If \code{tidy = TRUE}, a tibble with one row per scenario, the main input values,
 #' equivalent interest rate, deferment factor, pure endowment factor, and APV.
@@ -188,6 +194,8 @@
 #'   apv = annuity_x(lt, x = age, i = rate, n = 2, k = 12, timing = "due"))
 #' annuity_x(lt, x = c(60, 61), i = 0.04, n = c(2, 3), tidy = TRUE)
 #'
+#' @seealso \code{\link{mortality_horizon}} for the treatment of open and
+#'   closed life tables.
 #' @export
 annuity_x <- function(
     lt,
@@ -201,17 +209,20 @@ annuity_x <- function(
     timing = c("immediate", "due"),
     woolhouse = c("none", "first", "second"),
     frac = NULL,
-    tidy = FALSE
+    tidy = FALSE,
+    component = NULL
 ) {
-  if (missing(timing)) timing <- "immediate"
-  if (missing(woolhouse)) woolhouse <- "none"
+  timing_missing <- missing(timing)
+  woolhouse_missing <- missing(woolhouse)
+  if (timing_missing) timing <- "immediate"
+  if (woolhouse_missing) woolhouse <- "none"
 
   # -------------------------------------------------------------------------
   # Pipe support: allow a tidyact_life_contract as first argument
   # -------------------------------------------------------------------------
 
   if (.as_life_contract(lt)) {
-    contract <- lt
+    contract <- .read_contract(lt)
 
     if (!identical(contract$lives, "single")) {
       stop(
@@ -236,6 +247,18 @@ annuity_x <- function(
 
     if (missing(m) || is.null(m)) {
       m <- contract$m
+    }
+
+    spec <- .contract_component(contract, "annuity", component)
+    if (!is.null(spec)) {
+      if (missing(n)) n <- spec$n
+      if (missing(h)) h <- spec$h
+      if (missing(k)) k <- spec$k
+      if (timing_missing) timing <- spec$timing
+      if (woolhouse_missing) woolhouse <- spec$woolhouse
+      if (missing(frac)) frac <- spec$frac
+      value <- annuity_x(lt, x, i, i_type, m, n, h, k, timing, woolhouse, frac, tidy)
+      return(.annuity_money(value, spec$benefit))
     }
   }
 
@@ -428,6 +451,17 @@ annuity_x <- function(
     stop("Column `lx` in `lt` must contain finite nonnegative values.", call. = FALSE)
   }
 
+  # Historical convention: survivors are zero one year after the last age.
+  # The strict policy accepts that only when the table records it.
+  after_last <- 0
+  if (.mortality_strict()) {
+    horizon <- .mortality_horizon(lt)
+    if (!horizon$closed) {
+      if (is.null(n) || is.infinite(n)) .stop_open_table("A whole-life annuity")
+      lt <- horizon$table
+      after_last <- NA_real_
+    }
+  }
   ages <- as.integer(round(lt$x))
   lx <- as.numeric(lt$lx)
   if (any(diff(lx) > 0)) {
@@ -446,7 +480,7 @@ annuity_x <- function(
     }
 
     if (current_age == as.double(omega) + 1) {
-      return(0)
+      return(after_last)
     }
 
     NA_real_
@@ -558,6 +592,15 @@ annuity_x <- function(
     }
   }
 
+  # Exact payments in advance end one period before the term does.
+  last_need <- as.double(start_age) + n_used -
+    if (timing == "due" && (k == 1L || woolhouse == "none")) 1 / k else 0
+  if (!.mortality_strict() &&
+      (is.null(n) || is.infinite(n) || (n_used > 0 && last_need > omega + 1e-9)) &&
+      .open_life_table(lt)) {
+    .warn_open_table("This annuity")
+  }
+
   if (n_used == 0L) {
     result <- 0
 
@@ -594,7 +637,9 @@ annuity_x <- function(
     log_endowment_survival - basis$growth * n_used
   pure_endowment_factor <- exp(log_endowment)
 
-  if (is.na(pure_endowment_factor)) {
+  if (is.na(pure_endowment_factor) && is.na(after_last)) {
+    if (k > 1L && woolhouse != "none") .stop_open_table("The Woolhouse endpoint")
+  } else if (is.na(pure_endowment_factor)) {
     pure_endowment_factor <- 0
   }
 

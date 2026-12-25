@@ -8,17 +8,17 @@ value_at_risk(x, level = 0.95, value = NULL)
 }
 \arguments{
 \item{x}{A vector of observed losses, a tibble of simulations, a severity
-specification with an exact quantile, or an [aggregate_distribution()]
+specification with an exact quantile, or an \code{\link[=aggregate_distribution]{aggregate_distribution()}}
 result. A zero-payment specification is also accepted.}
 
 \item{level}{Probability levels strictly between zero and one.}
 
 \item{value}{Optional character name of a loss column in a data frame.
-By default, `aggregate_loss`, `claim_amount`, `claim_count`, `loss`, or
-`payment` is selected (in that order).}
+By default, \code{aggregate_loss}, \code{claim_amount}, \code{claim_count}, \code{loss}, or
+\code{payment} is selected (in that order).}
 }
 \value{
-A tibble with `level`, `value_at_risk`, and `method`.
+A tibble with \code{level}, \code{value_at_risk}, and \code{method}.
 }
 \description{
 Computes the lower quantile VaR at level p: the smallest x for which
@@ -28,11 +28,11 @@ monetary amount.
 }
 \details{
 The tail probability retained by an aggregate-distribution object
-  is never renormalized away. Quantiles in its uncomputed tail are rejected.
-  For sampled losses the definition is empirical, not a model-based claim.
-  FFT count truncation can omit probability at small losses as well as
-  large losses. If the omitted count mass could move the selected quantile
-  to a smaller amount, VaR is rejected; recompute with a smaller `tol`.
+is never renormalized away. Quantiles in its uncomputed tail are rejected.
+For sampled losses the definition is empirical, not a model-based claim.
+FFT count truncation can omit probability at small losses as well as
+large losses. If the omitted count mass could move the selected quantile
+to a smaller amount, VaR is rejected; recompute with a smaller \code{tol}.
 }
 \examples{
 value_at_risk(c(0, 100, 100, 300), level = c(0.5, 0.9))

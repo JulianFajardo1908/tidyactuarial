@@ -151,6 +151,7 @@
 #'   tol = 1e-10, residual_tol = 0.01, output = "audit"
 #' )
 #'
+#' @md
 #' @export
 solve_value <- function(
     fn,
@@ -275,7 +276,7 @@ solve_value <- function(
       }),
       use.names = FALSE
     )
-    max(c(1, abs(target), abs(values)), na.rm = TRUE)
+    max(1, abs(target), abs(as.numeric(values)), na.rm = TRUE)
   }
 
   .default_interval <- function(name, args, target) {

@@ -20,7 +20,8 @@ annuity_xy(
   woolhouse = c("none", "first", "second"),
   frac,
   tidy = FALSE,
-  ...
+  ...,
+  component = NULL
 )
 }
 \arguments{
@@ -79,9 +80,16 @@ amount \code{1 / k}.}
 \code{mortality_table}, \code{age_x}, \code{age_y}, \code{rate},
 \code{rate_type}, \code{cohort}, \code{term_years},
 \code{deferment_years}, \code{payments_per_year}, and \code{output}.}
+
+\item{component}{Name of the annuity benefit to value when a contract holds
+several.}
 }
 \value{
 If \code{tidy = FALSE}, a numeric scalar.
+
+A \code{\link{life_contract}} that stores an annuity is valued in money: the
+result is its \code{benefit} times the factor, and the tibble adds
+the columns \code{benefit} and \code{unit_apv}.
 
 If \code{tidy = TRUE}, a one-row tibble with input values, standardized
 interest rate, term used, and APV.
@@ -211,15 +219,22 @@ annuity_xy(
 \code{\link{annuity_x}}, \code{\link{insurance_xy}},
   \code{\link{premium_xy}}, \code{\link{t_pxy}}, \code{\link{t_px}}
 
+\code{\link{mortality_horizon}} for the treatment of open and
+  closed life tables.
+
 Other life-contingencies:
+\code{\link[=add_annuity]{add_annuity()}},
 \code{\link[=add_insurance]{add_insurance()}},
 \code{\link[=add_premium_schedule]{add_premium_schedule()}},
 \code{\link[=annuity_multi]{annuity_multi()}},
 \code{\link[=annuity_x]{annuity_x()}},
+\code{\link[=contract_cash_flows]{contract_cash_flows()}},
+\code{\link{contract_transition}},
 \code{\link[=insurance_variable_k]{insurance_variable_k()}},
 \code{\link[=insurance_x]{insurance_x()}},
 \code{\link[=insurance_xy]{insurance_xy()}},
 \code{\link[=life_contract]{life_contract()}},
+\code{\link{mortality_horizon}},
 \code{\link[=premium_gross]{premium_gross()}},
 \code{\link[=premium_x]{premium_x()}},
 \code{\link[=premium_xy]{premium_xy()}},

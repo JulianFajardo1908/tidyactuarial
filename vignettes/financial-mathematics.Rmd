@@ -786,6 +786,58 @@ tibble::tibble(
 
 The two routes must coincide because they value the same payment stream at the same focal date.
 
+## One set of assumptions, several calculations
+
+When several calculations share the same rate and the same payment terms, `financial_contract()` states them once. It computes nothing: each function continues to use its own formula, and the classic calls above remain valid.
+
+```{r contract-constant}
+terms <- financial_contract(
+  i = 0.06, i_type = "nominal_interest", m = 12,
+  k = 12, n = 3, timing = "due"
+)
+
+terms
+
+# Through the pipe and written out in full
+terms |> a_angle()
+a_angle(n = 3, k = 12, i = 0.06, i_type = "nominal_interest", m = 12,
+        timing = "due")
+```
+
+The contract also accepts a rate for each interval of time. If the annual effective rates are 5%, 6% and 7% in three consecutive years, the accumulation between two dates multiplies the factors of the intervals crossed,
+
+$$
+A(0,3) = (1.05)(1.06)(1.07).
+$$
+
+```{r contract-intervals}
+law <- financial_contract(
+  i = c(0.05, 0.06, 0.07), breaks = 0:3,
+  k = 12, n = 3, timing = "due"
+)
+
+law |> accumulation_factor(t = 3)
+1.05 * 1.06 * 1.07
+
+# 1000 at the start of each month: package and direct sum
+times <- (0:35) / 12
+accumulated <- 1.05^pmin(times, 1) *
+  1.06^pmin(pmax(times - 1, 0), 1) *
+  1.07^pmax(times - 2, 0)
+
+c(package = 1000 * a_angle(law), direct = sum(1000 / accumulated))
+```
+
+The rates are not extended beyond the third year. A payment outside the intervals stops the calculation instead of silently borrowing the last rate.
+
+```{r contract-loan}
+law |>
+  amort_schedule_general(principal = 10000) |>
+  tail(2)
+```
+
+The unit of payment deserves one remark. `a_angle()` values one unit **at each date**, so a monthly payment of 1000 is `1000 * a_angle()`. Life annuities, by contrast, are stated per unit of **annual** rate. See `?payment_units`.
+
 ## Final financial reading
 
 The topics developed here are connected by a single idea: financial equivalence across time.

@@ -90,6 +90,7 @@
 #' # Transitional compatibility with older argument names
 #' summary_mc(sim, value_col = "L_t", group_cols = "t")
 #'
+#' @md
 #' @export
 summary_mc <- function(
     .data = NULL,

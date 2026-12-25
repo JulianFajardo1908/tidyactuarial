@@ -15,26 +15,26 @@ add_premium_schedule(
 )
 }
 \arguments{
-\item{contract}{A `tidyact_life_contract` object.}
+\item{contract}{A \code{tidyact_life_contract} object.}
 
 \item{k}{Positive integer. Number of premium payments per year.}
 
-\item{timing}{Timing of premium payments: `"due"` or `"immediate"`.}
+\item{timing}{Timing of premium payments: \code{"due"} or \code{"immediate"}.}
 
-\item{premium_start}{Start of premium payments: `"issue"` or `"deferred"`.}
+\item{premium_start}{Start of premium payments: \code{"issue"} or \code{"deferred"}.}
 
-\item{n_prem}{Premium-paying term in years. Use `NULL` to infer the term
+\item{n_prem}{Premium-paying term in years. Use \code{NULL} to infer the term
 from the insurance component. A fractional value is allowed when
-`n_prem * k` is an integer.}
+\code{n_prem * k} is an integer.}
 
-\item{woolhouse}{Woolhouse approximation order: `"none"`, `"first"`, or
-`"second"`.}
+\item{woolhouse}{Woolhouse approximation order: \code{"none"}, \code{"first"}, or
+\code{"second"}.}
 
-\item{frac}{Fractional-age assumption. If `NULL`, the insurance component's
-assumption is used when available; otherwise `"UDD"`.}
+\item{frac}{Fractional-age assumption. If \code{NULL}, the insurance component's
+assumption is used when available; otherwise \code{"UDD"}.}
 }
 \value{
-The original contract with a `premium_schedule` component.
+The original contract with a \code{premium_schedule} component.
 }
 \description{
 Adds the premium-payment side of a single-life or two-life insurance
@@ -44,20 +44,24 @@ life status is in force. This function stores the specification only.
 \details{
 The fractional-age assumption is resolved when this component is added:
 later replacement of the insurance component does not change this stored
-assumption. `n_prem = NULL` remains unresolved until valuation. Finite
+assumption. \code{n_prem = NULL} remains unresolved until valuation. Finite
 schedules must contain a finite, positive whole number of payments.
 Large integer-valued frequencies are stored as doubles when needed.
 }
 \seealso{
 Other life-contingencies:
+\code{\link[=add_annuity]{add_annuity()}},
 \code{\link[=add_insurance]{add_insurance()}},
 \code{\link[=annuity_multi]{annuity_multi()}},
 \code{\link[=annuity_x]{annuity_x()}},
 \code{\link[=annuity_xy]{annuity_xy()}},
+\code{\link[=contract_cash_flows]{contract_cash_flows()}},
+\code{\link{contract_transition}},
 \code{\link[=insurance_variable_k]{insurance_variable_k()}},
 \code{\link[=insurance_x]{insurance_x()}},
 \code{\link[=insurance_xy]{insurance_xy()}},
 \code{\link[=life_contract]{life_contract()}},
+\code{\link{mortality_horizon}},
 \code{\link[=premium_gross]{premium_gross()}},
 \code{\link[=premium_x]{premium_x()}},
 \code{\link[=premium_xy]{premium_xy()}},

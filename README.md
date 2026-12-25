@@ -4,7 +4,7 @@
 
 `tidyactuarial` provides tools for financial mathematics, life contingencies, and collective risk in R. The package is designed so that the actuarial model remains visible: formulas, timing conventions, mortality assumptions, and valuation dates come first; computation is then used to reproduce, audit, and scale the calculation.
 
-This is **tidyactuarial 0.2.2**. This repository and its reference website
+This is **tidyactuarial 0.3.0**. This repository and its reference website
 document the released features,
 including collective risk, insurance coverage, aggregate loss distributions,
 tail risk measures, and multiple-life valuation.
@@ -303,6 +303,25 @@ soa08lt |>
 ```
 
 The pipe records the actuarial construction of the contract; it does not replace the underlying equation of equivalence.
+
+### Shared assumptions and payment ledgers
+
+`financial_contract()` states a rate, or one rate per interval of years, once
+for several calculations. `contract_cash_flows()` lists the payments behind an
+actuarial present value.
+
+```r
+financial_contract(i = c(0.05, 0.06, 0.07), breaks = 0:3, k = 12, n = 3) |>
+  a_angle()
+
+life_contract(soa08lt, x = 40, i = 0.06) |>
+  add_insurance(type = "term", n = 10, benefit = 100000) |>
+  add_premium_schedule() |>
+  contract_cash_flows(premium = "net") |>
+  plot_contingent_cash_flow(view = "expected", by_component = TRUE)
+```
+
+Both are optional: every function still accepts its usual arguments.
 
 ## Datasets
 

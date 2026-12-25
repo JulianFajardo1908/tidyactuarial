@@ -7,7 +7,7 @@
 simulate_severity(x, n_sim = 1000L, seed = NULL)
 }
 \arguments{
-\item{x}{A [severity_spec()], [empirical_severity()], or compatible payment
+\item{x}{A \code{\link[=severity_spec]{severity_spec()}}, \code{\link[=empirical_severity]{empirical_severity()}}, or compatible payment
 severity specification.}
 
 \item{n_sim}{Positive integer number of simulations.}
@@ -16,7 +16,7 @@ severity specification.}
 state when supplied.}
 }
 \value{
-A tibble with `simulation` and `claim_amount` columns.
+A tibble with \code{simulation} and \code{claim_amount} columns.
 }
 \description{
 Samples independent nonnegative claim amounts from an actuarial severity
@@ -25,8 +25,8 @@ claim amount, not an aggregate or a fitted severity estimate.
 }
 \details{
 A missing RNG provider produces an explicit error. Zero severities
-  are retained; no implicit conversion from per-loss to per-payment basis
-  takes place.
+are retained; no implicit conversion from per-loss to per-payment basis
+takes place.
 }
 \examples{
 simulate_severity(severity_spec("exponential", rate = 0.002),

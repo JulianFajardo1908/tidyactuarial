@@ -109,6 +109,9 @@
 #' e_xy(list(lt_x, lt_y), 60, 60, status = "joint") # 0.4
 #' e_xy(list(lt_x, lt_y), 60, 60, status = "last")  # 0.9
 #'
+#' @md
+#' @seealso \code{\link{mortality_horizon}} for the treatment of open and
+#'   closed life tables.
 #' @export
 e_xy <- function(
     lt,
@@ -214,10 +217,16 @@ e_xy <- function(
   if (ny == 1L && nout > 1L) y <- rep(y, nout)
   if (nt == 1L && nout > 1L) t <- rep(t, nout)
 
+  strict <- .mortality_strict()
+  if (strict) {
+    lt_x <- .mortality_horizon(lt_x)$table
+    lt_y <- .mortality_horizon(lt_y)$table
+  }
   omega_x <- max(as.double(lt_x$x))
   omega_y <- max(as.double(lt_y$x))
 
   ex <- rep(NA_real_, nout)
+  open <- !strict && (.open_life_table(lt_x) || .open_life_table(lt_y))
 
   for (j in seq_len(nout)) {
     xj <- x[j]; yj <- y[j]; tj <- t[j]
@@ -229,12 +238,26 @@ e_xy <- function(
       next
     }
 
+    if (open) {
+      ends <- rbind(.followed_years(lt_x, xj), .followed_years(lt_y, yj))
+      if (!.two_life_horizon_known(
+        ends[, "horizon"], ends[, "closed"] == 1, status,
+        if (type == "curtate") floor(tj) else tj,
+        grid = if (type == "curtate") 1 else 0)) {
+        .warn_open_table("A life expectancy of two lives")
+      }
+    }
+
     # Truncate each marginal at its own observed horizon.
     if (status == "joint") {
       max_k <- min(omega_x - xj, omega_y - yj)
     } else {
       max_k <- max(omega_x - xj, omega_y - yj)
     }
+    if (strict && !.two_life_horizon_known(
+      c(omega_x - xj, omega_y - yj),
+      c(lt_x$lx[which.max(lt_x$x)] == 0, lt_y$lx[which.max(lt_y$x)] == 0),
+      status, tj, grid = if (type == "curtate") 1 else 0)) next
     if (max_k <= 0) {
       ex[j] <- 0
       next

@@ -57,6 +57,8 @@
 #' @return A numeric vector of expected future lifetimes, or a tibble if
 #'   \code{tidy = TRUE} with columns \code{x}, \code{t}, \code{type},
 #'   \code{frac}, \code{ex}.
+#' @seealso \code{\link{mortality_horizon}} for the treatment of open and
+#'   closed life tables.
 #' @export
 e_x <- function(
     lt,
@@ -130,6 +132,8 @@ e_x <- function(
       any(abs(lt$x) > .Machine$integer.max) || anyDuplicated(lt$x) ||
       any(diff(sort(round(lt$x))) != 1)))
     stop("`lt` must contain consecutive annual integer ages.", call. = FALSE)
+  strict <- .mortality_strict()
+  if (strict) lt <- .mortality_horizon(lt)$table
   ages <- as.integer(lt$x)
   lx   <- as.numeric(lt$lx)
   omega <- max(ages)
@@ -169,6 +173,12 @@ e_x <- function(
 
   ex <- rep(NA_real_, n)
 
+  followed <- if (type == "curtate") floor(t) else t
+  if (!strict && any((is.na(t) | followed > omega - as.double(x)) & x %in% ages) &&
+      .open_life_table(lt)) {
+    .warn_open_table("A life expectancy")
+  }
+
   for (m in seq_len(n)) {
     xm <- x[m]
     tm <- t[m]
@@ -180,6 +190,7 @@ e_x <- function(
     }
 
     max_k <- omega - xm
+    if (strict && lx[which.max(ages)] > 0 && (is.na(tm) || tm > max_k)) next
     if (max_k <= 0) {
       ex[m] <- 0
       next

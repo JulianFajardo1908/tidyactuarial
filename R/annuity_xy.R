@@ -47,6 +47,8 @@
 #'   \code{mortality_table}, \code{age_x}, \code{age_y}, \code{rate},
 #'   \code{rate_type}, \code{cohort}, \code{term_years},
 #'   \code{deferment_years}, \code{payments_per_year}, and \code{output}.
+#' @param component Name of the annuity benefit to value when a contract holds
+#'   several.
 #'
 #' @details
 #' This function follows the compact actuarial notation used throughout
@@ -110,6 +112,10 @@
 #' @return
 #' If \code{tidy = FALSE}, a numeric scalar.
 #'
+#' A \code{\link{life_contract}} that stores an annuity is valued in money: the
+#' result is its \code{benefit} times the factor, and the tibble adds
+#' the columns \code{benefit} and \code{unit_apv}.
+#'
 #' If \code{tidy = TRUE}, a one-row tibble with input values, standardized
 #' interest rate, term used, and APV.
 #'
@@ -170,6 +176,8 @@
 #'   timing = "due"
 #' )
 #'
+#' @seealso \code{\link{mortality_horizon}} for the treatment of open and
+#'   closed life tables.
 #' @export
 annuity_xy <- function(
     lt,
@@ -187,13 +195,20 @@ annuity_xy <- function(
     woolhouse = c("none", "first", "second"),
     frac,
     tidy = FALSE,
-    ...
+    ...,
+    component = NULL
 ) {
   i_type_missing <- missing(i_type)
   m_missing <- missing(m)
   status_missing <- missing(status)
 
   dots <- list(...)
+  # Terms written in the call, under their current or previous names.
+  n_missing <- missing(n) && is.null(dots$term_years)
+  h_missing <- missing(h) && is.null(dots$deferment_years)
+  k_missing <- missing(k) && is.null(dots$payments_per_year)
+  timing_missing <- missing(timing)
+  woolhouse_missing <- missing(woolhouse)
 
   # -------------------------------------------------------------------------
   # Transitional compatibility with the previous public API
@@ -306,48 +321,63 @@ annuity_xy <- function(
     stop("`tidy` must be a logical scalar.", call. = FALSE)
   }
 
-  `%||%` <- function(a, b) {
-    if (!is.null(a)) a else b
-  }
-
   # -------------------------------------------------------------------------
   # Pipe support: allow a tidyact_life_contract as first argument
   # -------------------------------------------------------------------------
 
   if (!missing(lt) && inherits(lt, "tidyact_life_contract")) {
-    contract <- lt
+    contract <- .read_contract(lt)
 
     if (!contract$lives %in% c("joint", "last_survivor")) {
       stop("`annuity_xy()` requires a two-life `life_contract()` object.", call. = FALSE)
     }
 
-    lt <- contract$lt %||% contract$mortality_table
+    lt <- contract$lt
 
     if (is.null(x)) {
-      x <- contract$x %||% contract$age_x
+      x <- contract$x
     }
 
     if (is.null(y)) {
-      y <- contract$y %||% contract$age_y
+      y <- contract$y
     }
 
     if (is.null(i)) {
-      i <- contract$i %||% contract$rate
+      i <- contract$i
     }
 
     if (i_type_missing || is.null(i_type)) {
-      i_type <- contract$i_type %||% contract$rate_type %||% "effective"
+      i_type <- contract$i_type
       i_type_missing <- FALSE
     }
 
     if (m_missing || is.null(m)) {
-      m <- contract$m %||% 1L
+      m <- contract$m
       m_missing <- FALSE
     }
 
     if (status_missing) {
       status <- if (contract$lives == "last_survivor") "last" else "joint"
       status_missing <- FALSE
+    }
+
+    spec <- .contract_component(contract, "annuity", component)
+    if (!is.null(spec)) {
+      # Amounts by state are weights of the engine; one amount scales the factor.
+      amount <- if (missing(benefit) && !is.list(spec$benefit)) spec$benefit
+      if (missing(benefit) && is.list(spec$benefit)) benefit <- spec$benefit
+      if (n_missing) n <- spec$n
+      if (h_missing) h <- spec$h
+      if (k_missing) k <- spec$k
+      if (timing_missing) timing <- spec$timing
+      if (woolhouse_missing) woolhouse <- spec$woolhouse
+      if (missing(frac) && !is.null(spec$frac)) frac <- spec$frac
+      if (!is.null(amount)) {
+        args <- list(lt = lt, x = x, y = y, i = i, i_type = i_type, m = m, status = status,
+                     n = n, h = h, k = k, timing = timing, woolhouse = woolhouse, tidy = tidy)
+        if (!missing(frac)) args$frac <- frac
+        return(.annuity_money(do.call(annuity_xy, args), amount))
+      }
     }
   }
 
@@ -418,6 +448,11 @@ annuity_xy <- function(
   # Whole-life horizons include the final year of a declared closure.
   lt_x <- .two_life_close_table(lt_x)
   lt_y <- .two_life_close_table(lt_y)
+  strict <- .mortality_strict()
+  if (strict) {
+    lt_x <- .mortality_horizon(lt_x)$table
+    lt_y <- .mortality_horizon(lt_y)$table
+  }
 
   # -------------------------------------------------------------------------
   # Fractional-age assumption
@@ -656,9 +691,46 @@ annuity_xy <- function(
     horizon <- max(h_both, h_x_only, h_y_only)
   }
 
+  if (strict) {
+    # A joint status is followed until the first certain extinction.
+    ends <- c(horizon_x, horizon_y)[c(lt_x$lx[nrow(lt_x)] == 0, lt_y$lx[nrow(lt_y)] == 0)]
+    if (length(ends)) horizon <- max(horizon, min(ends))
+  }
+
   available_term <- max(0, horizon - h)
 
-  term_used <- if (is.infinite(n)) {
+  if (strict && is.infinite(n) &&
+      (is.null(benefit) || any(unlist(benefit[c("both", "x_only", "y_only")]) != 0))) {
+    closed <- c(lt_x$lx[nrow(lt_x)] == 0, lt_y$lx[nrow(lt_y)] == 0)
+    joint_only <- if (is.null(benefit)) status == "joint" else
+      benefit$x_only == 0 && benefit$y_only == 0
+    if (!.two_life_horizon_known(c(horizon_x, horizon_y), closed,
+                                 if (joint_only) "joint" else "last", grid = 1 / k)) {
+      .stop_open_table("A whole-life annuity on this status")
+    }
+  }
+
+  no_payment <- !is.null(benefit) && all(unlist(benefit[c("both", "x_only", "y_only")]) == 0)
+
+  if (!strict && !no_payment && !identical(as.double(n), 0) &&
+      (.open_life_table(lt_x) || .open_life_table(lt_y))) {
+    amounts <- if (!is.null(benefit)) unlist(benefit[c("both", "x_only", "y_only")]) else
+      if (status == "joint") c(1, 0, 0) else c(1, 1, 1)
+    exact <- k == 1L || woolhouse == "none"
+    if (.annuity_needs_open_table(
+      ends = rbind(.followed_years(lt_x, x), .followed_years(lt_y, y)),
+      # Amounts on the life of x, on the life of y, and on both lives together.
+      amounts = c(amounts[2:3], amounts[1] - amounts[2] - amounts[3]),
+      last_payment = if (exact && timing == "due") h + n - 1 / k else h + n,
+      step = if (exact) 1 / k else 0, due = timing == "due")) {
+      .warn_open_table("This annuity on two lives")
+    }
+  }
+
+  term_used <- if (no_payment) {
+    # Amounts of zero are worth zero over any term and any mortality.
+    0
+  } else if (is.infinite(n)) {
     available_term
   } else {
     if (n > available_term + 1e-10) {
@@ -728,12 +800,17 @@ annuity_xy <- function(
     if (any(!is.finite(times)) || anyDuplicated(times))
       stop("Payment dates cannot be represented on the requested grid.",call.=FALSE)
     logs<-vapply(times,function(tt) {
-      states<-state_basis$states(tt)
+      states<-state_basis$states(tt,strict)
+      # States that pay nothing do not require known mortality.
+      if (strict) states[weights == 0]<- -Inf
       values<-states-basis$growth*tt-log(kk)
       values[states == -Inf]<- -Inf
       values
     },c(both=0,x_only=0,y_only=0))
-    if (anyNA(logs)) return(NA_real_)
+    if (anyNA(logs)) {
+      if (strict) .stop_open_table("This annuity")
+      return(NA_real_)
+    }
     .cash_flow_sum(rep(weights,N),as.vector(logs))
   }
 

@@ -36,12 +36,18 @@ test_that("life-flow monetary products retain range and signs", {
 
 test_that("missing life-flow times propagate to rows without losing positions", {
   lt <- data.frame(x = 60:62, lx = c(100, 80, 0))
-  out <- apv_life_flow(lt, 60, t = c(0, NA, 1), cf = c(10, 20, 30), i = 0)
+  expect_warning(
+    out <- apv_life_flow(lt, 60, t = c(0, NA, 1), cf = c(10, 20, 30), i = 0),
+    "subtotal"
+  )
   expect_equal(out$surv_prob, c(1, NA, .8))
   expect_equal(out$pv, c(10, NA, 24))
   expect_equal(out$pv_cum, c(10, NA, NA))
   expect_equal(attr(out, "apv"), 34) # Existing nonmissing-subtotal convention.
-  out <- apv_life_flow(lt, 60, t = 0:1, cf = c(NA, 10), i = 0)
+  expect_warning(
+    out <- apv_life_flow(lt, 60, t = 0:1, cf = c(NA, 10), i = 0),
+    "subtotal"
+  )
   expect_equal(out$pv, c(NA, 8))
   expect_equal(attr(out, "apv"), 8)
 })
@@ -61,7 +67,10 @@ test_that("life-flow horizon queries are bounded by available mortality rows", {
   out <- apv_life_flow(lt, 60, t = c(1, 2, 2.5, 1e10), cf = rep(1, 4), i = 0)
   expect_equal(out$surv_prob, c(.8, 0, 0, 0))
   lt$px[2] <- .5
-  out <- apv_life_flow(lt, 60, t = c(2, 3.5, 1e10), cf = rep(1, 3), i = 0)
+  expect_warning(
+    out <- apv_life_flow(lt, 60, t = c(2, 3.5, 1e10), cf = rep(1, 3), i = 0),
+    "subtotal"
+  )
   expect_equal(out$surv_prob, c(.4, NA, NA))
 })
 
@@ -94,7 +103,7 @@ test_that("life-flow mortality validation prevents invalid probabilities", {
   }
   # Gaps/missing mortality are unknown, not silently interpolated or dropped.
   lt <- data.frame(x = c(60, 62), px = c(.8, .5))
-  out <- apv_life_flow(lt, 60, t = 2, cf = 1, i = 0)
+  expect_warning(out <- apv_life_flow(lt, 60, t = 2, cf = 1, i = 0), "subtotal")
   expect_true(is.na(out$pv))
   out <- apv_life_flow(lt, 60, t = numeric(), cf = numeric(), i = 0)
   expect_equal(nrow(out), 0)

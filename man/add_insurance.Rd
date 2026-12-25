@@ -11,42 +11,60 @@ add_insurance(
   n = Inf,
   h = 0L,
   k = 1L,
-  frac = c("UDD", "CF", "CML", "Balducci")
+  frac = c("UDD", "CF", "CML", "Balducci"),
+  id = NULL,
+  replace = FALSE
 )
 }
 \arguments{
-\item{contract}{A `tidyact_life_contract` object.}
+\item{contract}{A \code{tidyact_life_contract} object.}
 
-\item{type}{Insurance type. Single-life contracts support `"whole"`,
-`"term"`, `"endowment"`, and `"variable_k"`. Two-life contracts support
-`"whole"`, `"term"`, `"endowment"`, and `"pure_endowment"`.}
+\item{type}{Insurance type. Single-life contracts support \code{"whole"},
+\code{"term"}, \code{"endowment"}, and \code{"variable_k"}. Two-life contracts support
+\code{"whole"}, \code{"term"}, \code{"endowment"}, and \code{"pure_endowment"}. For one life, a
+pure endowment of \code{C} at \code{n} years is one survival payment:
+\code{add_annuity(benefit = C, n = 1, h = n - 1)}; its value is also
+\code{C * t_Ex(...)}.}
 
 \item{benefit}{Benefit amount. For standard products, a single nonnegative
-numeric value. For single-life `type = "variable_k"`, a numeric vector or
+numeric value. For single-life \code{type = "variable_k"}, a numeric vector or
 a function of time may be supplied.}
 
-\item{n}{Insurance term in years. Use `Inf` for whole-life insurance.}
+\item{n}{Insurance term in years. Use \code{Inf} for whole-life insurance.}
 
 \item{h}{Nonnegative integer deferment period in years.}
 
 \item{k}{Positive integer. Benefit frequency for single-life
-`type = "variable_k"`.}
+\code{type = "variable_k"}.}
 
-\item{frac}{Fractional-age assumption: `"UDD"`, `"CF"`, `"CML"`, or
-`"Balducci"`.}
+\item{frac}{Fractional-age assumption: \code{"UDD"}, \code{"CF"}, \code{"CML"}, or
+\code{"Balducci"}.}
+
+\item{id}{Optional name for this benefit. Without it, the contract keeps one
+insurance and a second call replaces it, as always. With names, the
+contract holds several benefits.}
+
+\item{replace}{Logical. Allow a new benefit to take an \code{id} already in use.}
 }
 \value{
-The original contract with an `insurance` component.
+The original contract with an \code{insurance} component, or with the
+named benefit in \code{components}.
 }
 \description{
 Adds the benefit side of a single-life or two-life insurance contract to an
-existing [life_contract()] object. This function stores the specification
+existing \code{\link[=life_contract]{life_contract()}} object. This function stores the specification
 only; it does not calculate an actuarial present value.
 }
 \details{
 For two-life contracts, the insurance status is inferred from
-`contract$lives`: `"joint"` becomes joint-life status and
-`"last_survivor"` becomes last-survivor status.
+\code{contract$lives}: \code{"joint"} becomes joint-life status and
+\code{"last_survivor"} becomes last-survivor status.
+
+Functions that value one benefit take the only one of its kind, or the one
+named in \code{component}. \code{\link[=premium_x]{premium_x()}}, \code{\link[=premium_xy]{premium_xy()}}, \code{\link[=reserve_x]{reserve_x()}} and
+\code{\link[=reserve_xy]{reserve_xy()}} stop if the contract holds any other benefit and \code{component}
+does not say which insurance the premium pays for; the premium that pays for
+everything is \code{contract_cash_flows(contract, premium = "net")}.
 
 Components may be added in either order and unrelated contract fields are
 retained. Standard finite terms must round to at least one year. Large
@@ -56,14 +74,18 @@ the consumer. Variable-benefit functions are stored without being evaluated.
 }
 \seealso{
 Other life-contingencies:
+\code{\link[=add_annuity]{add_annuity()}},
 \code{\link[=add_premium_schedule]{add_premium_schedule()}},
 \code{\link[=annuity_multi]{annuity_multi()}},
 \code{\link[=annuity_x]{annuity_x()}},
 \code{\link[=annuity_xy]{annuity_xy()}},
+\code{\link[=contract_cash_flows]{contract_cash_flows()}},
+\code{\link{contract_transition}},
 \code{\link[=insurance_variable_k]{insurance_variable_k()}},
 \code{\link[=insurance_x]{insurance_x()}},
 \code{\link[=insurance_xy]{insurance_xy()}},
 \code{\link[=life_contract]{life_contract()}},
+\code{\link{mortality_horizon}},
 \code{\link[=premium_gross]{premium_gross()}},
 \code{\link[=premium_x]{premium_x()}},
 \code{\link[=premium_xy]{premium_xy()}},

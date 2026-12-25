@@ -7,7 +7,7 @@
 \method{print}{tidyact_frequency_spec}(x, ...)
 }
 \arguments{
-\item{x}{A `tidyact_frequency_spec` object.}
+\item{x}{A \code{tidyact_frequency_spec} object.}
 
 \item{...}{Additional arguments. Currently ignored.}
 }

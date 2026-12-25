@@ -39,7 +39,10 @@ plot_cash_flow(
 )
 }
 \arguments{
-\item{.data}{Optional data.frame or tibble containing cash-flow columns.}
+\item{.data}{Optional data.frame or tibble containing cash-flow columns. When \code{C} and the times are omitted,
+the outputs of \code{\link[=bond_cash_flows]{bond_cash_flows()}}, \code{\link[=amort_schedule]{amort_schedule()}} and \code{\link[=amort_schedule_general]{amort_schedule_general()}} and tables
+with columns \code{C} and \code{t} are recognized. A \code{\link[=financial_contract]{financial_contract()}} is also accepted, so that it can
+be piped in with \code{C} and \code{t} as vectors.}
 
 \item{C}{Numeric vector of cash flows, or a column name when \code{.data} is supplied.}
 
@@ -47,7 +50,8 @@ plot_cash_flow(
 
 \item{date}{Optional date vector, or a column name when \code{.data} is supplied.}
 
-\item{i}{Optional annual interest-rate input used to compute present value if \code{PV} is \code{NULL}.}
+\item{i}{Optional annual interest-rate input used to compute present value if \code{PV} is \code{NULL}.
+A \code{\link[=financial_contract]{financial_contract()}} is also accepted.}
 
 \item{i_type}{Character string indicating the interest-rate type.}
 
@@ -158,6 +162,10 @@ dated_flows <- tibble::tibble(
 
 dated_flows |>
   plot_cash_flow(C = C, date = date, i = 0.08)
+
+# Tables of the package need no column names
+bond_cash_flows(face = 1000, c = 0.06, n = 3, k = 2) |>
+  plot_cash_flow(i = 0.05)
 
 plot_cash_flow(
   payment = c(-1000, 300, 400, 500),

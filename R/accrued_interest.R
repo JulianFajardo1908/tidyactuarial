@@ -19,8 +19,8 @@
 #'   excludes this date from the elapsed interval.
 #' @param previous_coupon `Date` of the immediately preceding coupon date.
 #' @param next_coupon `Date` of the immediately following coupon date.
-#'   Settlement must satisfy `previous_coupon <= settlement < next_coupon`.
-#'   At a coupon date, supply that date as `previous_coupon` to obtain zero
+#'   Settlement must fall on or after `previous_coupon` and strictly before
+#'   `next_coupon`. At a coupon date, supply that date as `previous_coupon` to obtain zero
 #'   accrued interest.
 #' @param k Number of regular coupon payments per year, a positive integer;
 #'   defaults to 1. For data-frame input, the `k` column, if present, takes

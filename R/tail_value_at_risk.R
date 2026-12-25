@@ -8,7 +8,7 @@
 #'   severity specification, or an aggregate-distribution result.
 #' @param level Probabilities strictly between zero and one.
 #' @param value Optional loss column name for data frames.
-#' @return A tibble with `level`, `tail_value_at_risk`, and `method`.
+#' @return A tibble with \code{level}, \code{tail_value_at_risk}, and \code{method}.
 #' @details An aggregate distribution with unresolved probability mass cannot
 #'   yield exact TVaR, even when its VaR is known: the missing loss
 #'   expectation is not assumed to be zero. For Panjer and convolution grids

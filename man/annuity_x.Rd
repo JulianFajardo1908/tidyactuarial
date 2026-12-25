@@ -16,7 +16,8 @@ annuity_x(
   timing = c("immediate", "due"),
   woolhouse = c("none", "first", "second"),
   frac = NULL,
-  tidy = FALSE
+  tidy = FALSE,
+  component = NULL
 )
 }
 \arguments{
@@ -69,10 +70,17 @@ otherwise \code{"UDD"} is used.}
 
 \item{tidy}{Logical. If \code{FALSE}, returns a numeric APV. If \code{TRUE},
 returns one tibble row per scenario with intermediate quantities.}
+
+\item{component}{Name of the annuity benefit to value when a contract holds
+several.}
 }
 \value{
 If \code{tidy = FALSE}, a numeric vector of actuarial present values,
 of length one for a single scenario.
+
+A \code{\link{life_contract}} that stores an annuity is valued in money: the
+result is its \code{benefit} times the factor, and the tibble adds
+the columns \code{benefit} and \code{unit_apv}.
 
 If \code{tidy = TRUE}, a tibble with one row per scenario, the main input values,
 equivalent interest rate, deferment factor, pure endowment factor, and APV.
@@ -221,15 +229,22 @@ annuity_x(lt, x = c(60, 61), i = 0.04, n = c(2, 3), tidy = TRUE)
 \code{\link{insurance_x}}, \code{\link{premium_x}},
   \code{\link{reserve_x}}, \code{\link{t_px}}, \code{\link{t_Ex}}
 
+\code{\link{mortality_horizon}} for the treatment of open and
+  closed life tables.
+
 Other life-contingencies:
+\code{\link[=add_annuity]{add_annuity()}},
 \code{\link[=add_insurance]{add_insurance()}},
 \code{\link[=add_premium_schedule]{add_premium_schedule()}},
 \code{\link[=annuity_multi]{annuity_multi()}},
 \code{\link[=annuity_xy]{annuity_xy()}},
+\code{\link[=contract_cash_flows]{contract_cash_flows()}},
+\code{\link{contract_transition}},
 \code{\link[=insurance_variable_k]{insurance_variable_k()}},
 \code{\link[=insurance_x]{insurance_x()}},
 \code{\link[=insurance_xy]{insurance_xy()}},
 \code{\link[=life_contract]{life_contract()}},
+\code{\link{mortality_horizon}},
 \code{\link[=premium_gross]{premium_gross()}},
 \code{\link[=premium_x]{premium_x()}},
 \code{\link[=premium_xy]{premium_xy()}},

@@ -15,7 +15,7 @@ severity specification, or an aggregate-distribution result.}
 \item{value}{Optional loss column name for data frames.}
 }
 \value{
-A tibble with `level`, `tail_value_at_risk`, and `method`.
+A tibble with \code{level}, \code{tail_value_at_risk}, and \code{method}.
 }
 \description{
 Calculates TVaR_p(X) = [E(X 1(X > v)) + v(F(v) - p)] / (1-p), where

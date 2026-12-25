@@ -28,6 +28,7 @@
 #'
 #' @param C Numeric vector of future payment amounts or capitals.
 #' @param i Numeric vector of interest-rate values.
+#'   A \code{\link{financial_contract}} is also accepted.
 #' @param i_type Character vector indicating the interest-rate type.
 #'   Allowed values are \code{"effective"}, \code{"nominal_interest"},
 #'   \code{"nominal_discount"}, and \code{"force"}.
@@ -99,6 +100,9 @@ present_value <- function(
     t,
     tidy = FALSE
 ) {
+  routed <- .financial_call()
+  if (!is.null(routed)) return(do.call(present_value, .equivalent_force_args(routed)))
+
   if (!is.logical(tidy) || length(tidy) != 1L || is.na(tidy)) {
     stop("`tidy` must be a logical scalar.", call. = FALSE)
   }

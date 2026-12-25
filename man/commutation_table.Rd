@@ -78,3 +78,7 @@ commutation_table(
 )
 
 }
+\seealso{
+\code{\link{mortality_horizon}} for the treatment of open and
+  closed life tables.
+}

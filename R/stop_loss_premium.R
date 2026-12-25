@@ -8,12 +8,13 @@
 #' @param x A nonnegative loss sample or simulation tibble, a supported
 #'   severity specification, or an aggregate-distribution result.
 #' @param retention Finite nonnegative retention amount(s).
-#' @param value Optional name of a loss column when `x` is a data frame.
-#' @return A tibble with `retention`, `premium`, and `method`.
+#' @param value Optional name of a loss column when \code{x} is a data frame.
+#' @return A tibble with \code{retention}, \code{premium}, and \code{method}.
 #' @details Closed forms are available for exponential, gamma, lognormal,
-#'   Weibull, and Pareto II severity. Burr XII, log-logistic, and bounded
-#'   custom distributions with a survival provider use explicitly identified
-#'   numerical integration of the survival function. Finite discrete models and observations
+#'   Weibull, Pareto II, Burr XII and log-logistic severity; the last two use the
+#'   incomplete beta function. Bounded custom distributions with a survival
+#'   provider use explicitly identified numerical integration of the survival
+#'   function, with relative error control. Finite discrete models and observations
 #'   are summed exactly over their mass distributions. For Panjer and
 #'   convolution grids the omitted tail contributes exactly
 #'   E[S] - sum(s f(s)) - d * P(S > L) when d does not exceed the largest
@@ -22,7 +23,7 @@
 #'   subtraction carries a rounding error of order sqrt(n) * eps * (E[S] + d)
 #'   on an n-point grid; a premium it would perturb by more than a relative
 #'   1e-6, typically for d at or near L, is refused. The Pareto II premium is infinite when shape <= 1.
-#'   Per-loss exponential severities transformed by [apply_coverage()] use
+#'   Per-loss exponential severities transformed by \code{\link{apply_coverage}} use
 #'   closed forms for ordinary and franchise deductibles, including unlimited
 #'   coverage. This avoids numerical integration over very large limits.
 #' @examples

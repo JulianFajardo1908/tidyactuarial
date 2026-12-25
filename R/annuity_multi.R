@@ -14,7 +14,9 @@
 #' @param lt A life table object (data frame or tibble) with column \code{x}
 #'   and at least one of \code{lx}, \code{px}, or \code{qx}. For different
 #'   mortality assumptions by life, pass a list of life tables of the same
-#'   length as \code{ages}, for example \code{list(lt_male, lt_female)}.
+#'   length as \code{ages}, for example \code{list(lt_male, lt_female)}. A
+#'   \code{\link{life_contract}} supplies tables, ages, rate, status and the
+#'   terms of its annuity.
 #' @param ages Integer vector of actuarial ages for the lives at issue. Must
 #'   have length 1, 2, or 3.
 #' @param i Numeric scalar. Annual interest-rate input.
@@ -48,6 +50,8 @@
 #'   If neither selector is supplied, uses joint-life. Supply only one of
 #'   \code{status} and \code{cohort}. Omit \code{status} for reversionary
 #'   payments, which are determined by \code{alpha}.
+#' @param component Name of the annuity benefit to value when a contract holds
+#'   several.
 #'
 #' @details
 #' This function follows the compact actuarial notation used throughout
@@ -96,6 +100,8 @@
 #' The calculation does not extrapolate unobserved lives.
 #'
 #' @return A single numeric value representing the APV.
+#' A \code{\link{life_contract}} that stores an annuity is valued in money: the
+#' result is its \code{benefit} times the factor.
 #'
 #' @seealso \code{\link{annuity_x}} for single-life annuities,
 #'   \code{\link{t_px}} for survival probabilities.
@@ -130,6 +136,9 @@
 #'   timing = "due"
 #' )
 #'
+#' @md
+#' @seealso \code{\link{mortality_horizon}} for the treatment of open and
+#'   closed life tables.
 #' @export
 annuity_multi <- function(
     lt, ages, i, i_type = "effective", m = 1L, n = NULL, h = 0L,
@@ -138,8 +147,16 @@ annuity_multi <- function(
     timing = c("immediate", "due"),
     woolhouse = c("none", "first", "second"),
     frac = c("UDD", "CF", "CML", "Balducci"),
-    status = c("joint", "last")
+    status = c("joint", "last"),
+    component = NULL
 ) {
+  if (inherits(lt, "tidyact_life_contract")) {
+    written <- mget(setdiff(names(match.call())[-1L], c("lt", "component")))
+    contract <- .read_contract(lt)
+    spec <- .contract_component(contract, "annuity", component)
+    value <- do.call(annuity_multi, .annuity_multi_terms(contract, written, spec))
+    return(if (is.null(spec)) value else .annuity_money(value, spec$benefit))
+  }
   annuity <- match.arg(annuity)
   if (missing(status)) {
     cohort <- match.arg(cohort)
@@ -190,7 +207,36 @@ annuity_multi <- function(
     .life_payment_basis(tables[[j]],ages[j]))
   basis <- .interest_basis(i_type,i,m)
   # Use elapsed years from issue, not a common cutoff in attained age.
-  horizon <- min(vapply(mortality, function(z) z$omega, 0) - ages)
+  horizons <- vapply(mortality, function(z) z$omega, 0) - ages
+  horizon <- min(horizons)
+  strict <- .mortality_strict()
+  if (strict) {
+    # Follow the status itself, not the shortest table: one closed table does
+    # not end a last-survivor or reversionary benefit.
+    ends <- lapply(tables, .mortality_horizon)
+    closed <- vapply(ends, function(z) z$closed, NA)
+    mortality <- lapply(seq_along(ages), function(j)
+      .life_payment_basis(ends[[j]]$table, ages[j]))
+    horizons <- vapply(mortality, function(z) z$omega, 0) - ages
+    follow <- if (annuity == "cohort" && status == "joint") "joint" else "last"
+    horizon <- if (follow == "last") max(horizons) else
+      if (any(closed)) min(horizons[closed]) else min(horizons)
+    if (is.null(n) && !.two_life_horizon_known(horizons, closed, follow, grid = 1 / k))
+      .stop_open_table("A whole-life annuity on this status")
+  }
+  if (!strict && is.null(n) && any(vapply(tables, .open_life_table, NA))) {
+    ends <- t(mapply(.followed_years, tables, ages))
+    joint <- if (annuity == "cohort") status == "joint" else alpha == 0
+    step <- if (timing == "immediate" && (k == 1 || woolhouse == "none")) 1 / k else 0
+    if (!.two_life_horizon_known(ends[, "horizon"], ends[, "closed"] == 1,
+                                 if (joint) "joint" else "last", grid = step)) {
+      .warn_open_table("This annuity on several lives")
+    }
+  }
+  survival_logs <- function(t) vapply(seq_along(mortality), function(j) {
+    if (strict && t > horizons[j]) return(if (closed[j]) -Inf else NA_real_)
+    mortality[[j]]$log_survival(t, frac)
+  }, 0)
   if (is.null(n)) n <- max(0, horizon - h)
   if (!integer_scalar(n,0))
     stop("`n` must be a nonnegative integer or NULL.", call. = FALSE)
@@ -203,7 +249,9 @@ annuity_multi <- function(
 
   # Return sign and log absolute expected benefit, retaining rare survivors.
   weight <- function(t) {
-    logs <- vapply(mortality,function(z) z$log_survival(t,frac),0)
+    logs <- survival_logs(t)
+    if (strict && annuity == "cohort" && status == "joint" &&
+        any(logs == -Inf, na.rm = TRUE)) return(c(sign=1,log=-Inf))
     if (anyNA(logs)) stop("Life table does not support required ages.",call.=FALSE)
     all <- sum(logs)
     hi <- max(logs)
@@ -261,4 +309,21 @@ annuity_multi <- function(
   if (is.na(result)) stop("Woolhouse approximation undefined; use `none`.",call.=FALSE)
   if (result < 0) warning("Woolhouse approximation is negative; use `none`.",call.=FALSE)
   result
+}
+
+# Terms of a contract completed with the arguments written in the call.
+.annuity_multi_terms <- function(contract, written, spec) {
+  if (is.list(spec$benefit)) {
+    stop("`annuity_multi()` does not value amounts by state of the lives; use `annuity_xy()`.",
+         call. = FALSE)
+  }
+  stored <- list(ages = contract$ages,
+                 i = contract$i, i_type = contract$i_type, m = contract$m)
+  if (contract$lives == "last_survivor" && !identical(written$annuity, "reversionary") &&
+      is.null(written$cohort)) stored$status <- "last"
+  terms <- spec[c("n", "h", "k", "timing", "woolhouse", "frac")]
+  terms <- terms[!vapply(terms, is.null, NA)]
+  if (identical(terms$n, Inf)) terms$n <- NULL
+  stored <- c(stored, terms)
+  c(list(lt = contract$lt), written, stored[setdiff(names(stored), names(written))])
 }

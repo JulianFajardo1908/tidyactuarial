@@ -7,12 +7,12 @@
 \method{print}{tidyact_aggregate_distribution}(x, ...)
 }
 \arguments{
-\item{x}{A `tidyact_aggregate_distribution` object.}
+\item{x}{A \code{tidyact_aggregate_distribution} object.}
 
 \item{...}{Additional arguments. Currently ignored.}
 }
 \value{
-`x`, invisibly.
+\code{x}, invisibly.
 }
 \description{
 Print an aggregate loss distribution

@@ -19,14 +19,17 @@ annuity_multi(
   timing = c("immediate", "due"),
   woolhouse = c("none", "first", "second"),
   frac = c("UDD", "CF", "CML", "Balducci"),
-  status = c("joint", "last")
+  status = c("joint", "last"),
+  component = NULL
 )
 }
 \arguments{
 \item{lt}{A life table object (data frame or tibble) with column \code{x}
 and at least one of \code{lx}, \code{px}, or \code{qx}. For different
 mortality assumptions by life, pass a list of life tables of the same
-length as \code{ages}, for example \code{list(lt_male, lt_female)}.}
+length as \code{ages}, for example \code{list(lt_male, lt_female)}. A
+\code{\link{life_contract}} supplies tables, ages, rate, status and the
+terms of its annuity.}
 
 \item{ages}{Integer vector of actuarial ages for the lives at issue. Must
 have length 1, 2, or 3.}
@@ -74,9 +77,14 @@ matches joint-life; \code{alpha = 1} matches last-survivor.}
 If neither selector is supplied, uses joint-life. Supply only one of
 \code{status} and \code{cohort}. Omit \code{status} for reversionary
 payments, which are determined by \code{alpha}.}
+
+\item{component}{Name of the annuity benefit to value when a contract holds
+several.}
 }
 \value{
 A single numeric value representing the APV.
+A \code{\link{life_contract}} that stores an annuity is valued in money: the
+result is its \code{benefit} times the factor.
 }
 \description{
 Computes the APV of a discrete annuity contingent on multiple independent
@@ -87,10 +95,9 @@ This implementation supports up to three lives, which covers the most common
 practical multi-life arrangements.
 
 Supports status-based annuities (joint-life / last-survivor) and a
-joint-and-survivor style annuity (`"reversionary"`) that pays 1 while all
+joint-and-survivor style annuity (\code{"reversionary"}) that pays 1 while all
 lives are alive and then pays a fraction \eqn{\alpha} while at least one life
 remains alive.
-
 
 This function follows the compact actuarial notation used throughout
 \code{tidyactuarial}: \code{i} is the interest rate, \code{i_type} is the
@@ -101,10 +108,10 @@ payment frequency.
 Under the assumption of independent future lifetimes, the survival
 probability for the status is calculated as:
 \itemize{
-  \item \strong{Joint-life (first-death):}
-    \eqn{{}_t p_{x_1 x_2 \dots x_n} = \prod_{j=1}^n {}_t p_{x_j}}
-  \item \strong{Last-survivor:}
-    \eqn{{}_t p_{\overline{x_1 x_2 \dots x_n}} = 1 - \prod_{j=1}^n (1 - {}_t p_{x_j})}
+\item \strong{Joint-life (first-death):}
+\eqn{{}_t p_{x_1 x_2 \dots x_n} = \prod_{j=1}^n {}_t p_{x_j}}
+\item \strong{Last-survivor:}
+\eqn{{}_t p_{\overline{x_1 x_2 \dots x_n}} = 1 - \prod_{j=1}^n (1 - {}_t p_{x_j})}
 }
 
 For \code{annuity = "reversionary"}, the APV is a weighted combination of
@@ -168,17 +175,24 @@ annuity_multi(
 }
 \seealso{
 \code{\link{annuity_x}} for single-life annuities,
-  \code{\link{t_px}} for survival probabilities.
+\code{\link{t_px}} for survival probabilities.
+
+\code{\link{mortality_horizon}} for the treatment of open and
+closed life tables.
 
 Other life-contingencies:
+\code{\link[=add_annuity]{add_annuity()}},
 \code{\link[=add_insurance]{add_insurance()}},
 \code{\link[=add_premium_schedule]{add_premium_schedule()}},
 \code{\link[=annuity_x]{annuity_x()}},
 \code{\link[=annuity_xy]{annuity_xy()}},
+\code{\link[=contract_cash_flows]{contract_cash_flows()}},
+\code{\link{contract_transition}},
 \code{\link[=insurance_variable_k]{insurance_variable_k()}},
 \code{\link[=insurance_x]{insurance_x()}},
 \code{\link[=insurance_xy]{insurance_xy()}},
 \code{\link[=life_contract]{life_contract()}},
+\code{\link{mortality_horizon}},
 \code{\link[=premium_gross]{premium_gross()}},
 \code{\link[=premium_x]{premium_x()}},
 \code{\link[=premium_xy]{premium_xy()}},

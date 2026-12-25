@@ -7,14 +7,14 @@
 #' the moments exist, E[S] = E[N] E[X], and
 #' Var(S) = E[N] Var(X) + Var(N) E[X]^2.
 #'
-#' @param x A [collective_risk_spec()] object. Zero-payment specifications
-#'   produced by [to_payment_basis()] are also accepted.
+#' @param x A \code{\link{collective_risk_spec}} object. Zero-payment specifications
+#'   produced by \code{\link{to_payment_basis}} are also accepted.
 #' @param n_sim Positive integer number of independent realizations.
 #' @param seed Optional nonnegative integer random seed, restored after use.
 #' @param max_claims Maximum total number of individual claim draws in one
 #'   invocation. Exceeding this protective allocation limit is an error, not
 #'   a truncation of the frequency distribution.
-#' @return A tibble with `simulation`, `claim_count`, and `aggregate_loss`.
+#' @return A tibble with \code{simulation}, \code{claim_count}, and \code{aggregate_loss}.
 #' @details The resulting aggregate distribution follows the frequency and
 #'   severity specifications on their explicitly declared count basis.
 #'   All individual severities are iid and independent of frequency.

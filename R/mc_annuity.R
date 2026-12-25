@@ -673,6 +673,7 @@ mc_annuity <- function(
 #'
 #' @return Numeric vector with annual payment times.
 #'
+#' @md
 #' @keywords internal
 .mc_annuity_payment_times_annual <- function(
     K,
@@ -773,6 +774,7 @@ mc_annuity <- function(
 #'
 #' @return Numeric vector with fractional payment times.
 #'
+#' @md
 #' @keywords internal
 .mc_annuity_payment_times_fractional <- function(
     T,

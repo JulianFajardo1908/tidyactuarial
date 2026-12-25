@@ -30,7 +30,8 @@ bond_convexity(
 \item{y_effective_per_period}{Optional numeric scalar. Effective yield per
 coupon period.}
 
-\item{y}{Optional numeric scalar. Annual yield rate value.}
+\item{y}{Optional numeric scalar. Annual yield rate value.
+A \code{\link{financial_contract}} is also accepted.}
 
 \item{y_type}{Character string indicating the annual yield type:
 \code{"effective"}, \code{"nominal_interest"}, \code{"nominal_discount"},

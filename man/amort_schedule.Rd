@@ -23,7 +23,8 @@ amort_schedule(
 
 \item{n}{Positive integer. Number of contractual periods.}
 
-\item{i}{Numeric scalar. Annual interest-rate input.}
+\item{i}{Numeric scalar. Annual interest-rate input.
+A \code{\link{financial_contract}} is also accepted.}
 
 \item{i_type}{Character string indicating the annual interest-rate type:
 \code{"effective"}, \code{"nominal_interest"}, \code{"nominal_discount"},
@@ -46,8 +47,10 @@ If \code{NULL}, it is computed from the loan data.}
   \item a named numeric vector with names interpreted as period numbers.
 }}
 
-\item{adjust}{Character string. One of \code{"none"}, \code{"term"}, or
-\code{"payment"}.}
+\item{adjust}{Character string. One of \code{"none"} (default),
+\code{"term"}, or \code{"payment"}. The first two give the same schedule and
+shorten the term; \code{"payment"} keeps the term and lowers the payment.
+See Details.}
 
 \item{tol}{Finite positive numeric tolerance in monetary units for
 zero-balance detection.}
@@ -82,13 +85,15 @@ period using \code{k}.
 
 Adjustment policies after extra principal payments:
 \itemize{
-  \item \code{"none"}: keep the original payment and contractual term,
-        unless the loan is fully repaid early.
-  \item \code{"term"}: keep the regular payment and shorten the term.
-        No special logic is needed: the loop exits naturally when the
-        outstanding balance reaches zero.
+  \item \code{"none"} (default): the regular payment is not recalculated.
+        Extra principal therefore repays the loan earlier: the term is
+        shortened, not kept.
+  \item \code{"term"}: the same schedule as \code{"none"}. It states
+        explicitly that the payment is kept and the term is shortened; only
+        the label in the \code{adjust} column differs.
   \item \code{"payment"}: keep the remaining contractual term and
-        recalculate the regular payment after each period.
+        recalculate the regular payment after each period, so extra principal
+        lowers the later payments.
 }
 
 

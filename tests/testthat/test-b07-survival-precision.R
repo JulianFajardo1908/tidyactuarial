@@ -91,6 +91,8 @@ test_that("the six two-life functions reconcile with independent state ledgers",
 })
 
 test_that("truncation and nonrepresentable premium factors remain explicit limits", {
+  old_rule <- options(tidyactuarial.mortality_horizon = "compatible")
+  on.exit(options(old_rule), add = TRUE)
   open<-data.frame(x=60:62,lx=c(100,80,40))
   expect_equal(e_xy(open,60,60,t=10),.8^2+.4^2)
   expect_equal(t_pxy(open,60,60,3),0)

@@ -165,6 +165,7 @@ severity_spec <- function(dist, ..., custom = NULL, label = NULL) {
 #' @param ... Unused.
 #'
 #' @return `x`, invisibly.
+#' @md
 #' @export
 print.tidyact_severity_spec <- function(x, ...) {
   names_pretty <- c(
@@ -199,6 +200,18 @@ print.tidyact_severity_spec <- function(x, ...) {
     sep = ""
   )
   if (!is.null(x$label)) cat("Label: ", x$label, "\n", sep = "")
+  # What a discretized model lost above its last point, not its total error.
+  omitted <- x$metadata$discretization$omitted_mean
+  if (length(omitted) == 1L) {
+    ratio <- x$metadata$discretization$omitted_mean_ratio
+    cat("Mean omitted above ", format(x$support$upper, trim = TRUE), ": ",
+        if (identical(omitted, Inf)) "infinite" else
+          if (is.na(omitted)) "not available" else format(omitted, digits = 4),
+        if (length(ratio) == 1L && !is.na(ratio)) {
+          paste0(" (", format(100 * ratio, digits = 3), "% of the original mean)")
+        },
+        "\n", sep = "")
+  }
   invisible(x)
 }
 

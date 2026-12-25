@@ -37,8 +37,8 @@ excludes this date from the elapsed interval.}
 \item{previous_coupon}{\code{Date} of the immediately preceding coupon date.}
 
 \item{next_coupon}{\code{Date} of the immediately following coupon date.
-Settlement must satisfy \verb{previous_coupon <= settlement < next_coupon}.
-At a coupon date, supply that date as \code{previous_coupon} to obtain zero
+Settlement must fall on or after \code{previous_coupon} and strictly before
+\code{next_coupon}. At a coupon date, supply that date as \code{previous_coupon} to obtain zero
 accrued interest.}
 
 \item{k}{Number of regular coupon payments per year, a positive integer;
